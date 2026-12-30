@@ -1,2 +1,75 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client 'sha256-GqsWfEjHm73zbHa7lGbVXfv95jxypKuCtjd6kntjIRA='; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; img-src 'self' data: blob:; connect-src 'self' https://accounts.google.com/gsi/ wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 https://lumiar.saltingraphics.workers.dev wss://lumiar.saltingraphics.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="description" content="Action RPG 3D em visual anime. Jogue sozinho ou com até 5 amigos, direto no navegador."><meta property="og:type" content="website"><meta property="og:title" content="Yokaria Valley: Crônicas do Véu"><meta property="og:description" content="Action RPG 3D em visual anime. Jogue sozinho ou com até 5 amigos, direto no navegador."><meta property="og:url" content="https://yokariavalley.online/"><meta property="og:image" content="https://yokariavalley.online/tela.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#141b38"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Yokaria Valley"><link rel="manifest" href="jogo.webmanifest"><link rel="apple-touch-icon" href="icon-512.png"><title>Yokaria Valley: Crônicas do Véu</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head><body><canvas id="gl"></canvas><canvas id="ov"></canvas><div id="hud" hidden></div><div id="front"></div><div id="panel"></div><div id="dlg"></div><div id="toast"></div><div id="load"><div class="ld-cena" aria-hidden="true"></div><div class="ld-noi" aria-hidden="true"></div><div class="ld-tit"><b>Yokaria Valley</b><span class="sb">Crônicas do Véu</span></div><div class="ca"><span class="fa" role="status">Procurando atualização</span><div class="ba"><i></i></div><p class="di"></p></div></div><script type="module" src="js/carrega.js"></script><script type="module" src="js/entrada.js"></script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1838">
+<title>Yokaria Valley: Crônicas do Véu</title>
+<meta name="description" content="RPG de ação em 3D, em mundo aberto, direto no navegador. Sete classes, chefes mundiais e grupos de até cinco pessoas. Grátis para jogar.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Yokaria Valley: Crônicas do Véu">
+<meta property="og:description" content="RPG de ação em 3D, em mundo aberto, direto no navegador. Grátis para jogar.">
+<meta property="og:url" content="https://yokariavalley.online/">
+<meta property="og:image" content="https://yokariavalley.online/tela.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-512.png"><link rel="manifest" href="jogo.webmanifest">
+<link rel="preload" as="image" href="lancador/herois.jpg"><link rel="stylesheet" href="site/site.css">
+<script type="module" src="site/site.js"></script>
+</head>
+<body>
+<a class="pula" href="#classes">Pular para o conteúdo</a>
+<header class="topo"><nav aria-label="Seções"><a href="#classes">Classes</a><a href="#mundo">Mundo</a><a href="#chefes">Chefes</a><a href="#novidades">Novidades</a></nav><a class="mini" href="jogar.html">Jogar</a></header>
+
+<main>
+<section class="abre">
+  <img class="cena" src="lancador/herois.jpg" width="1920" height="1080" alt="Quatro heróis do jogo lado a lado no campo do vale" fetchpriority="high">
+  <img class="logo" src="lancador/logo.webp" width="1011" height="438" alt="Yokaria Valley">
+  <div class="base">
+    <div class="fala"><h1>Um vale inteiro para explorar, direto no navegador</h1><p>RPG de ação em 3D. Escolha a sua classe, junte um grupo de até cinco pessoas e enfrente o que saiu do Véu. É grátis.</p></div>
+    <div class="vai"><a class="jogar" href="jogar.html">Jogar agora</a><p>Já tem conta? Seus heróis estão guardados. <a class="win" href="https://github.com/saltingraphics/lumiar-app/releases/latest">Baixar para Windows</a></p></div>
+  </div>
+</section>
+
+<section class="classes" id="classes">
+  <div class="titulo"><h2>Escolha quem você vai ser</h2><p>Warrior, Mago e Engenheiro têm dois tipos de arma, cada um com as próprias habilidades.</p></div>
+  <div class="roda">
+    <div class="lista" role="tablist" aria-label="Classes" aria-orientation="vertical"></div>
+    <figure class="palco" id="palco" role="tabpanel"><div class="porta"></div><figcaption><h3></h3><p></p></figcaption></figure>
+  </div>
+</section>
+
+<section class="mundo" id="mundo">
+  <figure class="largo"><img src="site/reino.webp" width="1920" height="1080" loading="lazy" alt="O Reino de Aurélia visto de cima, com castelo, muralhas, casas e praça"><figcaption><h2>Tudo começa no Reino de Aurélia</h2><p>A praça é viva: outros jogadores passam por você, conversam e chamam para o grupo. Do lado de fora ficam campos, neve, deserto, vulcão e pântano.</p></figcaption></figure>
+  <div class="dupla">
+    <figure><img src="site/hana.webp" width="1280" height="800" loading="lazy" alt="Vila de telhados curvos ao pé de uma montanha"><figcaption><h3>Kazemori</h3><p>Uma terra de lanternas, trilhas e yokais, com histórias só dela.</p></figcaption></figure>
+    <figure><img src="site/monta.webp" width="1280" height="800" loading="lazy" alt="Heróis correndo pelo campo montados em um triceratops, um unicórnio e uma raposa"><figcaption><h3>Montarias</h3><p>De cavalo a triceratops. Quanto maior o vale, melhor a companhia.</p></figcaption></figure>
+  </div>
+</section>
+
+<section class="chefes" id="chefes">
+  <img src="site/chefe.webp" width="1920" height="1080" loading="lazy" alt="Quatro heróis diante de um chefe gigante">
+  <div><h2>A cada 30 minutos, o vale inteiro para</h2><p>Grum aparece no mapa e todo mundo que estiver por perto luta junto. Ele guarda as engrenagens que acordam a Vésper, e ela é bem pior.</p>
+  <h3>Dez dungeons, três dificuldades</h3><p>Fundição Afundada, Gruta do Gelo Cantante, Biblioteca Queimada, Catedral do Véu, Cripta das Mil Lanternas, Raiz-Mãe, Palácio Submerso do Dragão, Observatório Partido, Colmeia de Âmbar e Carnaval Esquecido.</p></div>
+</section>
+
+<section class="mais">
+  <h2>Entre uma luta e outra</h2>
+  <dl>
+    <div><dt>Profissões</dt><dd>Minere, corte lenha e pesque. Cada uma tem níveis, ferramentas melhores e prestígio.</dd></div>
+    <div><dt>Forja</dt><dd>Leve as suas peças até o +15 na casa do Brom.</dd></div>
+    <div><dt>Leilão</dt><dd>Venda o que sobrou e compre o que falta de outros jogadores.</dd></div>
+    <div><dt>Horta da Vó Benta</dt><dd>Plante, regue e colha para ajudar nas aventuras.</dd></div>
+    <div><dt>Artes e Passivas</dt><dd>Monte o seu jeito de jogar: duas pessoas da mesma classe não ficam iguais.</dd></div>
+    <div><dt>Loja só de aparência</dt><dd>Trajes, elmos e rastros. Nada à venda deixa o herói mais forte.</dd></div>
+  </dl>
+</section>
+
+<section class="novas" id="novidades"><h2>O que mudou no vale</h2><div class="diario" aria-live="polite"></div></section>
+
+<section class="fim"><h2>Seu lugar no vale está esperando</h2><a class="jogar" href="jogar.html">Jogar agora</a><p>Roda no computador e no celular. <a class="win" href="https://github.com/saltingraphics/lumiar-app/releases/latest">Baixar para Windows</a></p></section>
+</main>
+
+<footer><p>© 2026 Saltin Graphics. Todos os direitos reservados.</p><p><a href="privacidade/">Privacidade</a><a href="mailto:saltingraphics@gmail.com">Contato</a></p></footer>
+</body>
+</html>

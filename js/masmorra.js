@@ -1,4 +1,5 @@
 // Dungeons: forma, portões, etapas, monstros e prêmios de cada uma. Só dado e conta, sem tela e sem importar nada do jogo.
+import { cedoF, cedoV } from './balanco.js';
 // Cada dungeon é um destino: etapas em ordem, cada uma com um tipo de sala, até o chefe e o baú. Três dificuldades.
 import { RACHA } from './pantano.js'; import { SIPORTA } from './santilha.js'; import { SNK, planta, SMOBS } from './santuario.js';
 const S = Math.sin, K = Math.cos, hyp = Math.hypot, PI = Math.PI;
@@ -115,7 +116,7 @@ export const DLV = { dfund: [14, 16], dgelo: [23, 26], dbibl: [33, 36], dcate: [
 export const DIF = [{ n: 'Normal', c: '#8fe07a', hp: 1, at: 1, md: 0, f: 2, d: 'O caminho da história.' }, { n: 'Médio', c: '#ffc85a', hp: 1.55, at: 1.28, md: 1, f: 4, d: 'Acompanha o seu nível. Um perigo.' }, { n: 'Difícil', c: '#ff6a5a', hp: 2.3, at: 1.6, md: 3, f: 7, d: 'Três níveis acima de você. Três perigos.' }];
 export const DMODS = ['vida', 'dano', 'veloz', 'duro', 'estouro', 'brasa', 'geada', 'sede'];
 // vida e dano de chefe por nível: a mesma curva dos chefes das masmorras antigas
-export const vidaB = lv => 28500 * Math.pow(lv / 20, 1.85), danoB = lv => 130 * Math.pow(lv / 20, 1.25);
+export const vidaB = lv => 28500 * Math.pow(lv / 20, 1.85) * cedoV(lv), danoB = lv => 130 * Math.pow(lv / 20, 1.25) * cedoF(lv);
 // tm: tema das peças · u: únicos que só saem dali [a partir do Médio, só no Difícil] · ti: título do Difícil · fi: ficha
 export const DPREMIO = {
   dfund: { fi: 'fiFund', fn: 'Rebite da Fundição', c: '#ff9a4a', u: ['visorfund', 'botasancora'], ti: 'Quem Fechou as Válvulas', tx: 'Uma fundição inteira afundou no brejo numa noite só. As máquinas não souberam que era para parar.' },

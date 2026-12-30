@@ -1,6 +1,6 @@
 // Runas: cada peça do equipamento comanda uma tecla, e as runas encaixadas nela mudam o que a habilidade faz.
 // Regra da casa: runa nenhuma troca a habilidade por outra. Ela apoia (e cobra por isso) ou leva a mesma habilidade mais longe (Técnica).
-import { EST, est, classeDe } from './estilos.js'; import { skDe } from './data.js';
+import { EST, est, classeDe, DUAS, temDuas } from './estilos.js'; import { skDe } from './data.js';
 import { CLS, SERVO, tropa } from './data.js';
 import { pedraDe } from './icons.js';
 import { UNICOS } from './unicos.js';
@@ -218,9 +218,15 @@ export const tagsDe = (cls, i, ru = []) => { const t = base(cls, i); for (const 
 export const serve = (k, cls, i, ru = []) => { const r = RUNES[k]; return !!r && (r.tec ? r.cls === (EST[cls]?.sk ? cls : classeDe(cls)) && r.i === i : pede(r, tagsDe(cls, i, ru), i)); };
 // Runa encaixada que não combina com a arma da mão dorme: continua no lugar e volta a valer quando a arma troca
 const LADOS = cls => [cls, ...Object.keys(EST).filter(k => EST[k].c === cls)], modoR = v => est(v) || v.cls;
-export const dorme = (k, v, sl, ru = []) => !LINK[sl].some(i => serve(k, modoR(v), i, ru));
+export const armaR = modoR, dorme = (k, v, sl, ru = []) => !LINK[sl].some(i => serve(k, modoR(v), i, ru));
+// Cada arma tem o seu próprio conjunto de runas: rs é o da arma na mão (rsw diz qual) e rs2 é o da outra, guardado. Nada se perde na troca
+export function runasDaArma(v) {
+  if (!temDuas(v.cls)) return; const L = Object.keys(DUAS[v.cls]), w = v.eq.arma?.w || v.rsw || L[0];
+  if (!v.rsw) { v.rsw = w; v.rs2 = v.rs2 || {}; for (const s in v.rs) { const fora = v.rs[s].filter(k => dorme(k, v, s, v.rs[s])); if (!fora.length) continue; v.rs[s] = v.rs[s].filter(k => !fora.includes(k)); v.rs2[s] = [...(v.rs2[s] || []), ...fora]; } }
+  if (w !== v.rsw) { const q = v.rs; v.rs = v.rs2 || {}; v.rs2 = q; v.rsw = w; }
+}
 export const cabe = (k, cls, sl, ru = []) => LADOS(cls).some(c => LINK[sl].some(i => serve(k, c, i, ru)));
-export const porque = (k, cls, sl, ru = []) => { const r = RUNES[k]; if (r.tec) return r.cls !== cls ? 'É de outra classe' : r.i !== LINK[sl][0] ? 'É de outra habilidade' : ''; if (cabe(k, cls, sl, ru)) return ''; return r.rq && !LINK[sl].some(i => r.rq.some(q => tagsDe(cls, i, ru).includes(q))) ? 'Só em habilidade com ' + r.rq.map(q => TAGN[q]).join(' ou ') : 'Não combina com esta habilidade'; };
+export const porque = (k, cls, sl, ru = []) => { const r = RUNES[k]; if (r.tec) return r.cls !== (EST[cls]?.sk ? cls : classeDe(cls)) ? classeDe(r.cls) === classeDe(cls) ? 'É da outra arma' : 'É de outra classe' : r.i !== LINK[sl][0] ? 'É de outra habilidade' : ''; if (LINK[sl].some(i => serve(k, cls, i, ru))) return ''; return r.rq && !LINK[sl].some(i => r.rq.some(q => tagsDe(cls, i, ru).includes(q))) ? 'Só em habilidade com ' + r.rq.map(q => TAGN[q]).join(' ou ') : 'Não combina com esta habilidade'; };
 // ---------- encaixes: são do herói, um conjunto por tecla. Começa com 2 e só os orbes raros abrem o 3º, o 4º e o 5º ----------
 export const ENC0 = 2, ENCX = 5, encDe = (v, s) => Math.max(ENC0, Math.min(ENCX, (v.ens && v.ens[s]) | 0));
 // A runa nativa da peça equipada soma sem ocupar encaixe, se servir na habilidade e não repetir

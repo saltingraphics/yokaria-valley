@@ -1,5 +1,5 @@
-// Tela de carregamento: o grupo corre pelo vale (corrida.js) e o dia nasce conforme o jogo chega e o mundo é montado.
-import { monta } from './corrida.js';
+// Tela de carregamento: a logo acesa no vale à noite (abertura.js). A luz cresce conforme o jogo chega e o mundo é montado.
+import { monta } from './abertura.js';
 const L = document.getElementById('load'), TOTAL = 64, DICAS = ['Fogo em inimigo gelado derrete e causa muito mais dano.', 'O brilho no chão diz a raridade. O som também: aprenda a ouvir um item único cair.', 'Cada peça de roupa comanda uma tecla. A runa encaixada nela muda aquela habilidade.', 'Raios ficam mais fortes quando chove.', 'Pedras-chave das Passivas dão muito e cobram na mesma moeda.', 'Todo marco aceso leva você de volta. Passe perto para acender.', 'Em grupo, chegue perto de quem caiu para reerguer.', 'Monstro com o nome amarelo é raro. Laranja é único, e deixa cair coisa boa.', 'O ferreiro desmonta o que você não usa e devolve pó de runa. A casa de penhores paga em moedas.', 'A esquiva deixa você intocável por um instante.', 'Em Kazemori, um kappa educado sempre devolve uma reverência.', 'Raposas brancas não atacam. Elas esperam para ver o que você faz.', 'Segure os portais vermelhos à direita e a montanha leva você até o topo.'];
 let v = 0, fim = 0; export const dica = () => { const d = L && L.querySelector('.di'); if (d) d.textContent = DICAS[Math.random() * DICAS.length | 0]; };
 // A procura por atualização usa a mesma tela, com a barra dela. Depois a barra volta ao começo para montar o reino

@@ -23,10 +23,18 @@ export const VITRINE = {
   ravaga: { t: 'ra', ps: 1, n: 'Vaga-lumes', d: 'Luzinhas verdes que sobem devagar.', c: '#d8ff7a' },
   racoro: { t: 'ra', ps: 1, n: 'Coroa de luz', d: 'Faíscas azuis e douradas a cada passo.', c: '#91e6ff' },
   rafolhas: { t: 'ra', n: 'Folhas ao vento', d: 'Um presente da loja para você experimentar.', pr: 0, c: '#9be36a' },
-  rapetala: { t: 'ra', n: 'Pétalas', d: 'A primavera anda atrás de você.', pr: 350, rs: 200, c: '#ff9ec4' },
+  rapetala: { t: 'ra', n: 'Pétalas', d: 'A primavera anda atrás de você.', pr: 350, c: '#ff9ec4' },
   raestrela: { t: 'ra', n: 'Poeira de estrela', d: 'Brilhos dourados a cada passo.', pr: 500, c: '#ffe27a' },
   rabolha: { t: 'ra', n: 'Bolhas', d: 'Leves, redondas e sem utilidade nenhuma.', pr: 350, c: '#a6f0ff' },
 };
+// Pacotes de Lúmens, a única coisa vendida em dinheiro. rs é o preço em centavos, lu quanto cai na conta e mais quanto disso é bônus. 100 Lúmens valem R$ 1,00
+export const PACOTES = {
+  lu500: { n: 'Punhado', lu: 500, mais: 0, rs: 500 },
+  lu1100: { n: 'Bolsa', lu: 1100, mais: 100, rs: 1000 },
+  lu2400: { n: 'Cofre', lu: 2400, mais: 400, rs: 2000 },
+  lu6500: { n: 'Tesouro do Véu', lu: 6500, mais: 1500, rs: 5000 },
+};
+export const pacote = k => typeof k === 'string' && Object.hasOwn(PACOTES, k) ? PACOTES[k] : null;
 const tem = k => typeof k === 'string' && Object.hasOwn(VITRINE, k);
 export const item = k => tem(k) ? VITRINE[k] : null;
 // O que o herói está usando da loja. "pode" confere a posse quando se sabe dela

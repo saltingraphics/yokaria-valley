@@ -3,8 +3,10 @@ const ate = (v, a, b) => Math.max(a, Math.min(b, v));
 // Dano: o começo segue gentil e aperta até o 30; depois sobe devagar, porque a defesa do herói também sobe
 export const forcaM = lv => 1 + ate((lv - 2) * .045, 0, 1.26) + ate((lv - 40) * .012, 0, .72);
 // Chefes já têm vida e força escritas na ficha: ganham só um empurrão, maior no fim do jogo, onde os itens pesam mais
-export const forcaC = lv => 1 + ate((lv - 20) * .01, 0, .2) + ate((lv - 50) * .04, 0, .7);
-export const vidaC = lv => 1 + ate((lv - 50) * .02, 0, .5);
+export const forcaC = lv => (1 + ate((lv - 20) * .01, 0, .2) + ate((lv - 50) * .04, 0, .7)) * cedoF(lv);
+export const vidaC = lv => (1 + ate((lv - 50) * .02, 0, .5)) * cedoV(lv);
+// 0.34: os chefes das primeiras missões estavam fáceis. Até o nível 20 levam o empurrão inteiro, e ele acaba no 34
+const inicio = lv => 1 - ate((lv - 20) / 14, 0, 1); export const cedoF = lv => 1 + .2 * inicio(lv), cedoV = lv => 1 + .22 * inicio(lv);
 // Vida do bicho comum
 export const vidaM = lv => 1 + ate((lv - 4) * .02, 0, .5) + ate((lv - 50) * .005, 0, .25);
 // Mapa da Arca é fim de jogo: mais vida e mais dano por tier

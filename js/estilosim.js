@@ -1,11 +1,11 @@
 // Regras das segundas armas: a troca, as adagas do Guerreiro e o cajado de guerra do Mago. A parafusadeira do Engenheiro usa o tiro da Welding Foreman.
-import { est, modo, temDuas, TROCA } from './estilos.js'; import { NEU } from './runas.js'; import { solve } from './terrain.js'; import { area } from './areas.js'; import { forte } from './controle.js';
+import { est, modo, temDuas, abre2, TROCA } from './estilos.js'; import { NEU } from './runas.js'; import { solve } from './terrain.js'; import { area } from './areas.js'; import { forte } from './controle.js';
 const S = Math.sin, K = Math.cos, hyp = Math.hypot, R = Math.random, TAU = 6.2832, r2 = n => Math.round(n * 100) / 100, N0 = NEU(), TRES = ['fogo', 'gelo', 'raio'], sorte = () => TRES[R() * 3 | 0];
 export const CLONE = { T: 15, R: 1.5, sp: 7.2, t: .5 }, MONGES = 6, FACAS = 6, ANEL = 4.8;
 export const ESTILO = {
   // ---------- troca de arma ----------
   trocaArma(p) {
-    const v = p.v, t = this.t; if (!v.ar2 || !temDuas(v.cls) || p.down || p.ride || t < (p.trA || 0) || t < (p.ulT || 0)) return;
+    const v = p.v, t = this.t; if (!v.ar2 || !abre2(v) || p.down || p.ride || t < (p.trA || 0) || t < (p.ulT || 0)) return;
     const de = modo(v), a = v.eq.arma; v.eq.arma = v.ar2; if (a) v.ar2 = a; else delete v.ar2; const vai = modo(v);
     if (de !== vai) { const G = p.cdG || (p.cdG = {}); G[de] = p.cd; p.cd = G[vai] || [0, 0, 0, 0, 0]; }
     p.trA = t + (t - Math.max(p.hurt ?? -99, p.bate ?? -99) < 5 ? TROCA.luta : TROCA.calma); p.combo = 0; p.lastA = 0; p.ca = Math.max(p.ca, t + .22); this.recalc(p);
@@ -13,7 +13,7 @@ export const ESTILO = {
     this.emit('troca', p.i, v.eq.arma.w, r2(p.x), r2(p.z), onda ? 1 : 0); if (onda) this.at(.08, () => this.area(p, p.x, p.z, 4.2, 1, 'luz', { kb: 2.2, x: 1, M: N0 }));
   },
   // A segunda arma mora num espaço só dela: equipar uma arma do outro tipo põe ela lá
-  poeReserva(p, it) { const v = p.v; if (it.sl !== 'arma' || !temDuas(v.cls) || !v.eq.arma || it.w === v.eq.arma.w) return false; if (v.ar2) v.bag.push(v.ar2); v.ar2 = it; return true; },
+  poeReserva(p, it) { const v = p.v; if (it.sl !== 'arma' || !abre2(v) || !v.eq.arma || it.w === v.eq.arma.w) return false; if (v.ar2) v.bag.push(v.ar2); v.ar2 = it; return true; },
   // Quem a habilidade procura: perto da mira, depois o último alvo, depois o mais próximo
   alvoDe(p, x, z, alc, mira = 5) {
     let b = null, bd = 1e9; const f = this.mb.get(p.foco); for (const m of this.mb.values()) { if (m.imune || m.col && m.col !== p.i) continue; const d = hyp(m.x - p.x, m.z - p.z) - m.d.r; if (d > alc) continue; const q = hyp(m.x - x, m.z - z) - m.d.r, manso = m.d.calm && m.ag < this.t - 8; const n = q < mira ? q + (manso ? 3 : 0) : manso ? 1e8 : 100 + d - (m === f ? 50 : 0); if (n < bd && n < 1e8) { bd = n; b = m; } } return b;

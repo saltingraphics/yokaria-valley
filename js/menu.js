@@ -19,7 +19,7 @@ export const VITRINE0 = {
   espada: { tm: 'aurora', f: 'Linha de frente', k: { g: 1, h: 2, hc: 3, ey: 1, ol: 1 } }, arco: { tm: 'bosque', f: 'Caça de longe', k: { g: 1, h: 6, hc: 10, ey: 1, ol: 2 } }, mago: { tm: 'veu', f: 'Gelo, fogo e raio', k: { g: 1, h: 1, hc: 9, ey: 3, ol: 3 } }, necro: { tm: 'eclipse', f: 'Comanda os mortos', k: { g: 0, h: 5, hc: 8, ey: 4, ol: 9 } },
   pist: { tm: 'brasas', f: 'Pólvora e estilo', k: { g: 0, h: 2, hc: 4, ey: 5, ol: 6, sk: 1 } }, eng: { tm: 'ambar', f: 'Máquinas a vapor', k: { g: 0, h: 0, hc: 12, ey: 2, ol: 8, sk: 1 } }, bardo: { tm: 'estrela', f: 'Música que cura', k: { g: 1, h: 4, hc: 6, ey: 7, ol: 5 } }
 };
-export const lendaria = c => { const q = VITRINE0[c].tm + '.4'; return [c === 'pist' ? q + '.pistola' : q, q, q, q, '', ''].join(); };
+export const lendaria = (c, w) => { const q = VITRINE0[c].tm + '.4'; return [c === 'pist' ? q + '.pistola' : w ? q + '.' + w : q, q, q, q, '', ''].join(); };
 const VK = Object.keys(VITRINE0); let vi = 0, vT = 0;
 export const esc = s => String(s).replace(/[<>&"'`]/g, ''), toque = () => document.documentElement.classList.contains('t');
 // Com servidor de contas, só entra quem tem conta. O Estúdio (oficina no computador do dono) fica de fora
@@ -39,7 +39,7 @@ let lutaT = 0, lutaK = 0, lutaZ = .62; const LADO = .72; export function mostraH
 export const noPalco = () => heroi, cena = o => { if (o.foco && o.foco !== foco) { foco = o.foco; zoom = 1; } if (o.tela) tela = o.tela; if (o.dia) dia = o.dia; if (o.frente) { spin = 0; vel = 0; } if (o.cor && palco) palco.cor(o.cor); }, retratoDe = (l, c, x) => X.thumb('busto', { look: l, cls: c, ...x });
 export const luzDoDia = () => dia;
 export function tick(dt) {
-  t += dt; palco.tick(dt); if (gira) vel += (gira * 2.6 - vel) * Math.min(1, dt * 8); else vel *= Math.exp(-dt * 3.2); spin += vel * dt; if (lutaT > 0) { lutaT -= dt; spin += (LADO - spin) * Math.min(1, dt * 14); if (lutaT <= 0) lutaT = Math.min(0, lutaT); } lutaK += ((lutaT > 0 ? 1 : 0) - lutaK) * Math.min(1, dt * (lutaT > 0 ? 6 : 2.6)); if (lutaT <= 0 && lutaK > .02 && !gira && Math.abs(vel) < .05) spin *= Math.exp(-dt * 3); const h = heroi; if (!h) return; h.g.rotation.y = .55 + (tela === 'login' ? -.22 : 0) + spin; h.tick(dt, { v: h.v }); if (!h.v && (h.w -= dt) < 0) { h.w = 8 + Math.random() * 6; if (!h.act) h.play(POSE[h.c]); }
+  t += dt; palco.tick(dt); if (gira) vel += (gira * 2.6 - vel) * Math.min(1, dt * 8); else vel *= Math.exp(-dt * 3.2); spin += vel * dt; if (lutaT > 0) { lutaT -= dt; spin += (LADO - spin) * Math.min(1, dt * 14); if (lutaT <= 0) lutaT = Math.min(0, lutaT); } lutaK += ((lutaT > 0 ? 1 : 0) - lutaK) * Math.min(1, dt * (lutaT > 0 ? 6 : 2.6)); if (lutaT <= 0 && lutaK > .02 && !gira && Math.abs(vel) < .05) spin *= Math.exp(-dt * 3); const h = heroi; if (!h) return; h.g.rotation.y = .55 + (tela === 'login' ? -.22 : 0) + spin; h.tick(dt, { v: h.v }); if (!h.v && (h.w -= dt) < 0) { h.w = 8 + Math.random() * 6; if (!h.act) h.play(h.pose || POSE[h.c]); }
   if (tela === 'login' && !box && (vT += dt) > 11 && !/INPUT/.test(document.activeElement?.tagName)) mostraV(vi + 1);
 }
 // Onde a câmera fica em cada tela. asp: largura dividida pela altura
@@ -109,6 +109,6 @@ function liga(e0) {
   for (const e of e0.querySelectorAll('[data-g]')) { const er = e.nextElementSibling?.matches('.err') ? e.nextElementSibling : e.parentElement.querySelector('.err'); if (!DIRETO) { if (e.dataset.g === 'entrar') botaoC(e, () => pronto('Bem-vindo de volta'), m => er.textContent = m); else soSite(e); continue; } botaoG(e, async cred => { er.textContent = ''; try { const g = e.dataset.g; if (g === 'entrar') { if (await C.google(cred)) { credG = cred; return title(); } shut(); toast('Bem-vindo de volta'); } else if (g === 'ligar') { const s = e.closest('form').elements.senha.value; if (!s) throw Error('Escreva sua senha antes.'); await C.ligar(cred, s); shut(); toast('Google ligado à conta'); } else { await C.apagar('', cred); shut(); toast('Conta apagada'); } snd.play('quest'); } catch (x) { er.textContent = x.message; } }, m => er.textContent = m); } if (!toque()) e0.querySelector('input')?.focus({ preventScroll: true });
 }
 // ---------- criação ----------
-export function create() { box = ''; apg = ''; mode0 = 'create'; X.setMode('create'); abreCriacao({ front, sai: () => title(), pronto: (n, c, l) => { const p = newProfile(n, c, l), id = Date.now().toString(36); sel = id; C.salvar(id, p); pend = [id, p]; story(); } }); }
+export function create() { box = ''; apg = ''; mode0 = 'create'; X.setMode('create'); abreCriacao({ front, sai: () => title(), pronto: (n, c, l, w) => { const p = newProfile(n, c, l, w), id = Date.now().toString(36); sel = id; C.salvar(id, p); pend = [id, p]; story(); } }); }
 function story() { X.setMode('story'); stI = -1; clear(); storyNext(); }
 export function storyNext() { mode0 = 'story'; if (++stI >= STORY.length) return X.begin(...pend); front.innerHTML = `<div class="sto"><p>${STORY[stI]}</p><button class="i-b2" ${A(() => X.begin(...pend))}>Pular</button></div>`; front.firstChild.onclick = e => { if (!e.target.closest('button')) storyNext(); }; snd.play('open'); }

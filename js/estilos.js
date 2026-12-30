@@ -35,7 +35,7 @@ const dono = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.
 export const est = v => { const a = v && v.eq && v.eq.arma; return a && dono(EST, a.w) && EST[a.w].c === v.cls ? a.w : ''; };
 // Nome que as runas e as habilidades usam: o estilo com habilidades próprias, ou a classe
 export const modo = v => { const e = est(v); return e && EST[e].sk ? e : v.cls; };
-export const temDuas = cls => dono(DUAS, cls), outroTipo = (cls, w) => Object.keys(DUAS[cls]).find(k => k !== w);
+export const temDuas = cls => dono(DUAS, cls), LV2 = 40, abre2 = v => temDuas(v.cls) && v.lv >= LV2, outroTipo = (cls, w) => Object.keys(DUAS[cls]).find(k => k !== w);
 export const classeDe = m => dono(EST, m) ? EST[m].c : m;
 // Desenho de cada tipo de arma nos botões
 export const ICW = { lamina: 'arma', adaga: 'ADAGA', cajado: 'fire', guerra: 'CAJADO', chave: 'chave', paraf: 'parafusadeira' };
