@@ -1,5 +1,5 @@
 // Catálogo da loja de cosméticos. O servidor lê este mesmo arquivo: preço e nome só mudam aqui. Nada daqui dá força.
-// tr = traje: dá as seis peças, que podem ser usadas juntas ou separadas. el = só elmo, com animação (desenho em elmosvivos.js). ra = rastro ao andar. pr = preço em Lúmens (0 é presente)
+// tr = traje: dá as seis peças, que podem ser usadas juntas ou separadas. el = só elmo, com animação (desenho em elmosvivos.js). ra = rastro ao andar. pr = preço em Lúmens (0 é presente). rs = também à venda em dinheiro, em centavos (200 = R$ 2,00)
 export const VITRINE = {
   ljcereja: { t: 'tr', n: 'Cerejeira da Meia-Noite', d: 'Pétalas rosa sobre tecido azul da noite.', pr: 900, c: '#ff9ec4' },
   ljcorsa: { t: 'tr', n: 'Corsário Celeste', d: 'Azul de mar aberto com botões de ouro.', pr: 900, c: '#7fe0ff' },
@@ -23,7 +23,7 @@ export const VITRINE = {
   ravaga: { t: 'ra', ps: 1, n: 'Vaga-lumes', d: 'Luzinhas verdes que sobem devagar.', c: '#d8ff7a' },
   racoro: { t: 'ra', ps: 1, n: 'Coroa de luz', d: 'Faíscas azuis e douradas a cada passo.', c: '#91e6ff' },
   rafolhas: { t: 'ra', n: 'Folhas ao vento', d: 'Um presente da loja para você experimentar.', pr: 0, c: '#9be36a' },
-  rapetala: { t: 'ra', n: 'Pétalas', d: 'A primavera anda atrás de você.', pr: 350, c: '#ff9ec4' },
+  rapetala: { t: 'ra', n: 'Pétalas', d: 'A primavera anda atrás de você.', pr: 350, rs: 200, c: '#ff9ec4' },
   raestrela: { t: 'ra', n: 'Poeira de estrela', d: 'Brilhos dourados a cada passo.', pr: 500, c: '#ffe27a' },
   rabolha: { t: 'ra', n: 'Bolhas', d: 'Leves, redondas e sem utilidade nenhuma.', pr: 350, c: '#a6f0ff' },
 };

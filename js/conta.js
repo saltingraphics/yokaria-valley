@@ -5,7 +5,7 @@ import { NUVEM, chama, provaDe, chaveDe } from './nuvem.js'; import { limpaCos }
 export const WEB = NOSITE, TEM = !!NUVEM;
 export let loja = null, conta = null, online = false, velho = false; const Q = new Map(); let busy = false, onConf = () => { };
 const SES = 'lumiar.sessao', ler = () => { try { const o = JSON.parse(localStorage.getItem(SES)); return o && typeof o.t === 'string' && o.conta && typeof o.conta.id === 'string' ? o : null; } catch { return null; } }, guardar = o => { try { o ? localStorage.setItem(SES, JSON.stringify(o)) : localStorage.removeItem(SES); } catch { } }, tk = () => ler()?.t;
-const deLoja = l => { loja = l && Number.isFinite(l.saldo) && Array.isArray(l.tem) ? { saldo: l.saldo, tem: l.tem.map(String) } : null; const o = ler(); if (o) guardar({ ...o, loja }); };
+const deLoja = l => { loja = l && Number.isFinite(l.saldo) && Array.isArray(l.tem) ? { saldo: l.saldo, tem: l.tem.map(String), real: l.real === undefined ? !!loja?.real : !!l.real } : null; const o = ler(); if (o) guardar({ ...o, loja }); };
 const esquecer = () => { conta = null; loja = null; pas = null; Q.clear(); guardar(null); useStore(''); };
 // Junta o que está no servidor com o que ainda não tinha subido deste aparelho
 function enter(o, t) {
@@ -31,7 +31,7 @@ export const google = async (cred, apelido) => { if (apelido !== undefined) nome
 export const pedirCodigo = () => chama('pedir', {}), porCodigo = async seg => { const o = await chama('buscar', { seg }); if (o.espera) return false; enter(o, o.t); return true; };
 export const ligar = async (cred, senha) => { const o = await chama('ligar', { t: tk(), cred, d: await provaDe(conta.apelido, senha) }); conta = { ...conta, google: !!o.conta.google }; guardar({ ...ler(), conta }); };
 // Loja: quem decide preço, saldo e posse é o servidor. Aqui só fica a última resposta dele
-export const comprar = async (item, pr) => { deLoja(await chama('comprar', { t: tk(), item, pr })); return loja; }, verLoja = async () => { deLoja(await chama('loja', { t: tk() })); return loja; }, creditar = async (para, n, ref) => { const r = await chama('creditar', { t: tk(), para, n, ref }); await verLoja(); return r; };
+export const comprar = async (item, pr) => { deLoja(await chama('comprar', { t: tk(), item, pr })); return loja; }, pagar = async (item, rs) => { const r = await chama('pagar', { t: tk(), item, rs }); if (r.loja) deLoja(r.loja); return r; }, recibo = async (id, ver) => { const r = await chama('recibo', { t: tk(), id, ver: ver ? 1 : 0 }); deLoja(r.loja); return r; }, verLoja = async () => { deLoja(await chama('loja', { t: tk() })); return loja; }, creditar = async (para, n, ref) => { const r = await chama('creditar', { t: tk(), para, n, ref }); await verLoja(); return r; };
 // Passe de batalha: a resposta do servidor já traz a loja junto
 export let pas = null; const deP = o => { pas = o; deLoja(o.loja); return o; };
 export const verPasse = async () => deP(await chama('passe', { t: tk() })), pontosPasse = async (n, m) => deP(await chama('pontos', { t: tk(), n, m })), comprarPasse = async pr => deP(await chama('passar', { t: tk(), pr })), pegarPasse = async q => deP(await chama('pegar', { t: tk(), q }));
