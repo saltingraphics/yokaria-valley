@@ -1,7 +1,7 @@
 // Regras das segundas armas: a troca, as adagas do Guerreiro e o cajado de guerra do Mago. A parafusadeira do Engenheiro usa o tiro da Welding Foreman.
 import { est, modo, temDuas, abre2, TROCA } from './estilos.js'; import { NEU } from './runas.js'; import { solve } from './terrain.js'; import { area } from './areas.js'; import { forte } from './controle.js';
 const S = Math.sin, K = Math.cos, hyp = Math.hypot, R = Math.random, TAU = 6.2832, r2 = n => Math.round(n * 100) / 100, N0 = NEU(), TRES = ['fogo', 'gelo', 'raio'], sorte = () => TRES[R() * 3 | 0];
-export const CLONE = { T: 15, R: 1.5, sp: 7.2, t: .5 }, MONGES = 6, FACAS = 6, ANEL = 4.8;
+export const CLONE = { T: 15, R: 1.5, sp: 7.2, t: .5 };
 export const ESTILO = {
   // ---------- troca de arma ----------
   trocaArma(p) {
@@ -42,46 +42,6 @@ export const ESTILO = {
   },
   // Aparece noutro lugar sem o clarão do teleporte comum
   salto(p, x, z, a) { const q = solve({ x, z }, .35); p.x = q.x; p.z = q.z; p.budget = Math.max(p.budget, 7); if (a !== undefined) p.a = a; this.tell(p, 'tp', r2(q.x), r2(q.z), a === undefined ? undefined : r2(a)); return q; },
-  // ---------- adagas ----------
-  castAdaga(p, i, x, z, k, M, el, A, sh) {
-    const s = S(p.a), c = K(p.a), sx = p.x, sz = p.z;
-    if (i === 0) {
-      if (k === 1) { p.budget += 9; p.inv = Math.max(p.inv, this.t + .34); } const H = new Set(); for (let n = 1; n <= 4; n++) this.at(n * .06, () => A(1.9, 1.45, el, { kb: .2, once: H }, sx + s * n * 1.75, sz + c * n * 1.75));
-      this.at(.34, () => A(2.7, 1.05, el, { kb: .7 }, sx + s * 7, sz + c * 7)); if (p.c.k_spin) this.at(.5, () => A(2.7, .7, el, { kb: .3 }, sx + s * 7, sz + c * 7));
-    }
-    if (i === 1) { const T = 4 * M.du, r = 4 * M.ar; this.at(.25, () => { this.emit('nevoa', r2(x), r2(z), r2(r), r2(T), el); this.ar.push({ o: p.i, x, z, r, e: this.t + T, n: this.t + .05, dt: .5, m: .12 * M.dm * k, el, opt: { M, cf: 4, cfS: new Set() } }); }); }
-    if (i === 2) { if (k === 1) p.inv = Math.max(p.inv, this.t + .32); this.at(.34, () => { for (let n = -2; n < 3; n++) sh('faca', p.a + n * .12, { sp: 25, l: .46, m: .82, r: .42, kb: .25, sang: .13 }); }); }
-    if (i === 3) {
-      const m = this.alvoDe(p, x, z, 4.3, 4), d = Math.min(4, hyp(x - p.x, z - p.z)) || 1, g = p.a, X = () => m && this.mb.has(m.i) ? m.x : fx, Z = () => m && this.mb.has(m.i) ? m.z : fz; let fx = m ? m.x : p.x + S(g) * d, fz = m ? m.z : p.z + K(g) * d; if (k === 1) { p.inv = Math.max(p.inv, this.t + .85); p.ca = this.t + .8; }
-      const a = Math.atan2(fx - p.x, fz - p.z); this.emit('lancaD', p.i, r2(fx), r2(fz), r2(a), el); this.at(.15, () => { fx = X(); fz = Z(); A(1.3, .5, el, { stun: .5, kb: 0 }, fx, fz); });
-      if (k === 1) this.at(.28, () => { if (p.down || !this.pl[p.i]) return; fx = X(); fz = Z(); const w = (m ? m.d.r : 0) + .85, x0 = p.x, z0 = p.z, q = this.salto(p, fx + S(a) * w, fz + K(a) * w, a + Math.PI); this.emit('fumaN', p.i, r2(x0), r2(z0), r2(q.x), r2(q.z), r2(a + Math.PI), el); });
-      [[.42, .72, .16], [.55, .72, .16], [.74, 1.25, .26]].forEach(([t, f, b], n) => this.at(t, () => { if (k === 1 && p.down) return; fx = X(); fz = Z(); A(2.2, f, el, { sang: b, kb: n === 2 ? .8 : 0 }, fx, fz); }));
-    }
-    if (i === 4) {
-      const m = this.alvoDe(p, x, z, 12, 5), viva = () => m && this.mb.has(m.i), r = (ANEL + (m ? m.d.r * .6 : 0)); let cx = m ? m.x : x, cz = m ? m.z : z; if (k < 1) return void this.at(.6, () => A(5.4, 7, el, { sang: .1 }, cx, cz));
-      const a0 = Math.atan2(p.x - cx, p.z - cz), D = .27, T0 = .85; p.inv = Math.max(p.inv, this.t + T0 + 6 * D + .5); p.ulT = this.t + T0 + 6 * D + .3; p.ca = p.ulT; this.emit('seis', p.i, r2(cx), r2(cz), r2(r), r2(a0), el);
-      this.at(.52, () => { if (viva()) { cx = m.x; cz = m.z; } A(r + .6, .6, el, { stun: 2.2, kb: 0 }, cx, cz); });
-      for (let n = 0; n < FACAS; n++) this.at(T0 + n * D, () => { if (p.down || !this.pl[p.i]) return; if (viva()) { cx = m.x; cz = m.z; } const a = a0 + [0, 3, 1, 4, 2, 5][n] * TAU / 6; this.emit('seisC', p.i, n, r2(cx), r2(cz), r2(r), r2(a), el); this.at(.1, () => A(r + .4, 1, el, { sang: .1, kb: 0 }, cx, cz)); });
-      this.at(T0 + 6 * D + .08, () => { if (p.down || !this.pl[p.i]) return; if (viva()) { cx = m.x; cz = m.z; } const w = r + .3, q = this.salto(p, cx + S(a0) * w, cz + K(a0) * w, a0 + Math.PI); this.emit('seisF', p.i, r2(cx), r2(cz), r2(r), r2(q.x), r2(q.z), r2(a0), el); this.at(.12, () => A(r + 1.8, 2.3, el, { sang: .16, kb: 1.4 }, cx, cz)); });
-    }
-  },
-  // ---------- cajado de guerra ----------
-  castGuerra(p, i, x, z, k, M, el, A) {
-    const s = S(p.a), c = K(p.a), sx = p.x, sz = p.z;
-    if (i === 0) { if (k === 1) { p.budget += 11; p.inv = Math.max(p.inv, this.t + .3); } for (let n = 1; n <= 6; n++) this.at(n * .085, () => { const X = sx + s * n * 1.3, Z = sz + c * n * 1.3; this.pull(X, Z, 3.6 * M.ar, .7); A(2.5, n === 6 ? .95 : .42, el, { kb: n === 6 ? 1.3 : 0 }, X, Z); }); }
-    if (i === 1) {
-      this.at(.36, () => { if (p.down) return; A(3.4, 1.15, el, { stun: .5, kb: .7 }, p.x, p.z); this.emit('nuvens', p.i, r2(p.x), r2(p.z), 2.5, el); });
-      for (let n = 0; n < 9; n++) this.at(.85 + n * .22, () => { if (p.down || !this.pl[p.i]) return; const r = 5.6 * M.ar, L = [...this.mb.values()].filter(m => !m.imune && (!m.d.calm || m.ag > this.t - 8) && hyp(m.x - p.x, m.z - p.z) < r + m.d.r).sort(() => R() - .5).slice(0, 3), P = L.length ? L.map(m => [m.x, m.z]) : [(a => [p.x + S(a) * r * .6, p.z + K(a) * r * .6])(R() * TAU)]; P.forEach(([X, Z], j) => { this.emit('raioN', p.i, (n + j) % 2, r2(X), r2(Z), el); A(1.2, .32, el, { kb: 0 }, X, Z); }); });
-    }
-    if (i === 2 && k === 1) { const T = 10 * M.du; this.buff(p, 'esf', 1, T); this.emit('esferas', p.i, r2(T)); }
-    if (i === 3 && k === 1) { for (const q of this.minhas(p, 'clone')) this.desmonta(q); const q = solve({ x: p.x + K(p.a) * 1.6, z: p.z - S(p.a) * 1.6 }, .4), o = this.monta(p, 'clone', q.x, q.z, M, A, el, { hp: .6, T: CLONE.T, nasce: .4, x: { r: .5, cb: 0 } }); this.emit('cloneN', p.i, o.i, r2(q.x), r2(q.z)); }
-    if (i === 4) {
-      let m = this.alvoDe(p, x, z, 15, 5), X = m ? m.x : x, Z = m ? m.z : z; const onde = () => { if (!m || !this.mb.has(m.i)) { let b = null, bd = 9; for (const q of this.mb.values()) { const d = hyp(q.x - X, q.z - Z) - q.d.r; if (d < bd && !q.imune && (!q.d.calm || q.ag > this.t - 8)) { bd = d; b = q; } } m = b; } if (m) { X = m.x; Z = m.z; } };
-      if (k < 1) return void this.at(.8, () => A(4, 6, sorte(), { kb: 1 }, X, Z)); const E = Array.from({ length: MONGES }, (_, n) => M.el || TRES[n % 3]); this.emit('monges', p.i, r2(p.x), r2(p.z), r2(p.a), E.join('.'));
-      for (let n = 0; n < 12; n++) this.at(.8 + n * .2, () => { if (!this.pl[p.i]) return; onde(); const e = M.el || sorte(); this.emit('mongeB', p.i, n % 6, r2(X), r2(Z), e, r2(m ? m.d.r : .4)); this.at(.17, () => A(1.9, .64, e, { kb: .15, stun: n % 6 ? 0 : .5 }, X, Z)); });
-      this.at(3.4, () => { if (!this.pl[p.i]) return; onde(); this.emit('mongeF', p.i, r2(X), r2(Z), r2(4.4 * M.ar)); this.at(.42, () => { for (const e of M.el ? [M.el] : TRES) A(4.4, M.el ? 2.4 : .8, e, { stun: .8, kb: 1.1 }, X, Z); }); });
-    }
-  },
   // O clone anda até o alvo do dono e repete o combo dele
   ilusao(p, s, dt) {
     const t = this.t; if (t > s.fim || p.down && t > s.fim - 1) return this.desmonta(s); if (area(p.x) !== area(s.x) || hyp(p.x - s.x, p.z - s.z) > 22) { const q = solve({ x: p.x - S(p.a) * 1.5, z: p.z - K(p.a) * 1.5 }, .4); s.x = q.x; s.z = q.z; s.tg = 0; }

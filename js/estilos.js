@@ -17,17 +17,17 @@ export const DUAS = {
 // Estilos com habilidades próprias. A parafusadeira não entra em "sk": ela usa as máquinas da chave
 export const EST = {
   adaga: { c: 'espada', passo: 5, sk: [
-    { n: 'Lâminas Giratórias', d: 'Voa para a frente girando com as duas adagas e corta tudo no caminho, na ida e na chegada.', cd: 4, mp: 9, el: 'fis', ic: 'spin' },
-    { n: 'Névoa da Confusão', d: 'Uma nuvem confunde os inimigos por 4 segundos. Quem está confuso anda sem rumo, bate nos outros e sofre 10% a mais de dano.', cd: 12, mp: 18, el: 'fis', ic: 'nevoa' },
-    { n: 'Cinco Facas', d: 'Salta girando e lança cinco facas para a frente. Quem é acertado sangra por 4 segundos.', cd: 7, mp: 15, el: 'fis', ic: 'fan' },
-    { n: 'Passo da Fumaça Negra', d: 'Lança as duas adagas em um inimigo a até 4 metros, aparece nele em fumaça negra e dá três cortes. O sangramento é muito forte.', cd: 10, mp: 20, el: 'fis', ic: 'ADAGA' },
-    { n: 'Seis Lâminas da Meia-Noite', d: 'Seis adagas cravam em volta do inimigo. Você some na fumaça e atravessa ele de adaga em adaga, cortando seis vezes.', cd: 18, mp: 0, el: 'fis', ic: 'ultAd' }] },
+    { n: 'Lâminas Giratórias', d: 'Um anel de lâminas gira em volta de você, corta quatro vezes e fecha num golpe mais forte.', cd: 4, mp: 9, el: 'fis', ic: 'spin' },
+    { n: 'Névoa da Confusão', d: 'A névoa confunde os inimigos por 4 segundos: eles andam sem rumo, batem uns nos outros e sofrem 10% a mais de dano. Cortes saem de dentro dela, e o último é o mais forte.', cd: 12, mp: 18, el: 'fis', ic: 'nevoa' },
+    { n: 'Cinco Facas', d: 'Cinco facas cravam em volta do alvo, ligadas por um fio. O fio aperta e corta todo mundo que ficou dentro. Quem é cortado sangra por 4 segundos.', cd: 7, mp: 15, el: 'fis', ic: 'fan' },
+    { n: 'Passo da Fumaça Negra', d: 'Você vira um bando de corvos e atravessa até 8 metros. Quem ficou no caminho leva três cortes logo depois e sangra muito.', cd: 10, mp: 20, el: 'fis', ic: 'ADAGA' },
+    { n: 'Seis Lâminas da Meia-Noite', d: 'A noite cai sobre o alvo e você some. Seis cortes apagam a lua pedaço por pedaço, e você reaparece do outro lado no golpe final.', cd: 18, mp: 0, el: 'fis', ic: 'ultAd' }] },
   guerra: { c: 'mago', passo: 3, sk: [
-    { n: 'Redemoinho do Bastão', d: 'Gira o cajado sobre a cabeça e avança dentro de um redemoinho de vento.', cd: 5, mp: 12, el: 'vento', ic: 'spin' },
-    { n: 'Chamado da Tempestade', d: 'Bate o cajado no chão. Duas nuvens aparecem e descarregam raios ao seu redor.', cd: 9, mp: 20, el: 'raio', ic: 'bolt' },
-    { n: 'Esferas dos Elementos', d: 'Por 10 segundos três esferas giram em volta de você. Todo dano vira um elemento sorteado e às vezes acerta com os três de uma vez.', cd: 18, mp: 24, el: 'fogo', ic: 'esferas' },
-    { n: 'Clone Ilusório', d: 'Uma ilusão sua luta ao seu lado por 15 segundos. Ela ataca o seu alvo, ou quem estiver por perto.', cd: 24, mp: 30, el: 'gelo', ic: 'clone' },
-    { n: 'Roda dos Seis Monges', d: 'Seis monges elementais surgem em círculo e atacam o seu alvo um depois do outro com seus bastões.', cd: 18, mp: 0, el: 'raio', ic: 'ultMo' }] },
+    { n: 'Redemoinho do Bastão', d: 'Gira o cajado no lugar, puxa os inimigos para perto e termina com um estouro de vento.', cd: 5, mp: 12, el: 'vento', ic: 'spin' },
+    { n: 'Chamado da Tempestade', d: 'Nuvens de trovão se juntam sobre o alvo, soltam raios nos inimigos e terminam com um raio enorme.', cd: 9, mp: 20, el: 'raio', ic: 'bolt' },
+    { n: 'Esferas dos Elementos', d: 'Arremessa as três esferas no alvo: fogo, gelo e raio explodem juntos. Por 10 segundos, todo o seu dano vira um elemento sorteado e às vezes acerta com os três de uma vez.', cd: 18, mp: 24, el: 'fogo', ic: 'esferas' },
+    { n: 'Clone Ilusório', d: 'Uma ilusão sua chama os inimigos para perto e floresce em gelo. Depois ela luta ao seu lado por 15 segundos.', cd: 24, mp: 30, el: 'gelo', ic: 'clone' },
+    { n: 'Roda dos Seis Monges', d: 'Seis monges batem no alvo um depois do outro, com fogo, gelo e raio. A palma final esmaga a área.', cd: 18, mp: 0, el: 'raio', ic: 'ultMo' }] },
   paraf: { c: 'eng', passo: 3 },
 };
 const dono = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);

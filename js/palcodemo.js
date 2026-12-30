@@ -11,7 +11,7 @@ export function usa(G, hero, cls, i, pos, ang) {
   const L = (LONGE[hero.arma] || LONGE[cls] || [])[i] ?? 3.2, x = pos.x + S(ang) * L, z = pos.z + K(ang) * L, k = Object.keys(MOBS).find(q => !MOBS[q].boss && !MOBS[q].elite && !MOBS[q].still && !MOBS[q].mv && !MOBS[q].calm), alvo = [];
   for (const [f, l] of [[0, 0], [.9, 1.1], [.7, -1.2]]) { const m = s.spawn({ k, x, z, r: 0, lv: 60 }, -1, x, z); if (!m) continue; m.x = m.hx = x + S(ang) * f + K(ang) * l; m.z = m.hz = z + K(ang) * f - S(ang) * l; m.hp = m.mh = 1e9; m.d = { ...m.d, still: 1, dmg: 0, sp: 0 }; m.at = 0; m.ag = 1e9; alvo.push(m); }
   s.spawn = () => null; const chao = piso(pos); PISOS.push(chao); const h = { id: ID, h: hero, x: pos.x, z: pos.z, a: ang, v: 0, y: hero.g.position.y, rk: '', w: 2 }; G.HS.set(ID, h);
-  D = { h, p, pos, ang, chao, alvo, t: 0, d: i === 4 ? 6 : hero.arma === 'guerra' && i > 1 ? 7 : cls === 'eng' || cls === 'necro' ? 5 : 3.8, net: { me: '', solo: true, s: { pl: s.pl, day: .4 }, pv: { v: p.v } } }; s.skill(p, { i, x, z }); return D.d;
+  D = { h, p, pos, ang, chao, alvo, t: 0, d: G.dura ? G.dura(hero.arma || cls, i) || 6 : i === 4 ? 6 : hero.arma === 'guerra' && i > 1 ? 7 : cls === 'eng' || cls === 'necro' ? 5 : 3.8, net: { me: '', solo: true, s: { pl: s.pl, day: .4 }, pv: { v: p.v } } }; s.skill(p, { i, x, z }); return D.d;
 }
 export const ativo = () => !!D;
 export function tick(G, dt, hero) {

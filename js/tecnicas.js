@@ -26,14 +26,4 @@ export const TECN = {
   trilha(p, x, z, a, L, passo, M, el, r, T, m) { for (let d = passo / 2; d < L; d += passo) this.mark(p, x + S(a) * d, z + K(a) * d, M, el, r, T, m); },
   // Locomotiva: linha reta que atropela
   linhaTrem(p, X, Z, a, M, k, el, L = 28) { const s = S(a), c = K(a), H = new Set(); this.emit('trem', r2(X), r2(Z), r2(a), L, r2(M.ar), el); for (let n = 0; n < L / 2; n++) this.at(.5 + n * .07, () => this.area(p, X + s * (2 + n * 2), Z + c * (2 + n * 2), 2.2 * M.ar, 4.4 * M.dm * k, el, { kb: 2.4 * M.kb, stun: 1, once: H, burn: el === 'fogo', M })); },
-  // ---------- suprema do Necromante: a foice gira, arranca almas e a caveira cresce até morder ----------
-  ceifador(p, x, z, k, M, el) {
-    const T = 5 * M.du, r = 6.2 * M.ar, n = Math.round(T / .45); let almas = 0; this.emit('area', 'ceifador', r2(x), r2(z), r2(r), r2(T), p.i, el);
-    if (k === 1) this.at(.35, () => { if (p.down) return; if (![...this.sv.values()].some(s => s.o === p.i)) this.levanta(p, p.M[1]); for (const s of this.sv.values()) if (s.o === p.i) { s.hp = s.mh; s.fu = this.t + T + 1; } });
-    for (let i = 0; i < n; i++) this.at(.6 + i * .45, () => {
-      this.pull(x, z, r + 1.5, .35); const L = [...this.mb.values()].filter(m => hyp(m.x - x, m.z - z) < r + m.d.r * .8 && !m.imune && (!m.d.calm || m.ag > this.t - 9 || 1)); this.area(p, x, z, r, .6 * M.dm * k, el, { slow: .7, M, kb: 0 });
-      if (!L.length) return; almas = Math.min(24, almas + L.reduce((s, m) => s + (m.d.boss || m.d.elite || m.rk ? 2 : 1), 0)); if (!p.down) this.heal(p, p.c.hp * .006 * Math.min(6, L.length) * k); this.emit('rouba', r2(x), r2(z), L.slice(0, 8).map(m => [r2(m.x), r2(m.z)]), almas, el);
-    });
-    this.at(.6 + T, () => { this.area(p, x, z, 8 * M.ar, (3 + almas * .12) * M.dm * k, el, { stun: 1.4, kb: 2.2 * M.kb, M }); this.emit('caveirao', r2(x), r2(z), almas, r2(8 * M.ar), el); });
-  },
 };

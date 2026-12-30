@@ -13,18 +13,18 @@ export const GRAU = [null, { n: 'Comum', c: '#c9d1d6' }, { n: 'Rara', c: '#62b4f
 // O que cada habilidade é: a runa só entra onde faz sentido
 export const TAGN = { proj: 'projéteis', area: 'área', dur: 'duração', corte: 'golpes corpo a corpo', cadeia: 'saltos entre alvos', efis: 'dano físico', efogo: 'dano de fogo', egelo: 'dano de gelo', eraio: 'dano de raio', evento: 'dano de vento', eluz: 'dano de luz', ealma: 'dano de alma' };
 const TAG = {
-  adaga: [['corte', 'area', 'gira'], ['area', 'dur'], ['proj', 'gira'], ['corte', 'area'], ['corte', 'area'], ['corte', 'area']],
-  guerra: [['corte', 'area', 'gira'], ['area', 'dur'], ['dur'], ['inv', 'dur'], ['area'], ['corte', 'area']],
+  adaga: [['corte', 'area', 'gira'], ['area', 'dur'], ['proj', 'area'], ['corte', 'area'], ['corte', 'area'], ['corte', 'area']],
+  guerra: [['corte', 'area', 'gira'], ['area', 'dur'], ['area', 'dur'], ['inv', 'dur', 'area'], ['area'], ['corte', 'area']],
   paraf: [['proj', 'area', 'dur', 'maq'], ['area', 'dur'], ['area', 'gira'], ['proj', 'area', 'dur', 'maq'], ['area', 'dur'], ['proj']],
   espada: [['corte', 'area'], ['corte', 'area', 'gira'], ['area', 'dur'], ['area'], ['area'], ['corte', 'area']],
   malog: [['area'], ['area'], ['area', 'dur'], ['area', 'dur'], ['area'], ['corte', 'area']],
   reaper: [['corte', 'area'], ['proj'], ['corte', 'area'], ['area', 'dur'], ['area'], ['corte', 'area']],
-  weld: [['area'], ['inv', 'proj'], ['area', 'dur'], ['dur'], ['area', 'dur'], ['proj']],
-  arco: [['proj'], ['proj'], ['area', 'dur'], ['area'], ['proj'], ['proj']],
-  mago: [['proj', 'area'], ['area'], ['cadeia'], ['area', 'dur'], ['area', 'dur'], ['proj', 'area']],
-  necro: [['proj'], ['inv'], ['area', 'dur'], ['area'], ['area', 'dur'], ['proj']],
-  pist: [['proj', 'gira'], ['cadeia'], ['area'], ['area'], ['area'], ['proj']],
-  bardo: [['proj'], ['area', 'dur'], ['proj', 'area'], ['area', 'dur'], ['area', 'dur'], ['proj']],
+  weld: [['area'], ['inv', 'proj', 'area'], ['area', 'dur'], ['area', 'dur'], ['area', 'dur'], ['proj']],
+  arco: [['proj', 'area'], ['proj', 'area'], ['area', 'dur'], ['area'], ['proj', 'area'], ['proj']],
+  mago: [['proj', 'area'], ['area'], ['cadeia', 'area'], ['area', 'dur'], ['area', 'dur'], ['proj', 'area']],
+  necro: [['proj'], ['inv', 'area'], ['area', 'dur'], ['area'], ['area', 'dur'], ['proj']],
+  pist: [['proj', 'gira', 'area'], ['cadeia', 'area'], ['area'], ['area'], ['area'], ['proj']],
+  bardo: [['proj', 'area'], ['area', 'dur'], ['proj', 'area'], ['area', 'dur'], ['area', 'dur'], ['proj']],
   eng: [['proj', 'area', 'dur', 'maq'], ['area', 'dur'], ['area', 'gira'], ['proj', 'area', 'dur', 'maq'], ['area', 'dur'], ['corte', 'area']],
 };
 // t grau · mp quanto multiplica a mana · mais/menos: as linhas da descrição · rq o que a habilidade precisa ter · nao onde não entra
@@ -136,53 +136,53 @@ T('espada', 2, 'a', 'Égide Ardente', 'shield', 'Quando o escudo acaba, a luz gu
 T('espada', 2, 'b', 'Coroa de Lâminas', 'shield', 'Lâminas de luz giram em volta do escudo.', ['Lâminas ferem quem chega perto por 6 s'], ['Escudo 40% menor', 'Recarga 15% maior'], { cd: 1.15, mp: 1.4 });
 T('espada', 3, 'a', 'Falcão da Tempestade', 'leap', 'Você cai junto com um raio, que salta entre os inimigos.', ['Raio salta em até 6 alvos por 120%'], ['Queda com 20% menos dano'], { mp: 1.4 });
 T('espada', 3, 'b', 'Abalo', 'leap', 'A queda empurra três ondas de choque pelo chão, cada uma maior.', ['+2 ondas cada vez maiores'], ['Queda com 25% menos dano', 'Não atordoa'], { dm: .75, mp: 1.4 });
-T('arco', 0, 'a', 'Leque em Dobro', 'fan', 'Uma segunda leva de flechas sai logo depois da primeira.', ['Dispara o leque duas vezes'], ['Cada flecha causa 35% menos dano'], { dm: .65, mp: 1.45 });
-T('arco', 0, 'b', 'Feixe', 'fan', 'As cinco flechas voam juntas, quase num só ponto.', ['Leque bem fechado', 'Flechas 25% mais velozes'], ['Cada flecha causa 15% menos dano', 'Recarga 20% maior'], { dm: .85, cd: 1.2, mp: 1.35 });
-T('arco', 1, 'a', 'Olho da Tormenta', 'pierce', 'A flecha arrasta os inimigos junto com o vento.', ['Suga quem está perto do caminho'], ['Flecha 35% mais lenta', '10% menos dano'], { dm: .9, mp: 1.35 });
+T('arco', 0, 'a', 'Leque em Dobro', 'fan', 'Um segundo leque de flechas crava logo depois do primeiro.', ['Dispara o leque duas vezes'], ['Cada flecha causa 35% menos dano'], { dm: .65, mp: 1.45 });
+T('arco', 0, 'b', 'Feixe', 'fan', 'As cinco flechas cravam juntas, quase num só ponto.', ['Leque bem fechado', 'As rajadas estouram todas no mesmo lugar'], ['Cada flecha causa 15% menos dano', 'Recarga 20% maior'], { dm: .85, cd: 1.2, mp: 1.35 });
+T('arco', 1, 'a', 'Olho da Tormenta', 'pierce', 'O gavião arrasta os inimigos junto com o vento.', ['Suga quem está perto do caminho'], ['10% menos dano'], { dm: .9, mp: 1.35 });
 T('arco', 1, 'b', 'Corredor de Vento', 'pierce', 'O caminho da flecha continua cortando por alguns segundos.', ['O rastro fere por 3 s'], ['Flecha com 25% menos dano'], { dm: .75, mp: 1.4 });
-T('arco', 2, 'a', 'Jardim de Espinhos', 'trap', 'Em vez de uma armadilha, três, em volta do ponto mirado.', ['3 armadilhas'], ['Cada uma causa 52% menos dano', '20% menores'], { dm: .48, mp: 1.45 });
-T('arco', 2, 'b', 'Espinheiro Vivo', 'trap', 'Quando a armadilha murcha, os espinhos disparam para cima.', ['Termina num estouro de 240%'], ['Dura metade do tempo'], { mp: 1.35 });
-T('arco', 3, 'a', 'Nuvem Errante', 'rain', 'A chuva de flechas anda atrás dos inimigos.', ['A chuva persegue'], ['Suporta com 18% menos dano'], { dm: .82, mp: 1.35 });
-T('arco', 3, 'b', 'Granizo', 'rain', 'Poucas flechas, do tamanho de lanças.', ['4 impactos de 190% que atordoam'], ['Recarga 20% maior'], { cd: 1.2, mp: 1.35 });
+T('arco', 2, 'a', 'Jardim de Espinhos', 'trap', 'Mais duas armadilhas nascem, uma de cada lado da primeira.', ['+2 armadilhas menores por 4 s'], ['Suporta com 25% menos dano'], { dm: .75, mp: 1.45 });
+T('arco', 2, 'b', 'Espinheiro Vivo', 'trap', 'No último aperto, as raízes correm atrás de quem ficou de fora.', ['Raízes brotam em até 3 inimigos perto, por 130%', 'Atordoam quem elas pegam'], ['Recarga 10% maior'], { cd: 1.1, mp: 1.35 });
+T('arco', 3, 'a', 'Nuvem Errante', 'rain', 'Depois do estouro, a nuvem continua chovendo e anda atrás dos inimigos.', ['A chuva persegue por mais 1,5 s'], ['Suporta com 18% menos dano'], { dm: .82, mp: 1.35 });
+T('arco', 3, 'b', 'Granizo', 'rain', 'Poucas flechas, do tamanho de lanças.', ['3 impactos de 150% que atordoam'], ['Recarga 20% maior'], { cd: 1.2, mp: 1.35 });
 T('mago', 0, 'a', 'Bola de Magma', 'fire', 'Onde a bola de fogo estoura, fica uma poça de magma.', ['Poça que queima por 3,5 s'], ['Explosão com 22% menos dano'], { dm: .78, mp: 1.4 });
 T('mago', 0, 'b', 'Fogos de Festa', 'fire', 'A explosão solta seis bolinhas de fogo para todos os lados.', ['+6 brasas por 32% do dano'], ['Explosão com 20% menos dano'], { dm: .8, mp: 1.45 });
-T('mago', 1, 'a', 'Nova Dupla', 'ice', 'Uma segunda onda de frio, maior, vem logo atrás.', ['2ª onda 40% maior, com 60% da força'], ['Suporta com 12% menos dano', 'Recarga 15% maior'], { dm: .88, cd: 1.15, mp: 1.45 });
-T('mago', 1, 'b', 'Coroa de Lanças', 'ice', 'O gelo da nova se parte em lanças que voam para fora.', ['8 lanças de gelo de 70%'], ['Nova com 35% menos dano'], { mp: 1.45, tg: 'proj' });
-T('mago', 2, 'a', 'Novelo de Raios', 'bolt', 'A corrente nasce de uma esfera que avança e descarrega em quem chega perto.', ['Esfera que descarrega por 3 s'], ['Cada descarga causa 45% do ataque', 'Recarga 20% maior'], { cd: 1.2, mp: 1.35 });
+T('mago', 1, 'a', 'Chão de Inverno', 'ice', 'Quando o gelo se quebra, o chão continua congelado.', ['Gelo no chão fere e deixa lento por 4 s'], ['Suporta com 12% menos dano', 'Recarga 15% maior'], { dm: .88, cd: 1.15, mp: 1.45, tg: 'dur' });
+T('mago', 1, 'b', 'Coroa de Lanças', 'ice', 'O gelo se quebra em lanças que voam para fora.', ['8 lanças de gelo de 75%'], ['O estouro do gelo causa 40% menos dano'], { mp: 1.45, tg: 'proj' });
+T('mago', 2, 'a', 'Novelo de Raios', 'bolt', 'No meio da explosão sobra uma esfera, que descarrega em quem chega perto.', ['Esfera que descarrega por 3 s', 'Cada descarga causa 40% do ataque'], ['Recarga 20% maior'], { cd: 1.2, mp: 1.35 });
 T('mago', 2, 'b', 'Passo Fulminante', 'bolt', 'Você viaja dentro do raio até o primeiro alvo da corrente.', ['Aparece no alvo e a corrente começa ali', 'Intocável por 0,4 s'], ['Corrente com 15% menos dano', 'Recarga 15% maior'], { dm: .85, cd: 1.15, mp: 1.35 });
-T('mago', 3, 'a', 'Colapso', 'hole', 'A singularidade desaba e devolve tudo o que engoliu.', ['Explode no fim por 190%'], ['Sugar causa 30% menos dano', 'Recarga 10% maior'], { cd: 1.1, mp: 1.4 });
-T('mago', 3, 'b', 'Horizonte Errante', 'hole', 'A singularidade anda para a frente, recolhendo o campo.', ['Avança 9 m'], ['Área 15% menor', 'Suporta com 10% menos dano'], { dm: .9, mp: 1.35 });
+T('mago', 3, 'a', 'Colapso', 'hole', 'Quanto mais inimigos ela engole, maior a explosão.', ['+15% na explosão por inimigo engolido (até 90%)'], ['Recarga 10% maior'], { cd: 1.1, mp: 1.4 });
+T('mago', 3, 'b', 'Horizonte Errante', 'hole', 'Da explosão sai uma singularidade menor, que anda recolhendo o campo.', ['Avança 9 m puxando e ferindo'], ['Suporta com 10% menos dano'], { dm: .9, mp: 1.35, tg: 'proj' });
 T('necro', 0, 'a', 'Possessão', 'alma', 'Quem cai pela alma levanta do seu lado por um tempo.', ['Vítimas viram esqueletos por 9 s (até 3)'], ['Alma com 20% menos dano'], { dm: .8, mp: 1.4 });
 T('necro', 0, 'b', 'Alma Faminta', 'alma', 'A alma cresce a cada inimigo que atravessa.', ['+30% de dano e tamanho por alvo', 'Atravessa +3'], ['Começa com 30% menos dano', '20% mais lenta'], { dm: .7, mp: 1.35 });
 T('necro', 1, 'a', 'Despertar Furioso', 'erguer', 'Os mortos voltam com raiva.', ['Frenesi por 6 s ao levantar'], ['Servos com 25% menos vida'], { mp: 1.35 });
 T('necro', 1, 'b', 'Terra Revirada', 'erguer', 'Levantar de novo estoura o exército antigo antes de erguer o novo.', ['Cada servo antigo explode por 160%'], ['Servos com 15% menos dano', 'Recarga 10% maior'], { dm: .85, cd: 1.1, mp: 1.4 });
-T('necro', 2, 'a', 'Mandíbula', 'jaula', 'No fim, a jaula se fecha como uma boca.', ['Fecha por 260%'], ['Prende por 1 s a menos', 'Espinhos 20% mais fracos'], { mp: 1.4 });
-T('necro', 2, 'b', 'Fileira de Costelas', 'jaula', 'As costelas brotam em fila, de você até o alvo.', ['4 jaulas menores em linha'], ['Cada uma causa 18% menos dano', '35% menores'], { dm: .82, mp: 1.4 });
-T('necro', 3, 'a', 'Ceifa Dupla', 'ceifa', 'A foice volta girando para o outro lado.', ['2 giros'], ['Cada giro causa 32% menos dano'], { dm: .68, mp: 1.35 });
-T('necro', 3, 'b', 'Foice Lançada', 'ceifa', 'Depois do giro, a foice voa para a frente e volta para a sua mão.', ['A foice vai e volta por 130%'], ['Giro com 25% menos dano', 'Recarga 10% maior'], { dm: .75, cd: 1.1, mp: 1.4, tg: 'proj' });
-T('pist', 0, 'a', 'Valsa do Furacão', 'valsa', 'O mortal gira tanto que puxa os inimigos para a chuva de balas.', ['Puxa quem está em volta', '+2 voltas de tiro'], ['Cada bala causa 28% menos dano'], { dm: .72, mp: 1.4 });
-T('pist', 0, 'b', 'Último Passo', 'valsa', 'Você sai dançando e deixa uma dinamite no lugar.', ['Dinamite no ponto de partida, 220%'], ['Balas com 18% menos dano'], { dm: .82, mp: 1.4 });
-T('pist', 1, 'a', 'Duas Moedas', 'moeda', 'Uma moeda para cada mão. As balas se espalham por dois caminhos.', ['2 sequências de ricochete'], ['Cada tiro causa 40% menos dano'], { dm: .6, mp: 1.45 });
+T('necro', 2, 'a', 'Coração Faminto', 'jaula', 'O coração da jaula bate por você.', ['Cada batida com alguém preso cura 2% da sua vida'], ['Recarga 10% maior'], { cd: 1.1, mp: 1.4 });
+T('necro', 2, 'b', 'Fileira de Costelas', 'jaula', 'Mais duas jaulas menores brotam em fila com a primeira.', ['+2 jaulas, uma na frente e uma atrás'], ['Suporta com 18% menos dano'], { dm: .82, mp: 1.4 });
+T('necro', 3, 'a', 'Ceifa Dupla', 'ceifa', 'A foice volta cortando para o outro lado.', ['2 cortes'], ['Cada corte causa 32% menos dano e cura 40% menos'], { dm: .68, mp: 1.35 });
+T('necro', 3, 'b', 'Foice Lançada', 'ceifa', 'Depois do corte, a foice voa para a frente e volta para a sua mão.', ['A foice vai e volta por 130%'], ['Corte com 25% menos dano', 'Recarga 10% maior'], { dm: .75, cd: 1.1, mp: 1.4, tg: 'proj' });
+T('pist', 0, 'a', 'Valsa do Furacão', 'valsa', 'O giro é tão forte que puxa os inimigos para a chuva de balas.', ['Puxa quem está em volta', 'Um terço a mais de tiros'], ['Cada bala causa 28% menos dano'], { dm: .72, mp: 1.4 });
+T('pist', 0, 'b', 'Último Passo', 'valsa', 'No fim da dança, você deixa uma dinamite no chão.', ['Dinamite onde você girou, 220%'], ['Balas com 18% menos dano'], { dm: .82, mp: 1.4 });
+T('pist', 1, 'a', 'Duas Moedas', 'moeda', 'Uma segunda moeda faz as balas voltarem pelo mesmo caminho.', ['2 sequências de ricochete'], ['Cada tiro causa 40% menos dano'], { dm: .6, mp: 1.45 });
 T('pist', 1, 'b', 'Tudo ou Nada', 'moeda', 'Todos os ricochetes vão no mesmo alvo.', ['8 acertos críticos num alvo só'], ['Cada tiro causa 65% menos dano', 'Recarga 20% maior'], { dm: .35, cd: 1.2, mp: 1.35 });
-T('pist', 2, 'a', 'Dinamite Grudenta', 'dina', 'As bombas grudam nos inimigos e andam com eles.', ['Gruda no alvo mais perto de cada bomba'], ['Explosões 15% mais fracas'], { dm: .85, mp: 1.3 });
-T('pist', 2, 'b', 'Pavio Curto', 'dina', 'As bombas estouram quase na hora, uma empurrando a outra.', ['Explodem em 0,5 s'], ['Área 20% menor', '8% menos dano'], { dm: .92, mp: 1.35 });
+T('pist', 2, 'a', 'Bombas-Filhote', 'dina', 'Cada bomba que explode solta duas bombinhas nos inimigos mais perto.', ['+2 bombinhas de 50% por bomba'], ['Explosões 15% mais fracas'], { dm: .85, mp: 1.3 });
+T('pist', 2, 'b', 'Pavio Curto', 'dina', 'As bombas correm e estouram na metade do tempo, uma empurrando a outra.', ['Explodem em menos de 1,3 s'], ['Área 20% menor', '8% menos dano'], { dm: .92, mp: 1.35 });
 T('pist', 3, 'a', 'Cruzamento', 'trem', 'Um segundo trem cruza o caminho do primeiro.', ['2 trens em cruz'], ['Cada um causa 38% menos dano', 'Recarga 10% maior'], { dm: .62, cd: 1.1, mp: 1.45 });
 T('pist', 3, 'b', 'Trilhos em Brasa', 'trem', 'Os trilhos continuam em chamas depois que o trem passa.', ['Trilhos queimam por 4 s'], ['Trem com 18% menos dano'], { dm: .82, mp: 1.35 });
 T('eng', 0, 'a', 'Torreta Morteiro', 'torreta', 'A torreta troca os rebites por granadas que explodem em área.', ['Tiros explodem em área', 'Cada granada causa o dobro'], ['Atira 55% mais devagar'], { mp: 1.4 });
 T('eng', 0, 'b', 'Caldeira Instável', 'torreta', 'A torreta já nasce no limite. Poucas marteladas e ela vai pelos ares.', ['Sobrecarrega com 5 golpes em vez de 10', 'Explosão 40% mais forte e 15% maior'], ['Tiros com 25% menos dano', 'Recarga 10% maior'], { dm: .75, cd: 1.1, mp: 1.4 });
-T('eng', 1, 'a', 'Esquadrilha', 'drone', 'Dois drones menores no lugar de um, girando em lados opostos.', ['2 drones ao mesmo tempo'], ['Cada bomba causa 38% menos dano'], { dm: .62, mp: 1.45 });
+T('eng', 1, 'a', 'Esquadrilha', 'drone', 'Dois drones menores voltam para lutar com você no lugar de um.', ['2 drones ao mesmo tempo'], ['Cada bomba causa 38% menos dano'], { dm: .62, mp: 1.45 });
 T('eng', 1, 'b', 'Último Voo', 'drone', 'Quando o combustível acaba, o drone mergulha no inimigo mais perto.', ['Mergulha e explode por 340%'], ['Bombas com 18% menos dano'], { dm: .82, mp: 1.35 });
-T('eng', 2, 'a', 'Encanamento Rompido', 'valvula', 'O cano estoura por baixo da terra e abre gêiseres em fila à sua frente.', ['4 gêiseres que atordoam'], ['Jatos com 22% menos dano', 'Recarga 10% maior'], { dm: .78, cd: 1.1, mp: 1.4 });
-T('eng', 2, 'b', 'Panela de Pressão', 'valvula', 'O vapor não vai embora: fica em volta, fervendo.', ['Nuvem que fere e deixa lento por 4 s'], ['Jatos com 25% menos dano'], { dm: .75, mp: 1.35, tg: 'dur' });
+T('eng', 2, 'a', 'Encanamento Rompido', 'valvula', 'Depois dos jatos, o cano estoura por baixo da terra e abre gêiseres em fila.', ['4 gêiseres que atordoam'], ['Jatos com 22% menos dano', 'Recarga 10% maior'], { dm: .78, cd: 1.1, mp: 1.4 });
+T('eng', 2, 'b', 'Panela de Pressão', 'valvula', 'O vapor não vai embora: fica fervendo à sua frente.', ['Nuvem que fere e deixa lento por 4 s'], ['Jatos com 25% menos dano'], { dm: .75, mp: 1.35, tg: 'dur' });
 T('eng', 3, 'a', 'Mochila de Foguetes', 'meka', 'O Meka vem com lançadores nos ombros.', ['Salva de 4 foguetes a cada 3 s'], ['Minigun com 25% menos dano', 'Recarga 10% maior'], { cd: 1.1, mp: 1.45 });
 T('eng', 3, 'b', 'Contrato Curto', 'meka', 'O Meka fica menos tempo e se despede em grande estilo.', ['Explosão final 90% mais forte e 20% maior', 'Recarga 20% menor'], ['Luta por 8 s em vez de 15'], { cd: .8, mp: 1.35 });
 T('bardo', 0, 'a', 'Acorde Aberto', 'harpa', 'A segunda mão responde: outra rajada de notas sai logo depois.', ['Duas rajadas'], ['Cada nota causa 34% menos dano'], { dm: .66, mp: 1.45 });
-T('bardo', 0, 'b', 'Nota Sustentada', 'harpa', 'A última nota continua vibrando no lugar onde a rajada termina.', ['Deixa um acorde no chão por 3,5 s', 'Fere inimigos e cura aliados'], ['Rajada com 20% menos dano'], { dm: .8, mp: 1.4 });
+T('bardo', 0, 'b', 'Nota Sustentada', 'harpa', 'O último cristal continua vibrando no chão.', ['Deixa um acorde no chão por 3,5 s', 'Fere inimigos e cura aliados'], ['Suporta com 20% menos dano'], { dm: .8, mp: 1.4 });
 T('bardo', 1, 'a', 'Contraponto', 'alaude', 'Uma segunda aura, mais larga, responde entre um pulso e outro.', ['Pulso extra 40% mais largo, com metade da força'], ['Suporta com 12% menos dano', 'Recarga 12% maior'], { dm: .88, cd: 1.12, mp: 1.45 });
 T('bardo', 1, 'b', 'Serenata', 'alaude', 'A aura fica tocando sozinha onde você estava.', ['A aura fica no lugar', 'Área 30% maior', 'Dura 50% mais'], ['Não acompanha você'], { mp: 1.35 });
 T('bardo', 2, 'a', 'Rei da Manada', 'flauta', 'Em vez de muitos, um só, do tamanho de uma casa.', ['Um javali gigante que atravessa tudo', 'Causa o triplo e atordoa'], ['Só um javali', 'Recarga 10% maior'], { cd: 1.1, mp: 1.35 });
-T('bardo', 2, 'b', 'Debandada', 'flauta', 'A manada vem de todos os lados e se encontra no alvo.', ['Javalis de 8 direções', 'Puxa os inimigos para o meio'], ['Cada um causa 15% menos dano'], { dm: .85, mp: 1.4 });
-T('bardo', 3, 'a', 'Metamorfose', 'ocarina', 'Quando a música acaba, as borboletas estouram em pó venenoso.', ['Termina num estouro de 260%'], ['Dura 25% menos'], { mp: 1.4 });
+T('bardo', 2, 'b', 'Debandada', 'flauta', 'Outra manada vem de todos os lados e se encontra no alvo.', ['+6 javalis em volta do alvo', 'Puxa os inimigos para o meio'], ['Cada um causa 15% menos dano'], { dm: .85, mp: 1.4 });
+T('bardo', 3, 'a', 'Metamorfose', 'ocarina', 'Quando a música acaba, as borboletas em volta de você estouram em pó venenoso.', ['Termina num estouro de 260% à sua volta'], ['Os efeitos em você duram 25% menos'], { mp: 1.4 });
 T('bardo', 3, 'b', 'Revoada', 'ocarina', 'As borboletas também pousam nos amigos.', ['Aliados ganham metade da velocidade e da cura'], ['Você corre 30% menos'], { mp: 1.35 });
 T('malog', 0, 'a', 'Cratera Viva', 'marretaL', 'Onde a marreta cai, a lava fica.', ['Deixa uma cratera de lava por 4 s'], ['Impacto com 15% menos dano'], { dm: .85, mp: 1.35 });
 T('malog', 0, 'b', 'Peso do Mundo', 'marretaL', 'A marreta é tão pesada que tudo escorrega para perto dela.', ['Puxa os inimigos antes do impacto', 'Atordoa por mais tempo'], ['Recarga 20% maior'], { cd: 1.2, mp: 1.3 });
@@ -192,12 +192,12 @@ T('malog', 2, 'a', 'Casca Instável', 'couraca', 'Quando a couraça acaba, ela v
 T('malog', 2, 'b', 'Irmãos de Forja', 'couraca', 'A lava também cobre quem luta ao seu lado.', ['Aliados perto ganham 60% do escudo'], ['O seu escudo é 20% menor'], { mp: 1.4 });
 T('malog', 3, 'a', 'Gêiseres', 'anelF', 'O chão não aguenta e cospe lava para cima.', ['A cada 2 s, três gêiseres estouram sob os inimigos'], ['Anel com 25% menos dano'], { dm: .75, mp: 1.4 });
 T('malog', 3, 'b', 'Boca do Vulcão', 'anelF', 'O círculo fica onde você o abriu, bem maior.', ['Área 40% maior'], ['O círculo não acompanha você'], { mp: 1.2 });
-T('weld', 0, 'a', 'Dilúvio de Parafusos', 'trampolim', 'O dedo não sai do gatilho enquanto você está no ar.', ['Quase o dobro de tiros durante o salto'], ['Recarga 15% maior'], { cd: 1.15, mp: 1.4 });
-T('weld', 0, 'b', 'Mola Minada', 'trampolim', 'A cama elástica fica para trás com um presente.', ['Ela explode por 220% depois que você sai'], ['Tiros com 20% menos dano'], { dm: .8, mp: 1.35 });
+T('weld', 0, 'a', 'Dilúvio de Parafusos', 'trampolim', 'O dedo não sai do gatilho enquanto você está no ar.', ['8 parafusos de 60% durante o salto'], ['Recarga 15% maior'], { cd: 1.15, mp: 1.4, tg: 'proj' });
+T('weld', 0, 'b', 'Mola Minada', 'trampolim', 'A cama elástica fica para trás com um presente.', ['Ela explode por 220% depois que você sai'], ['Pouso com 20% menos dano'], { dm: .8, mp: 1.35 });
 T('weld', 1, 'a', 'Bastião Granadeiro', 'bastiao', 'O morteiro vira a arma principal.', ['Granadas saem duas vezes mais rápido'], ['Minigun com 30% menos dano'], { mp: 1.4 });
 T('weld', 1, 'b', 'Bastião Blindado', 'bastiao', 'Mais chapa, menos conversa.', ['50% mais vida'], ['20% menos dano'], { mp: 1.35 });
 T('weld', 2, 'a', 'Sobrepressão', 'pressao', 'O ponteiro passou do vermelho e continuou andando.', ['Mais 15% de velocidade e dano'], ['A pressão come o dobro da vida deles'], { mp: 1.35 });
-T('weld', 2, 'b', 'Válvula de Alívio', 'pressao', 'Quando a pressão acaba, ela precisa sair por algum lugar.', ['No fim, cada Bastião solta um jato de 190%'], ['Recarga 10% maior'], { cd: 1.1, mp: 1.4 });
+T('weld', 2, 'b', 'Válvula de Alívio', 'pressao', 'Quando a pressão acaba, ela precisa sair por algum lugar.', ['Depois de 5 s, cada Bastião solta um jato de 190%'], ['Recarga 10% maior'], { cd: 1.1, mp: 1.4 });
 T('weld', 3, 'a', 'Solda Quente', 'reagrupa', 'A solda ainda pinga quando eles chegam.', ['Cada Bastião queima quem está em volta por 180%'], ['Recarga 10% maior'], { cd: 1.1, mp: 1.4 });
 T('weld', 3, 'b', 'Kit de Campo', 'reagrupa', 'Sobrou fita para você também.', ['Cura 15% da sua vida e dá um escudo'], ['Recarga 15% maior'], { cd: 1.15, mp: 1.35 });
 T('reaper', 0, 'a', 'Sombra Atrasada', 'veuC', 'A sua sombra repete o corte logo depois.', ['O corte se repete com 60% da força'], ['Recarga 20% maior'], { cd: 1.2, mp: 1.4 });

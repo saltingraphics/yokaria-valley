@@ -5,7 +5,7 @@ import { area } from './areas.js';
 const S = Math.sin, K = Math.cos, hyp = Math.hypot, r2 = n => Math.round(n * 100) / 100, TAU = 6.2832, adiff = (a, b) => Math.abs(Math.atan2(S(a - b), K(a - b)));
 // Marteladas até sobrecarregar, tempo de vida e alcance de cada máquina
 export const TORRE = { T: 39, R: 9.5, calor: 10, mais: 1.1 }, DRONE = { T: 6, R: 7.5 }, MEKA = { T: 15, R: 10 };
-const REB = { pj: 'rebite', sv: 27, el: 'fis', kb: .15, t: .55, d: .5 }, MORT = { pj: 'granada', sv: 13, el: 'fogo', kb: .5, t: 1.25, d: .85, sp2: 2.3 };
+export const REB = { pj: 'rebite', sv: 27, el: 'fis', kb: .15, t: .55, d: .5 }, MORT = { pj: 'granada', sv: 13, el: 'fogo', kb: .5, t: 1.25, d: .85, sp2: 2.3 };
 export const ENGENHO = {
   // ---------- chave de cano: três marteladas, e as máquinas perto levam junto ----------
   martela(p, cb, k, M) {
@@ -51,22 +51,5 @@ export const ENGENHO = {
     if (T > s.cd && this.balas(s.M)) { s.cd = T + .34; s.dm = .54 * (s.M0.va === 'a' ? .75 : 1) * s.f * s.M0.dm * s.kk; s.D = { ...s.D, pj: 'bala', sv: 30, l: .42, pc: 2, el: s.el === 'fogo' ? 'fis' : s.el, kb: .12 }; this.golpeS(p, s, m); this.ecoMq(p, s, .17); }
     if (T > s.cd) { s.cd = T + .17; const L = [...this.mb.values()].filter(b => { const X = b.x - s.x, Z = b.z - s.z, u = X * S(s.a) + Z * K(s.a); return u > -.3 && u < MEKA.R + 1.5 && Math.abs(X * K(s.a) - Z * S(s.a)) < .85 * s.M0.ar + b.d.r * .7; }).sort((a, b) => hyp(a.x - s.x, a.z - s.z) - hyp(b.x - s.x, b.z - s.z)).slice(0, 5); const rajada = f => L.forEach((b, n) => this.mb.has(b.i) && this.hit(p, b, f * .27 * (s.M0.va === 'a' ? .75 : 1) * Math.pow(.8, n) * s.f * s.M0.dm * s.kk, s.el === 'fogo' ? 'fis' : s.el, { kb: .12 * s.M0.kb, srv: 1, M: s.M, fx: s.x, fz: s.z })); rajada(1); if (s.M0.eco) this.at(.08, () => rajada(.5)); }
     if (s.M0.va === 'a' && T > (s.fog || 0)) { s.fog = T + 3; for (let n = 0; n < 4; n++) { const a = n * 1.571 + .5, X = m.x + S(a) * 1.3, Z = m.z + K(a) * 1.3; this.at(.1 + n * .12, () => { this.emit('bombinha', s.i, r2(X), r2(Z), .55, s.el, r2(2 * s.M0.ar)); this.at(.55, () => s.A(2, .7 * s.f, s.el, { kb: .5, burn: s.el === 'fogo', srv: 1 }, X, Z)); }); } }
-  },
-  // ---------- habilidades ----------
-  castEng(p, i, x, z, k, M, el, A) {
-    const va = M.va;
-    if (i === 0) this.at(.34, () => {
-      if (p.down) return; const L = this.minhas(p, 'torre'); if (k < 1) return; let d = hyp(x - p.x, z - p.z), X = x, Z = z; if (d > 6) { X = p.x + (x - p.x) / d * 6; Z = p.z + (z - p.z) / d * 6; } if (d < 1.3) { X = p.x + S(p.a) * 1.5; Z = p.z + K(p.a) * 1.5; }
-      const vaga = (x, z) => [...this.sv.values()].every(s => !s.mq || s.voa || s === L[0] && L.length > ((p.c.k_torre2 ? 1 : 0) + (p.c.torx || 0)) || hyp(s.x - x, s.z - z) > 1.9); let q = solve({ x: X, z: Z }, .6); for (let R = 2; R < 5 && !vaga(q.x, q.z); R += 1.2) for (const w of [1.571, -1.571, 0, 3.142, .8, -.8]) { const e = solve({ x: X + S(p.a + w) * R, z: Z + K(p.a + w) * R }, .6); if (vaga(e.x, e.z)) { q = e; break; } } while (L.length > ((p.c.k_torre2 ? 1 : 0) + (p.c.torx || 0))) { const s = L.shift(); this.estouraMq(p, s, 1.2 + s.nv * .5, 3); }
-      const s = this.monta(p, 'torre', q.x, q.z, M, A, el, { hp: .7, T: TORRE.T, D: { ...(va === 'a' ? MORT : REB), mv: va }, x: { max: va === 'b' ? 5 : TORRE.calor } }); this.emit('mqnasce', 'torre', r2(s.x), r2(s.z)); A(2, .9, el, { kb: 1.2, srv: 1 }, s.x, s.z);
-    });
-    if (i === 1) this.at(.4, () => { if (p.down) return; const L = this.minhas(p, 'drone'); if (k < 1) { for (const s of L) s.fim += 2; return; } for (const s of L) this.desmonta(s); for (let n = 0; n < (va === 'a' ? 2 : 1); n++) { const s = this.monta(p, 'drone', p.x + S(p.a + 1.57 + n * 3.14) * .8, p.z + K(p.a + 1.57 + n * 3.14) * .8, M, A, el, { T: DRONE.T, nasce: .1, x: { voa: 1, n, cd: this.t + .55 + n * .16 } }); s.inv = 1e9; } });
-    if (i === 2) { const jato = (X, Z, r, m, o) => { A(r, m, el, { kb: 1.3, slow: 1.6, ...o }, X, Z); };
-      if (k === 1 && p.c.k_vapor) for (const q of Object.values(this.pl)) if (!q.down && this.near(q, p.x, p.z, 6 * M.ar)) { q.sh = Math.max(q.sh, Math.round(p.c.hp * .2 + p.c.def)); q.shT = this.t + 6; }
-      for (let n = 0; n < 3; n++) this.at(.34 + n * .34, () => { if (p.down) return; jato(p.x, p.z, 4.2, n ? 1 : 1.3); for (const s of [...this.sv.values()]) if (s.o === p.i && s.mq && hyp(s.x - p.x, s.z - p.z) < 14) { if (!s.voa) { jato(s.x, s.z, 2.7, .55, { srv: 1 }); this.emit('jato', r2(s.x), r2(s.z), r2(2.7 * M.ar), el); } if (!n && k === 1) { if (s.mq === 'torre') this.aperta(p, s, 2); else if (!s.quente) s.fim += s.mq === 'meka' ? 2 : 1.5; } } });
-      if (va === 'a') for (let n = 0; n < 4; n++) { const X = p.x + S(p.a) * (3.4 + n * 2.3), Z = p.z + K(p.a) * (3.4 + n * 2.3); this.at(.5 + n * .14, () => { jato(X, Z, 1.8, 1.25, { stun: .5, kb: .2 }); this.emit('geiser', r2(X), r2(Z), r2(1.8 * M.ar), el); }); }
-      if (va === 'b') this.at(1.05, () => { const T = 4 * M.du, r = 4.6 * M.ar; this.ar.push({ o: p.i, x: p.x, z: p.z, r, e: this.t + T, n: this.t + .3, dt: .5, m: .36 * M.dm * k, el, opt: { slow: 1.2, M } }); this.emit('area', 'vapor', r2(p.x), r2(p.z), r2(r), T, p.i, el); }); }
-    if (i === 3) { if (k < 1) return; const q = solve({ x, z }, .8); this.emit('mekacai', r2(q.x), r2(q.z), .95, el); this.at(.95, () => { for (const s of this.minhas(p, 'meka')) this.estouraMq(p, s, 2, 4); const s = this.monta(p, 'meka', q.x, q.z, M, A, el, { hp: 2.2, T: MEKA.T * (va === 'b' ? .53 : 1), nasce: .5, D: { mv: va }, x: { kk: k, r: 1.1, fog: this.t + 1.5 } }); s.inv = this.t + 1.5; A(4.2, 3, el, { stun: 1.1, kb: 1.8, burn: el === 'fogo', srv: 1 }, q.x, q.z); }); }
-    if (i === 4) { this.emit('nuke', p.i, r2(x), r2(z), 2.7, r2(9.5 * M.ar), el); this.at(2.7, () => { A(9.5, 10.5, el, { stun: 1.8, kb: 2.8, burn: el === 'fogo' }, x, z); this.ar.push({ o: p.i, x, z, r: 6.5 * M.ar, e: this.t + 4 * M.du, n: this.t + .5, dt: .6, m: .45 * M.dm * k, el, opt: { burn: el === 'fogo', M } }); this.emit('area', 'radio', r2(x), r2(z), r2(6.5 * M.ar), 4 * M.du, p.i, el); }); }
   },
 };

@@ -67,15 +67,9 @@ export function artes(P) {
     if (k !== 1) return;
     if (c === 'espada' && i === 4 && A[3]) this.at(1.35, () => { if (!p.down) o(p, 4, x, z, .5); });
     if (c === 'mago' && i < 4 && A[3]) { p.ecN = (p.ecN || 0) + 1; if (p.ecN % 3 === 0) this.at(.55, () => { if (!p.down) o(p, i, x, z, .5); }); }
-    if (c === 'bardo' && i < 4 && A[0]) { if (i === 3) this.at(6 * M.du, () => { if (p.down) return; this.area(p, p.x, p.z, 4 * M.ar, .5 * M.dm, 'luz', { kb: .5, M }); this.emit('pulso', r2(p.x), r2(p.z), r2(4 * M.ar), 'luz'); }); else this.at([1.1, 6.2 * M.du, 1.5][i], () => { if (!p.down) o(p, i, x, z, .3); }); }
+    if (c === 'bardo' && i < 4 && A[0]) { if (i === 3) this.at(6 * M.du, () => { if (p.down) return; this.area(p, p.x, p.z, 4 * M.ar, .5 * M.dm, 'luz', { kb: .5, M }); this.emit('pulso', r2(p.x), r2(p.z), r2(4 * M.ar), 'luz'); }); else this.at([2.1, 6.2 * M.du, 2][i], () => { if (!p.down) o(p, i, x, z, .3); }); }
     if (p.v.cls === 'eng' && i === 2 && (A[5] || A[6])) this.at(.35, () => { for (const s of this.sv.values()) if (s.o === p.i && s.mq) { if (A[5]) { s.sh = Math.max(s.shT > this.t ? s.sh || 0 : 0, Math.round(s.mh * .3)); s.shM = Math.max(s.shM || 0, s.sh); s.shT = Math.max(s.shT || 0, this.t + 6); } if (A[6]) s.mnT = this.t + 5; this.emit('aperta', s.i, r2(s.x), r2(s.z), 3); } });
   });
-  em('armadilha', function (o, p, x, z, M, k, el, r, T, m) {
-    const A = p.v && p.v.cls === 'arco' && p.c.aw; o(p, x, z, M, k, el, r, T, m); if (!A) return; const fim = (X, Z, q) => { if (A[7]) this.at(T, () => { this.emit('brota', r2(X), r2(Z), r2(q * M.ar), el); this.area(p, X, Z, q * M.ar, 1.2 * M.dm * k, el, { kb: .6, M: { ...M, casc: 0 } }); }); }; fim(x, z, r);
-    if (A[6] && k === 1 && t0(this, p)) { const u = p.a + 1.5708, X = x + S(u) * r * 1.7, Z = z + K(u) * r * 1.7; o(p, X, Z, M, k, el, r * .7, T, m * .7); fim(X, Z, r * .7); }
-  });
-  // Só uma armadilha extra por uso, mesmo quando a runa já solta três
-  const t0 = (E, p) => { if (p.arU === E.t) return false; p.arU = E.t; return true; };
   // ---------- corpo ----------
   em('dash', function (o, p) { const d0 = p.dashT; o(p); if (p.dashT === d0 || !p.c.aw) return; const t = this.t; if (tem(p, 'espada', 6)) p.somT = t + 4; if (tem(p, 'espada', 7)) p.botT = t + 4; if (tem(p, 'arco', 10)) this.buff(p, 'vatk', 25, 3); });
   em('hurt', function (o, p, n, x, z, el) {

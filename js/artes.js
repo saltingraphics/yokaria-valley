@@ -48,18 +48,18 @@ export const ART = {
       ['pierce', 'Tiro Perfeito', 'Todo sexto tiro atravessa tudo']]],
     ['Arte da Caça', 'Armadilhas', 'trap', t, [
       ['trap', 'Laço Firme', 'Quem fica preso puxa os vizinhos para junto'],
-      ['trap', 'Raízes Profundas', 'A armadilha dura o dobro', 'k_trap'],
-      ['trap', 'Segunda Armadilha', 'Uma segunda armadilha, menor, nasce ao lado da primeira'],
+      ['trap', 'Raízes Profundas', 'Depois do último aperto, os espinhos ficam no chão por mais 4 segundos', 'k_trap'],
+      ['trap', 'Segunda Armadilha', 'Uma segunda armadilha, menor, nasce ao lado e fica por 3 segundos'],
       ['folha', 'Mata Fechada', 'Quando a armadilha termina, espinhos brotam na área toda']]],
     ['Filho do Vento', 'Movimento', 'run', t, [
       ['run', 'Passo Solto', 'Atirar não deixa mais você lento'],
       ['run', 'Sombra Ágil', 'A esquiva recarrega 35% mais rápido', 'k_dash'],
       ['rVeloz', 'Rajada nas Costas', 'Esquivar acelera seus tiros por 3 segundos'],
-      ['ultA', 'Segunda Fênix', 'A suprema solta dois pássaros, cada um com pouco mais da metade da força']]]],
+      ['ultA', 'Segunda Fênix', 'Duas fênix mergulham lado a lado, cada uma com pouco mais da metade da força']]]],
   bardo: [
     ['Palco', 'Dano', 'harpa', t, [
       ['harpa', 'Nota Longa', 'Cada música ecoa mais uma vez no fim, bem mais fraca'],
-      ['nota', 'Bis', 'A nota da Harpa salta para outro alvo', 'k_bis'],
+      ['nota', 'Bis', 'As notas da Harpa saltam para outro alvo', 'k_bis'],
       ['rEco', 'Refrão', 'Repetir a mesma música em até 6 segundos faz ela pegar uma área maior'],
       ['estrela', 'Solo', 'Sem aliados por perto, suas músicas duram mais']]],
     ['Coro', 'Grupo', 'alaude', t, [
@@ -82,7 +82,7 @@ export const ART = {
       ['alma', 'Grito Gelado', 'Dano de alma deixa o alvo lento'],
       ['alma', 'Coro das Almas', 'A Alma Penada atravessa mais dois e volta', 'k_alma'],
       ['book', 'Alma Emprestada', 'Cada inimigo derrotado devolve mana'],
-      ['ultC', 'Mil e Uma Almas', 'A suprema dura 3 segundos a mais']]],
+      ['ultC', 'Mil e Uma Almas', 'Depois da foice, as almas continuam ferindo a área por 3 segundos']]],
     ['Dono da Cova', 'Ossos e sacrifício', 'jaula', t, [
       ['rMuro', 'Osso Duro', 'A cada 5 segundos, um osso para um tiro que ia acertar você'],
       ['rBum', 'Cova Explosiva', 'Um servo que cai explode', 'k_cova'],
@@ -102,7 +102,7 @@ export const ART = {
     ['Fora da Lei', 'Com qualquer arma', 'moeda', t, [
       ['moeda', 'Coldre Rápido', 'Depois de uma habilidade, o próximo tiro sai na hora'],
       ['shield', 'Colete de Latão', 'A Valsa de Chumbo também cria um escudo', 'k_colete'],
-      ['dina', 'Pavio Comprido', 'A Dinamite joga cinco bombas em vez de três', 'k_pavio'],
+      ['dina', 'Pavio Comprido', 'A Dinamite explode cinco vezes em vez de três', 'k_pavio'],
       ['ultP', 'Duelo ao Meio-Dia', 'A suprema dispara 18 tiros em vez de 12, cada um mais leve', 'k_duelo']]]],
   eng: [
     ['Arte da Chave', 'Só com a chave', 'chave', lam, [
@@ -116,7 +116,7 @@ export const ART = {
       ['pressao', 'Manômetro no Vermelho', 'Abrir a Válvula deixa suas máquinas 20% mais rápidas por 5 segundos'],
       ['macarico', 'Maçarico Eterno', 'O chão da suprema continua ferindo por 3 segundos a mais']]],
     ['Arte do Céu', 'Drone e Meka', 'meka', t, [
-      ['drone', 'Hélice Extra', 'O drone fica 3 segundos a mais'],
+      ['drone', 'Hélice Extra', 'Depois das bombas, o drone fica 3 segundos a mais'],
       ['meka', 'Manutenção em Dia', 'Bater no Meka com a chave conserta e aumenta o tempo dele', 'k_manut'],
       ['shield', 'Chapa Blindada', 'O Meka chama a atenção dos inimigos'],
       ['estrela', 'Dupla de Ferro', 'O Meka levanta uma vez depois de cair, com metade da vida']]]],

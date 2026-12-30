@@ -39,25 +39,4 @@ export const SOLDA = {
     // Morteiro do outro braço
     if (T > s.gr) { s.gr = T + (va === 'a' ? 2.1 : 4.2) / vz; const X = m.x, Z = m.z, r = 2.2 * s.M0.ar; this.emit('bombinha', s.i, r2(X), r2(Z), .6, 'fogo', r2(r)); this.at(.6, () => { if (this.pl[p.i]) this.area(p, X, Z, r, 1.5 * F, 'fogo', { kb: .5, burn: 1, srv: 1, M: s.M }); }); }
   },
-  // ---------- habilidades ----------
-  castWeld(p, i, x, z, k, M, el, A) {
-    const va = M.va, T = this.t;
-    if (i === 0) { // Cama elástica: quica para a frente e atira em quem ficou embaixo
-      const X0 = p.x, Z0 = p.z; if (k === 1) { p.budget += 13; p.inv = Math.max(p.inv, T + .85); } const n = va === 'a' ? 12 : 7, dt = va === 'a' ? .055 : .09;
-      for (let j = 0; j < n; j++) this.at(.2 + j * dt, () => { if (!p.down) A(2.5, .55, el, { kb: .15 }, p.x, p.z); }); this.at(.86, () => { if (!p.down) A(2.8, 1.1, el, { kb: 1, stun: .4 }, p.x, p.z); });
-      if (va === 'b') this.at(1.15, () => { this.emit('bm', r2(X0), r2(Z0), r2(3.4 * M.ar), 'fogo'); A(3.4, 2.2, 'fogo', { kb: 1.2, burn: 1 }, X0, Z0); });
-    }
-    if (i === 1) { if (k < 1) return; const L = this.bastioes(p); // chama um Bastião; com a frota cheia, conserta o mais ferido e leva ele até lá
-      if (L.length >= FROTA(p)) { const s = L.sort((a, b) => a.hp / a.mh - b.hp / b.mh)[0], q = solve({ x, z }, .8); s.hp = s.mh; s.x = q.x; s.z = q.z; s.ver = 0; this.emit('fx', 'warp', r2(q.x), r2(q.z)); this.emit('aperta', s.i, r2(q.x), r2(q.z), 3); A(2.6, 1.2, el, { kb: 1, srv: 1 }, q.x, q.z); return; }
-      const q = solve({ x, z }, .8); this.emit('mekacai', r2(q.x), r2(q.z), .8, 'fogo', 'bast'); this.at(.8, () => { if (!this.pl[p.i] || p.v.cls !== 'weld' || this.bastioes(p).length >= FROTA(p)) return; p.sucata = Math.max(0, (p.sucata || 0) - 1); this.poeBast(p, q.x, q.z, k, M, A, el); A(3.2, 2, el, { stun: .8, kb: 1.4, srv: 1 }, q.x, q.z); });
-    }
-    if (i === 2) { const d = 5 * M.du, f = (p.c.k_mano ? .2 : .1) + (va === 'a' ? .15 : 0), L = this.bastioes(p); this.emit('pressao', p.i, r2(d)); for (const s of L) { s.pr = T + d; s.prF = f; s.prV = .025 * (va === 'a' ? 2 : 1); } this.buff(p, 'vatk', 10, d); A(2.6, .9, el, { kb: .8 }, p.x, p.z);
-      for (const s of L) A(2.6, .8, el, { kb: .8, srv: 1 }, s.x, s.z); if (va === 'b') this.at(d, () => { for (const s of this.bastioes(p)) { this.emit('jato', r2(s.x), r2(s.z), r2(3.4 * M.ar), el); A(3.4, 1.9, el, { kb: 1.2, slow: 2, srv: 1 }, s.x, s.z); } }); }
-    if (i === 3) { if (k < 1) return; const m1 = p.M[1], n = Math.min(p.sucata || 0, FROTA(p) - this.bastioes(p).length); // frota caída volta com 40% da vida
-      for (let j = 0; j < n; j++) { const e = skElB(m1), B = (r, m, e, o, X, Z) => this.area(p, X, Z, r * m1.ar, m * m1.dm, e, { ...o, kb: (o && o.kb || 0) * m1.kb, M: m1 }); this.poeBast(p, p.x, p.z, 1, m1, B, e, .0001); } p.sucata = Math.max(0, (p.sucata || 0) - n);
-      const L = this.bastioes(p), sh = .3 * (p.c.k_solda ? 1.6 : 1), D = (5 + (p.c.k_solda ? 3 : 0)) * M.du; L.forEach((s, j) => { const a = p.a + (j - (L.length - 1) / 2) * 1.5, q = solve({ x: p.x + S(a) * 2.6, z: p.z + K(a) * 2.6 }, .8); s.x = q.x; s.z = q.z; s.a = p.a; s.ver = 0; s.hp = Math.min(s.mh, s.hp + s.mh * .4); s.sh = Math.round(s.mh * sh); s.shT = T + D; s.shM = s.sh; this.emit('reagrupa', s.i, r2(q.x), r2(q.z)); if (va === 'a') this.at(.3, () => A(3, 1.8, 'fogo', { burn: 1, kb: .8, srv: 1 }, s.x, s.z)); });
-      if (!L.length) this.tell(p, 'msg', 'Nenhum Bastião em campo. Chame um primeiro.'); if (va === 'b') { this.heal(p, p.c.hp * .15); p.sh = Math.max(p.sh, Math.round(p.c.hp * .15)); p.shT = Math.max(p.shT, T + D); } }
-    if (i === 4) { if (k < 1) { this.at(.7, () => A(5, 2.5, el, { kb: 1, burn: el === 'fogo' })); return; } this.emit('lanca', p.i, r2(p.x), r2(p.z), .7); p.inv = Math.max(p.inv, T + .9); this.at(.7, () => { if (p.down) return; p.lc = this.t + LANCA.T * M.du; p.lcD = M.dm; p.lcE = el; p.lcX = 5; A(3.4, 3, el, { stun: 1, kb: 1.4, burn: el === 'fogo' }, p.x, p.z); }); }
-  },
 };
-const skElB = M => M.el || 'fis';

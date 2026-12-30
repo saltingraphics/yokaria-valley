@@ -1,6 +1,6 @@
 // Gravações reais por cima do som feito por código. Se um arquivo não chegar, o som de antes continua tocando.
-import { LITE } from './device.js'; import { FITA as FITA0 } from './reaisdados.js';
-const FITA = { ...FITA0, relogio_sino: [0, 1, 2, 3, 4, 5].map(i => [i + .02, .95]) };
+import { LITE } from './device.js'; import { FITA as FITA0 } from './reaisdados.js'; import { FITA_CLASSES } from './reaisclasses.js';
+const FITA = { ...FITA0, ...FITA_CLASSES, relogio_sino: [0, 1, 2, 3, 4, 5].map(i => [i + .02, .95]) };
 let A = null, amb = null; const REAL = {}, pede = {}, url = n => new URL('../som/' + n.replace(/_/g, '-') + '.mp3', import.meta.url);
 const busca = async n => { const r = await fetch(url(n)); if (!r.ok) throw Error(n + ' ' + r.status); return A.decodeAudioData(await r.arrayBuffer()); };
 // Corta cada variação. O MP3 pode empurrar o começo alguns milissegundos: procura a batida em volta do ponto marcado
