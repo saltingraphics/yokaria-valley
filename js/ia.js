@@ -1,7 +1,7 @@
 // Cabeça dos monstros novos: escolhe o golpe, avisa no chão, bate, recupera. Também cuida de raridade, fases dos chefes e veneno.
 import { MOBS } from './data.js';
 import { MV } from './golpes.js';
-import { solve, borda } from './terrain.js';
+import { solve, borda } from './terrain.js'; import { rumo, foge, le, procura } from './tatica.js';
 const S = Math.sin, K = Math.cos, hyp = Math.hypot, r2 = n => Math.round(n * 100) / 100, dif = (a, b) => Math.abs(Math.atan2(S(a - b), K(a - b))), R = Math.random;
 // ---------- raridade ----------
 export const MODS = { veloz: { n: 'Veloz', c: '#7fe6ff' }, blindado: { n: 'Blindado', c: '#c9cfdc' }, flamejante: { n: 'Flamejante', c: '#ff9a4a' }, gelido: { n: 'Gélido', c: '#a9dcff' }, vampirico: { n: 'Vampírico', c: '#ff6a8a' }, explosivo: { n: 'Explosivo', c: '#ffd04a' }, tempestade: { n: 'Tempestuoso', c: '#ffe96a' }, invocador: { n: 'Invocador', c: '#c79bff' } };
@@ -87,9 +87,9 @@ function durante(E, m, dt, s, go) {
   if (s > M.s) { m.ecl = 0; if (M.cb && (m.cb = (m.cb || 0) + 1) < M.cb) { const p = E.quem(m.tg); if (p && hyp(p.x - m.x, p.z - m.z) < 7) { const a = Math.atan2(p.x - m.x, p.z - m.z); m.a = a; m.x += S(a) * Math.min(1.3, hyp(p.x - m.x, p.z - m.z) - rr); m.z += K(a) * 1.1; solve(m, rr * .6); m.wd = .3; E.emit('cone', r2(m.x), r2(m.z), r2(a), M.R + rr * .6, M.an, .3, m.i); return go(2); } } m.cb = 0; go(4); }
 }
 // ---------- esperteza ----------
-// Nem todo monstro é igual: um em cada três é esperto (sai do golpe, arrodeia, mira onde o herói vai estar) e um em cada cinco é 5% mais forte.
+// Nem todo monstro é igual: de um a dois em cada três são espertos (sai do golpe, arrodeia, mira onde o herói vai estar) e um em cada cinco é 5% mais forte.
 // Quem está preparando, batendo ou recuperando não esquiva: essa é a hora de punir. Atordoado, preso ou lento também não.
-export function cabeca(m) { const d = m.d; if (d.boss || d.still || d.calm || m.lv < 3) return; m.es = d.chef || d.elite || m.rk ? 1 : R() < .34 ? 1 : 0; if (R() < .2) { m.fo = 1; m.mh = m.hp = Math.round(m.hp * 1.05); m.at *= 1.05; } }
+export function cabeca(m) { const d = m.d; if (d.boss || d.still || d.calm || m.lv < 3) return; m.es = d.chef || d.elite || m.rk ? 1 : R() < (m.lv < 8 ? .34 : .6) ? 1 : 0; if (R() < .2) { m.fo = 1; m.mh = m.hp = Math.round(m.hp * 1.05); m.at *= 1.05; } }
 const sai = (E, m, a, v, t) => { const X = m.x + S(a) * 1.8, Z = m.z + K(a) * 1.8; if (!dentro(X, Z)) return 0; m.dsA = a; m.dsV = v; m.dsT = E.t + t; m.esT = E.t + (m.es ? 3.4 : 6) + R() * 2.5; E.emit('esq', m.i, r2(m.x), r2(m.z), r2(a)); return 1; };
 export function esquiva(E, m, dt, p, D, A, slow) {
   const T = E.t, d = m.d; if (d.boss || d.still || d.calm || m.prey || m.imune || m.lv < 3 || m.es === undefined) return 0;
@@ -111,11 +111,14 @@ export function pensa(E, m, dt, s, slow, go, p, D, A) {
   if (d.fases) { const f = d.fases[m.fz || 0]; if (f && m.hp < m.mh * f.hp && m.st !== 3) { m.fz = (m.fz || 0) + 1; m.hp = Math.max(m.hp, Math.round(m.mh * (f.hp - .04))); if (p) prepara(E, m, 'urro', p, D, A, go); E.emit('fase', m.i, m.fz, f.f || ''); if (f.k) chama(E, m, f.k, f.n, 9); if (f.esc) { m.imune = 1; for (let i = 0; i < f.esc; i++) { const a = i / f.esc * 6.283 + .5; const b = E.spawn({ k: f.ek, x: m.hx, z: m.hz, r: 1, lv: m.lv, cria: 1 }, -1, m.hx + S(a) * 8, m.hz + K(a) * 8); b.dono = m.i; b.minion = 1; } E.emit('msg', f.dica || 'Quebre os cristais para ferir ' + d.n + '!'); } return; } }
   if (m.st === 1) {
     if (!p) return; m.a += Math.atan2(S(A - m.a), K(A - m.a)) * Math.min(1, dt * (d.gir || 7)); const far = d.dist || 0;
-    if (T > m.cd && !d.boss && !m.chefe) { let n = 0; for (const b of E.mb.values()) if (b !== m && b.tg === m.tg && (b.st === 2 || b.st === 3) && b.d.mv) n++; if (n > 1) m.cd = T + .35 + R() * .4; } // no máximo dois batem juntos no mesmo herói
-    if (T > m.cd) { const L = [...d.mv, ...(d.fases ? d.fases.slice(0, m.fz || 0).flatMap(f => f.mv || []) : [])].filter(k => { const M = MV[k]; return T > (m.cds[k] || 0) && D < M.R + d.r * .7 && D > (M.mn || 0); }); if (L.length) { const pr = L.filter(k => MV[k].cd > 4), k = pr.length && R() < .7 ? pr[R() * pr.length | 0] : L[R() * L.length | 0]; return prepara(E, m, k, p, D, A, go); } }
-    if (far) { if (D < far * .55) { const a = m.a; m.a = A + Math.PI + S(T + m.i) * .5; E.step(m, vel * .8 * dt); m.a = a; } else if (D > far) { const a = m.a; m.a = A; E.step(m, vel * dt); m.a = a; } else { const a = m.a; m.a = A + Math.PI / 2 * (m.i % 2 ? 1 : -1); E.step(m, vel * .35 * dt); m.a = a; } }
+    if (T > m.cd && !d.boss && !m.chefe) { let n = 0; for (const b of E.mb.values()) if (b !== m && b.tg === m.tg && (b.st === 2 || b.st === 3) && b.d.mv) n++; if (n > 1) m.cd = T + .35 + R() * .4; }
+    const lq = d.boss || m.chefe ? null : le(E, m, p); if (lq) { if (lq.ja && m.cd > T && m.cd - T < .45) m.cd = T; if (lq.espera && T > m.cd && T > (m.fiT || 0)) { m.fiT = T + 4; m.cd = T + .3 + R() * .45; } } // acabou de esquivar: bate; esquiva demais: finge e espera // no máximo dois batem juntos no mesmo herói
+    if (T > m.cd) { const L = [...d.mv, ...(d.fases ? d.fases.slice(0, m.fz || 0).flatMap(f => f.mv || []) : [])].filter(k => { const M = MV[k]; return T > (m.cds[k] || 0) && D < M.R + d.r * .7 && D > (M.mn || 0); }); if (L.length) { const pr = L.filter(k => MV[k].cd > 4), pu = lq && lq.longe && D > 4 ? L.filter(k => ['bote', 'carga', 'salto'].includes(MV[k].t)) : [], k = pu.length ? pu[R() * pu.length | 0] : pr.length && R() < .7 ? pr[R() * pr.length | 0] : L[R() * L.length | 0]; return prepara(E, m, k, p, D, A, go); } }
+    const fg = foge(E, m); if (fg !== null) { const a = m.a; m.a = fg; E.step(m, vel * 1.1 * dt); m.a = a; return; } const B = rumo(E, m, p, D, A);
+    if (far && m.vis === false) { m.a = B; E.step(m, vel * dt); }
+    else if (far) { if (D < far * (lq && !lq.longe && m.es ? .7 : .55)) { const a = m.a; m.a = A + Math.PI + S(T + m.i) * .5; E.step(m, vel * .8 * dt); m.a = a; } else if (D > far) { const a = m.a; m.a = A; E.step(m, vel * dt); m.a = a; } else { const a = m.a; m.a = A + Math.PI / 2 * (m.i % 2 ? 1 : -1); E.step(m, vel * .35 * dt); m.a = a; } }
     else if (m.es && T < m.cd && D < 4.2 + d.r && D > d.r + .5) { const a = m.a, l = m.i % 2 ? 1 : -1; m.a = A + l * (1.571 + Math.max(-.7, Math.min(.7, (2.4 + d.r - D) * .6))); E.step(m, vel * .62 * dt); m.a = a; }
-    else if (D > d.r + .75) { const a = m.a; m.a = A + (D > 3.5 ? S(T * .7 + m.i * 2) * .35 : 0); E.step(m, vel * dt); m.a = a; } return;
+    else if (D > d.r + .75) { const a = m.a; m.a = B + (D > 3.5 && m.vis !== false ? S(T * (lq && lq.longe ? 1.9 : .7) + m.i * 2) * (lq && lq.longe ? .5 : .3) : 0); E.step(m, vel * (lq && lq.longe && D > 5 ? 1.18 : 1) * dt); m.a = a; } return;
   }
   if (m.st === 2) { const M = MV[m.mn]; if (p && !['circ', 'linha', 'carga', 'bote', 'aneis'].includes(M.t) && M.t !== 'cone' && M.t !== 'sopro') { let B = A; if (m.es && (M.t === 'tiro' || M.t === 'leque') && M.sp) { const t = Math.min(.8, D / M.sp) * .8; B = Math.atan2(p.x + (m.vx || 0) * t - m.x, p.z + (m.vz || 0) * t - m.z); } m.a += Math.atan2(S(B - m.a), K(B - m.a)) * Math.min(1, dt * 6); } if (s > m.wd) golpeia(E, m, go); return; }
   if (m.st === 3) return durante(E, m, dt, s, go);

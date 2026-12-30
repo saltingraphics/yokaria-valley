@@ -38,7 +38,7 @@ export const VGENTE = {
   nuri: ['mago', { h: 10, hc: 3, sk: 1, ey: 6, al: 1 }, 'vnuri'], mitsuv: ['mago', { g: 1, h: 6, hc: 11, sk: 0, ey: 1, al: 2 }, 'vmits'], ...AGENTE,
 };
 for (const [a, b] of [['tanuj', 'tanu'], ['tanup', 'tanu'], ['hibanaj', 'hibana'], ['hibanap', 'hibana'], ['nurif', 'nuri']]) VGENTE[a] = VGENTE[b];
-export const aparece = (n, v) => !!v && !(n.q > v.qi) && !(n.ate <= v.qi) && n.nao !== v.qi && !(n.esc && !n.on);
+export const aparece = (n, v) => !!v && !(n.q > v.qi) && !(n.ate <= v.qi) && n.nao !== v.qi && !(n.esc && !n.on) && !(n.se && !n.se(v));
 // ---------- monstros ----------
 const mv = o => ({ b: 'mv', ...o });
 export const VMOBS = {

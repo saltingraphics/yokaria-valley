@@ -1,7 +1,8 @@
 // O pântano: fendas abissais, plantas que andam, a horta e o Miconídeo. Só dado, sem tela.
 // Uma semente caiu do Véu numa vila pequena. Em vez de crescer para cima, cresceu para baixo. E ficou com fome.
 import { noPant, PSITIO, PNINHO, PORTEIRA, PWAY, PVOLTA, RACHA } from './pantano.js';
-const HX = 9600;
+import { HOX, HOZ } from './bruma.js';
+const HX = HOX; // a horta fica no meio da parte assombrada da Ilha da Bruma
 export const noAbismo = x => x > 7600 && x < 10200;
 // Tudo o que é das plantas: o pântano aberto, as covas e a horta
 export const noMato = (x, z) => noAbismo(x) || noPant(x, z);
@@ -15,9 +16,9 @@ export const AAREAS = {
   veia: { x: 9000, z: 0, n: 'Veias da Terra', tm: 'abismo', sem: 83, fa: 1.3, sh: [[0, 66, 9], [0, 66, -20, 48, 4.4], [-24, 44, 11], [-24, 44, 14, 26, 4.8], [20, 22, 12], [20, 22, -16, 2, 4.8], [-22, -2, 12], [-22, -2, 12, -22, 4.8], [18, -26, 11], [18, -26, 0, -44, 5], [0, -60, 20.5]], ent: [0, 67], ch: [0, -62, 'raff'], cp: [b(-24, 44), b(20, 22, 7, 6), b(-22, -2, 7, 6), b(-26, 2, 4, 2), b(18, -26, 6, 5)] },
   poco: { x: 9200, z: 0, n: 'Poço sem Sol', tm: 'abismo', sem: 84, fa: 1.3, sh: [[0, 64, 9], [0, 64, 0, 40, 4.4], [0, 30, 11], [0, 30, 28, 10, 4.4], [32, 2, 11], [32, 2, 18, -26, 4.4], [0, 30, -28, 10, 4.4], [-32, 2, 11], [-32, 2, -18, -26, 4.4], [18, -26, -18, -26, 5], [0, -28, 11], [0, -28, 0, -44, 5.4], [0, -60, 21]], ent: [0, 65], ch: [0, -62, 'urso'], cp: [b(0, 30, 6, 5), b(32, 2, 6, 5), b(-32, 2, 6, 5), b(-10, -26, 5, 4), b(10, -26, 5, 4)] },
   ninhom: { x: 9400, z: 0, n: 'Trono de Raízes', tm: 'abismo', sem: 85, fa: 1.2, sh: [[0, 52, 9], [0, 52, 0, 26, 5], [0, 22, 12], [0, 22, 0, 0, 6], [0, -22, 27]], ent: [0, 53], ch: [0, -26, 'micon'], cp: [b(0, 22, 7, 5)] },
-  horta: { x: HX, z: 0, n: 'Horta do Último Sol', tm: 'hortal', sem: 86, sh: [[0, 0, 24], [0, 24, 9], [-19, -10, 10], [19, -10, 10]], ent: [0, 26], cp: [] },
+  horta: { x: HX, z: HOZ, n: 'Horta do Último Sol', tm: 'hortal', sem: 86, sh: [[0, 0, 24], [0, 24, 9], [-19, -10, 10], [19, -10, 10]], ent: [0, 26], cp: [] },
 };
-const Q = (u, v) => ({ x: HX + u, z: v });
+const Q = (u, v) => ({ x: HX + u, z: HOZ + v });
 export const APORTAS = { horta: { ...PORTEIRA, q: 12 } };
 export const VOLTAM = PVOLTA;
 export const ALV = { garg: [15, 18], veia: [15, 18], poco: [15, 18], ninhom: [19, 21], horta: [14, 14] };

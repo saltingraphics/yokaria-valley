@@ -2,7 +2,7 @@
 import { MATS, LVM, QILHA } from './data.js';
 import { SEMT, PMOD, semDe, brotoDe, origem, premioB } from './abismo.js';
 import { matI, pilhas, espacos, valeM, PILHA, MOCHILA } from './pilha.js';
-import { fazendaOk } from './missoes.js'; import { WAYS } from './terrain.js';
+import { WAYS } from './terrain.js';
 // Uma forma por família. c: corpo, s: sombra, l: luz
 const FORMAS = {
   rocha: '<path class="c" d="M14 24 30 10l18 8 8 20-10 14H18L8 40z"/><path class="s" d="M48 18l8 20-10 14H34l8-16z"/><path class="l" d="M14 24 30 10l6 14-12 8z"/>',
@@ -57,7 +57,7 @@ let vsel = ''; export const vendeM = (q, v) => { const L = ord(v.mats); if (!L.l
 // ---------- menu do marco ----------
 let mw = 0; export const poeMarco = i => { mw = i; };
 export function marco(q, close, show) {
-  const v = q.net().pv.v, w = WAYS[mw] || WAYS[0], il = v.qi >= QILHA, fz = fazendaOk(v), go = (t, cl, h, s, ok, f) => `<button class="mdest ${cl}" ${q.A(f, !ok)}><i></i><span><b>${h}</b><small>${s}</small></span></button>`;
-  return `<h2>${w.n}</h2><p class="dm">O marco responde ao seu toque. Para onde?</p><div class="mdests">${go('', 'esc', 'Esconderijo', il ? 'Sua ilha e o baú' : 'A história ainda vai levar você até lá', il, () => { q.net().act({ t: 'ilha' }); close(); })}${go('', 'faz', 'Fazenda', fz ? 'Os canteiros da Vó Benta e a Mesa da Seiva' : 'Abre na história do Pântano da Raiz-Mãe, com Jaci', fz, () => { q.net().act({ t: 'fazenda' }); close(); })}${go('', 'via', 'Outro marco', `${v.ways.length} ${v.ways.length === 1 ? 'aceso' : 'acesos'} no mapa`, v.ways.length > 1, () => show('mapa'))}</div>`;
+  const v = q.net().pv.v, w = WAYS[mw] || WAYS[0], il = v.qi >= QILHA, go = (t, cl, h, s, ok, f) => `<button class="mdest ${cl}" ${q.A(f, !ok)}><i></i><span><b>${h}</b><small>${s}</small></span></button>`;
+  return `<h2>${w.n}</h2><p class="dm">O marco responde ao seu toque. Para onde?</p><div class="mdests">${go('', 'esc', 'Esconderijo', il ? 'Sua ilha e o baú' : 'A história ainda vai levar você até lá', il, () => { q.net().act({ t: 'ilha' }); close(); })}${go('', 'via', 'Outro marco', `${v.ways.length} ${v.ways.length === 1 ? 'aceso' : 'acesos'} no mapa`, v.ways.length > 1, () => show('mapa'))}</div>`;
 }
 export { espacos, MOCHILA };

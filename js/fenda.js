@@ -1,6 +1,6 @@
 // A mecânica do Abismo na simulação: gotas de luz, lâmpadas, broto, descida, horta, mesa da seiva e prêmios com influência.
 import { noPant } from './pantano.js'; import { est } from './missoes.js'; import { brotoDe, semDe, origem, fazB, nivelB, premioB, limpaB, noAbismo, COVAS, PRAGA, GUARDA, SITIO, LUZL, NINHO, NCOR, CANT, MESA, BAUV, VOLTAM, SEM, SEMT, CORS, ADUBO, NADUBO, aduboOk, limpaAd, somaAd, estadoC, faseC, agora } from './abismo.js';
-import { GAL, NPOSTE, pGalao, pPoste, pAgua, pAdubo, nPostes, porqueNaoH, rega, mundoH } from './horta.js'; import { AR, area } from './areas.js'; import { solve } from './terrain.js'; import { mkItem, QUESTS, LVM, CAMPS } from './data.js'; import { mapaV, mapaF, CAI } from './balanco.js'; import { ARCA_ON } from './mapas.js'; import { raro } from './ia.js'; import { rndRune } from './runas.js'; import { SEIVA, migra, sorteiaIt } from './itens.js'; import { espacos, MOCHILA, cabeMat, temM, gastaM } from './pilha.js';
+import { GAL, NPOSTE, pGalao, pPoste, pAgua, pAdubo, nPostes, porqueNaoH, rega, mundoH } from './horta.js'; import { AR, area, areaP } from './areas.js'; import { solve } from './terrain.js'; import { mkItem, QUESTS, LVM, CAMPS } from './data.js'; import { mapaV, mapaF, CAI } from './balanco.js'; import { ARCA_ON } from './mapas.js'; import { raro } from './ia.js'; import { rndRune } from './runas.js'; import { SEIVA, migra, sorteiaIt } from './itens.js'; import { espacos, MOCHILA, cabeMat, temM, gastaM } from './pilha.js';
 const S = Math.sin, K = Math.cos, hyp = Math.hypot, R = Math.random, r2 = n => Math.round(n * 100) / 100, tem = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k), um = L => L[R() * L.length | 0];
 const mais = (v, k, n) => v.mats[k] = Math.min(9999, (v.mats[k] || 0) + n);
 // seiva por raridade da semente
@@ -27,7 +27,7 @@ export const FENDA = {
     if (this.nt && this.t > this.nt) this.nt = 0;
     for (const p of this.gente('horta')) this.hoRega(p);
     for (const p of this.gente('horta')) if (p.col && ![...this.mb.values()].some(m => m.col === p.i)) this.feColheu(p);
-    for (const p of Object.values(this.pl)) if (p.col && area(p.x) !== 'horta') { p.v.hz[p.col.i] = [p.col.k, 3, 0, 0, ...(p.col.ad.length ? [p.col.ad] : [])]; p.col = null; for (const m of [...this.mb.values()]) if (m.col === p.i) { this.mb.delete(m.i); this.emit('die', m.i, m.k, r2(m.x), r2(m.z)); } this.dirty.add(p.i); this.tell(p, 'msg', 'A colheita voltou para dentro da terra. Tente de novo.'); }
+    for (const p of Object.values(this.pl)) if (p.col && areaP(p) !== 'horta') { p.v.hz[p.col.i] = [p.col.k, 3, 0, 0, ...(p.col.ad.length ? [p.col.ad] : [])]; p.col = null; for (const m of [...this.mb.values()]) if (m.col === p.i) { this.mb.delete(m.i); this.emit('die', m.i, m.k, r2(m.x), r2(m.z)); } this.dirty.add(p.i); this.tell(p, 'msg', 'A colheita voltou para dentro da terra. Tente de novo.'); }
   },
   feLamp(p, i) {
     const F = this.fe || this.feNova(), P = SITIO[F.s], L = P.l[i], v = p.v; if (!L || F.t || F.l & 1 << i || !noPant(p.x, p.z) || !this.near(p, L.x, L.z, 4)) return; if ((v.mats.luzv || 0) < LUZL) return this.tell(p, 'msg', `A lâmpada pede ${LUZL} Gotas de Luz. As plantas do pântano carregam.`);
@@ -37,7 +37,7 @@ export const FENDA = {
   // A luz antiga empurra as plantas para longe e deixa todas tontas
   feRecua(p, x, z, r) { for (const m of [...this.mb.values()]) { const dx = m.x - x, dz = m.z - z, d = hyp(dx, dz) || 1; if (d > r || !m.d.ab || m.chefe) continue; m.kx = dx / d * 22; m.kz = dz / d * 22; m.stunT = Math.max(m.stunT, this.t + 2.4); m.st = m.st > 1 ? 1 : m.st; m.tt = this.t; this.hit(p, m, 1.2, 'luz', { x: 1, srv: 1 }); } },
   feMenu(p, a) {
-    const v = p.v, k = a.t, pt = noPant(p.x, p.z), lg = area(p.x), F = this.fe; if (!noAbismo(p.x) && !pt) return false;
+    const v = p.v, k = a.t, pt = noPant(p.x, p.z), lg = areaP(p), F = this.fe; if (!noAbismo(p.x) && !pt && lg !== 'horta') return false;
     if (k === 'lamp') { if (!p.down) this.feLamp(p, a.i | 0); return true; }
     if (k === 'broto') { if (F && F.t && pt && !p.down && this.near(p, SITIO[F.s].x, SITIO[F.s].z, 5)) { p.fs = F.s; this.emit('fx', 'engole', r2(p.x), r2(p.z)); this.tell(p, 'queda'); const q = F.k; this.at(.9, () => { if (this.pl[p.i] === p && noPant(p.x, p.z)) this.vai(p, q); }); } return true; }
     if (k === 'trono') { if (!pt || p.down || !this.near(p, NINHO.x, NINHO.z, 5)) return true; if (!this.nt && !this.gente('ninhom').length) { if ((v.mats.corv || 0) < NCOR) return this.tell(p, 'msg', `O chão respira, mas não abre. Faltam ${NCOR - (v.mats.corv || 0)} Corações Enraizados.`), true; v.mats.corv -= NCOR; if (!v.mats.corv) delete v.mats.corv; this.dirty.add(p.i); if (this.lug.ninhom) this.fecha('ninhom'); this.nt = this.t + 120; this.emit('msg', `${v.name} pôs três corações na terra. O Trono de Raízes está aberto.`); } p.fs = -1; this.tell(p, 'queda'); this.at(.9, () => { if (this.pl[p.i] === p && noPant(p.x, p.z)) this.vai(p, 'ninhom'); }); return true; }

@@ -1,10 +1,10 @@
 // Histórias de Kazemori: a trilha das oito lanternas e os quatro segredos da ilha. Cada trilha anda sozinha, separada da história de Lumiar.
-import { KX } from './kaze.js'; import { ATRILHA } from './abismo.js';
+import { KX } from './kaze.js'; import { ATRILHA } from './abismo.js'; import { BTRILHA } from './brumafala.js';
 // A fazenda (horta) entra no menu dos marcos quando a trilha da mata manda você até ela
 export const fazendaOk = v => est(v, 'mata')[0] >= 5;
 const P = (u, v, tx) => [KX + u, v, tx], L = (u, v) => ({ x: KX + u, z: v });
 export const TRILHAS = {
-  ...ATRILHA,
+  ...ATRILHA, ...BTRILHA,
   kaze: { n: 'As Oito Lanternas', q: [
     { ti: 'A última lanterna', tx: 'Fale com a Sacerdotisa Sayo, no santuário de Hanamori', t: 'talk', npc: 'sayo', dl: ['Você atravessou o mar. Então viu: o porto ainda tem luz. É a última.', 'Kazemori tinha oito lanternas, uma para cada cabeça da serpente. Enquanto elas brilhavam, Yamata no Orochi dormia no fundo do mar.', 'Sete se apagaram este ano. E os yokais, que sempre foram vizinhos, esqueceram quem nós somos.', 'Comece pelos campos de cerejeira. As coisas da casa da Vó Ume criaram pernas. Uma perna, para ser exata.'], rw: { xpn: .5, gold: 400 } },
     { ti: 'Cem anos no armário', tx: 'Siga a gargalhada nos Campos de Mil Pétalas', t: 'evt', k: 'armario', em: L(38, 640), rw: { xpn: .7, gold: 500 } },
@@ -57,11 +57,13 @@ export const naHora = (Q, i, d) => { const h = Q.hs ? Q.hs[i] : Q.h; return !h |
 // passo atual de cada trilha: [passo, contagem, pontos já vistos]
 export const est = (v, id) => (v.kz && v.kz[id]) || [0, 0, 0];
 export const passo = (v, id) => TRILHAS[id].q[est(v, id)[0]];
-export const aberta = (v, id) => { const e = est(v, id), T = TRILHAS[id]; return e[0] < T.q.length && !(T.q[e[0]].oculto && !e[2]); };
+export const aberta = (v, id) => { const e = est(v, id), T = TRILHAS[id]; if (T.bru && (v.qi < 12 || T.dep && !T.dep(v))) return false; return e[0] < T.q.length && !(T.q[e[0]].oculto && !e[2]); };
 // trilha em destaque: a escolhida pela pessoa, senão a principal
 // No pântano vale a trilha da mata; em Kazemori, as de lá
-export const foco = (v, ab) => ab ? aberta(v, 'mata') ? 'mata' : '' : v.kf && TRILHAS[v.kf] && !TRILHAS[v.kf].ab && aberta(v, v.kf) ? v.kf : aberta(v, 'kaze') ? 'kaze' : Object.keys(TRILHAS).find(k => !TRILHAS[k].ab && aberta(v, k)) || '';
-export const fala = (v, npc) => { for (const id in TRILHAS) { const Q = passo(v, id); if (Q && Q.t === 'talk' && Q.npc === npc) return Q; } return null; };
+export const foco = (v, ab) => ab ? aberta(v, 'mata') ? 'mata' : '' : v.kf && TRILHAS[v.kf] && !TRILHAS[v.kf].ab && aberta(v, v.kf) ? v.kf : aberta(v, 'kaze') ? 'kaze' : Object.keys(TRILHAS).find(k => !TRILHAS[k].ab && !TRILHAS[k].bru && aberta(v, k)) || '';
+// Na Ilha da Bruma vale a história dela
+export const focoB = v => aberta(v, 'bruma') ? 'bruma' : aberta(v, 'zelador') ? 'zelador' : '';
+export const fala = (v, npc) => { for (const id in TRILHAS) { const Q = passo(v, id); if (Q && Q.t === 'talk' && Q.npc === npc && !(TRILHAS[id].bru && !aberta(v, id))) return Q; } return null; };
 // lugares para tocar agora: [trilha, índice, x, z, passo]
 export function pontos(v, day) { const o = []; for (const id in TRILHAS) { const Q = passo(v, id), b = est(v, id)[2]; if (!Q || Q.t !== 'ver') continue; for (let i = 0; i < Q.pts.length; i++) { if (b & 1 << i) continue; if (naHora(Q, i, day)) o.push([id, i, Q.pts[i][0], Q.pts[i][1], Q]); if (Q.seq) break; } } return o; }
 export function alvo(v, id, NP) { const Q = passo(v, id); if (!Q) return null; if (Q.t === 'talk') return NP[Q.npc]; if (Q.em) return Q.em; if (Q.t === 'ver') { const b = est(v, id)[2], i = Q.pts.findIndex((_, i) => !(b & 1 << i)); return { x: Q.pts[i][0], z: Q.pts[i][1] }; } return null; }

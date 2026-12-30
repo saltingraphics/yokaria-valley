@@ -11,7 +11,7 @@ const peca=([a,b])=>{const g=new T.Group();if(a)g.add(mesh(a,TM.metal));if(b)g.a
 const ouro=0xffb534, luz=0xffe598, carvalho=0x92482d, mel=0xca703d, cafe=0x502538, ferro=0x253245, cobre=0xc36837, verde=0x077a80, pano=0xffedc4, vinho=0xb72742, mar=0x144760
 const pi=Math.PI, sin=Math.sin, cos=Math.cos
 export function leilao(){
- const g=new T.Group(), mat=new T.MeshLambertMaterial({vertexColors:true})
+ const g=new T.Group(), mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.62})
  const grupo=(p,x,y,z)=>{const a=new T.Group();p.add(a);a.position.set(x,y,z);return a}
  // Agrupa formas rígidas por articulação, uma malha por pivô.
  const lotes=new Map()
