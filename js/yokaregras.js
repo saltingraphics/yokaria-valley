@@ -9,6 +9,19 @@ export const YOKAR = {
     if (modo === 'pist' && i === 1) return pega(({ rifle: 11, escopeta: 6, sniper: 4 }[p.v.eq.arma?.w] || 8) + M.chain * 2, 7 * M.ar, 8.5 * M.ar, x, z, M.va === 'b');
     return null;
   },
+  // ---------- Warrior de espada ----------
+  castEspada(p, i, x, z, k, M, el, A, sh) {
+    const va = M.va, a = p.a, X0 = p.x, Z0 = p.z, s = S(a), c = K(a);
+    if (i === 0) { if (k === 1) { p.budget += 10; p.inv = Math.max(p.inv, this.t + .42); } const passa = (t0, f) => { const H = new Set(), H2 = new Set(); for (let n = 0; n < 5; n++) this.at(t0 + .14 + n * .045, () => A(1.7, 1 * f, el, { kb: .3, once: H }, X0 + s * (.6 + n * 1.65), Z0 + c * (.6 + n * 1.65))); this.at(t0 + .33, () => A(2.4, .35 * f, el, { kb: .4 }, X0 + s * 8.6, Z0 + c * 8.6)); for (let n = 0; n < 9; n++) this.at(t0 + .6 + n * .042, () => A(1.6, 1.2 * f, el, { kb: .6, once: H2 }, X0 + s * (7.2 * n / 8 + .4), Z0 + c * (7.2 * n / 8 + .4))); }; // atravessa primeiro; a linha de espinhos sobe depois
+      passa(0, 1); if (va === 'a') passa(.42, .6); if (va === 'b') this.at(.35, () => this.trilha(p, X0, Z0, a, 7.2, 2.3, M, el, 1.4, 3, .34)); }
+    if (i === 1) { const puxa = va === 'a' || p.c.k_spin, T = va === 'a' ? [.14, .24, .34, .44, .54, .64, .74] : [.2, .4, .6], onda = n => { if (va === 'b') for (let j = 0; j < 4; j++) this.shoot(this.lugar(p, X0, Z0), 'onda', a + n * .4 + j * 1.5708, { el, sp: 16, l: .4, m: .5 * k, r: .6, kb: .3 }, M); }; // três voltas e o estouro
+      T.forEach((t, n) => this.at(t, () => { if (p.down) return; if (puxa) this.pull(X0, Z0, 6.2 * M.ar, .75); A(3.4, va === 'a' ? .84 : .78, el, { kb: 0 }, X0, Z0); onda(n); })); this.at(.84, () => { if (p.down) return; A(4.4, 1.6, el, { kb: puxa ? .3 : 1.4 }, X0, Z0); onda(3); }); }
+    if (i === 2) { for (const q of Object.values(this.pl)) if (!q.down && this.near(q, X0, Z0, 9 * M.ar)) { q.sh = Math.max(q.sh, Math.round((p.c.hp * .28 + p.c.def * 2) * (p.c.k_shield ? 1.6 : 1) * (va === 'a' ? .75 : va === 'b' ? .6 : 1) * k)); q.shT = this.t + (p.c.k_shield ? 11 : 7) * M.du; }
+      this.at(.36, () => A(3.6, M.n ? .8 : .5, el, { kb: 1.2 }, X0, Z0)); if (k === 1) { const H = new Map(); for (let t = .9; t < 3.3; t += .15) this.at(t, () => { for (const m of [...this.mb.values()]) if (!m.imune && (!m.d.calm || m.ag > this.t - 8) && hyp(m.x - X0, m.z - Z0) < 3.1 * M.ar + m.d.r * .5 && !(H.get(m) > this.t)) { H.set(m, this.t + 1); const X = m.x, Z = m.z; this.hit(p, m, .35 * M.dm, el, { kb: 1.4 * M.kb, M, fx: X0, fz: Z0 }); this.emit('cupula', p.i, r2(X), r2(Z)); } }); } // a cúpula fica de pé e devolve quem entra
+      if (va === 'a' && k === 1) p.eg = () => { this.emit('bm', r2(p.x), r2(p.z), r2(4.2 * M.ar), el); A(4.2, 2.8, el, { kb: 1.4, stun: .5 }, p.x, p.z); }; if (va === 'b') { const T = 6 * M.du; this.ar.push({ o: p.i, fo: 1, ex: p.ex, ez: p.ez, x: X0, z: Z0, r: 2.6 * M.ar, e: this.t + T, n: this.t + .3, dt: .36, m: .48 * M.dm * k, el, opt: { kb: .2, M } }); this.emit('area', 'laminas', r2(X0), r2(Z0), r2(2.6 * M.ar), T, p.i, el); } }
+    if (i === 3) { if (k === 1) { p.budget += 14; p.inv = Math.max(p.inv, this.t + .62); } this.at(.55, () => { A(4.4, va === 'a' ? 2.08 : 2.6, el, { stun: va === 'b' ? 0 : 1.6, kb: .5 }); if (va === 'a') this.cadeia(p, M, k, x, z, 6, 1.2, 'raio', { x, z }); }); if (va === 'b') for (const [t, r, m] of [[.8, 5.2, 1.1], [1.05, 6.8, .95]]) this.at(t, () => { A(r, m, el, { kb: 1 }); this.emit('ondaT', r2(x), r2(z), r2(r * M.ar), el); }); }
+    if (i === 4) { this.at(.76, () => A(7, 7.5, el, { stun: 2, kb: 2 })); this.at(1.05, () => A(8, 2, el)); } // a espada crava e as rachaduras estouram
+  },
   // ---------- Arqueiro ----------
   castArco(p, i, x, z, k, M, el, A, sh) {
     const va = M.va, a = p.a, X0 = p.x, Z0 = p.z, s = S(a), c = K(a);

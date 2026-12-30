@@ -1,8 +1,8 @@
 // Yoka: a ponte entre o jogo e os desenhos do treino (js/yk-*.js, copiados por treino-vfx/leva-ao-jogo.mjs).
 // Cada skill lançada ganha um palco próprio, com relógio próprio, em cima de um Mundo só. O desenho nunca muda a luta: quem manda é js/yokaregras.js.
-import * as T from 'three'; import { Regua, TOM, V, S, K, cl, suave } from './yk-regua.js'; import { Mundo } from './yk-mundo.js'; import { ARMAS } from './yk-armas.js'; import { SONS } from './yk-sons.js';
+import * as T from 'three'; import { Regua, TOM, V, S, K, cl, suave } from './yk-regua.js'; import { Mundo } from './yk-mundo.js'; import { ARMAS } from './yk-armas.js'; import { GOLPES, CORTES } from './yk-arma-espada.js'; import { SONS } from './yk-sons.js';
 import { desenhoDe, passo, CENTRO } from './yokadados.js'; import { MOBS } from './data.js'; import { LITE } from './device.js';
-const POR = Object.fromEntries(ARMAS.map(s => [s.id, s])), hyp = Math.hypot, nada = () => { };
+const POR = Object.fromEntries([...ARMAS, ...[...GOLPES, ...CORTES].map(s => ({ ...s, elJogo: s.el === 'brisa' ? 'vento' : 'luz' }))].map(s => [s.id, s])), hyp = Math.hypot, nada = () => { };
 // Runa que troca o elemento da skill: qual paleta entra no lugar. Terra, fumaça, osso e metal continuam da cor deles
 const DOEL = { fogo: 'fogo', gelo: 'gelo', raio: 'raio', veneno: 'veneno', luz: 'sol', vento: 'brisa', sombra: 'sombra', agua: 'agua', alma: 'alma', fis: '' }, FIXA = new Set(['terra', 'poeira', 'vapor', 'osso', 'breu']);
 const TROCA = new Set(Object.keys(TOM).filter(k => !FIXA.has(k)));
@@ -11,9 +11,11 @@ const VE = { reagrupar: 6.5, clone: 5.5, colheita: 6.6, singular: 7, meiodia: 9,
 // Invocações: quando a criatura de verdade chega, a do desenho sai. [instante, tamanho dela perto do desenho]
 const CHEGA = { torreta: [.76, .83], drone: [3.22, .8], meka: [1.2, .72], bastiao: [1.3, .62] };
 // Raio e instante do golpe maior: quando as runas aumentam a área, um anel mostra até onde ela vai
-const ALCANCE = { leque: 0, espinhos: [3.4, .78], chuvaf: [4.4, 2.5], fenix: [4.6, 2], bolafogo: [3.2, .67], novagelo: [5.4, 1.77, 1], corrente: [3.1, .98], singular: [4.8, 2.77], meteoro: [6, 1.98], levantar: 0, jaula: [3.2, .5], ceifa: [4.7, .4, 1], colheita: [6.6, 2.5], valsa: [4.6, .68, 1], moeda: [3.5, 1.05], meiodia: [7, 2.13], giratorias: [4.4, .87, 1], nevoa: [4.2, .44], cincofacas: [3.2, 1.8], meianoite: [6, 1.93], bastao: [5.4, 1.57, 1], tempestade: [4.6, .78], esferas: [3.8, 1.33], clone: [4, 2.83], monges: [5.4, 2.8], meka: [4.2, 1.15], ligacao: [8.5, 2.72], cama: [3.6, 1.25], bastiao: [3.2, 1.25], pressao: [3.3, 2.05], reagrupar: [3.7, 1.9], aura: [4.9, .3, 1], borboletas: [4.2, 2.8], yggdrasil: [6, 1.08] };
+const ALCANCE = { redemoinho: [4.4, .84, 1], egide: [3.6, .36, 1], falcao: [4.4, .55], juizo: [7, .76], leque: 0, espinhos: [3.4, .78], chuvaf: [4.4, 2.5], fenix: [4.6, 2], bolafogo: [3.2, .67], novagelo: [5.4, 1.77, 1], corrente: [3.1, .98], singular: [4.8, 2.77], meteoro: [6, 1.98], levantar: 0, jaula: [3.2, .5], ceifa: [4.7, .4, 1], colheita: [6.6, 2.5], valsa: [4.6, .68, 1], moeda: [3.5, 1.05], meiodia: [7, 2.13], giratorias: [4.4, .87, 1], nevoa: [4.2, .44], cincofacas: [3.2, 1.8], meianoite: [6, 1.93], bastao: [5.4, 1.57, 1], tempestade: [4.6, .78], esferas: [3.8, 1.33], clone: [4, 2.83], monges: [5.4, 2.8], meka: [4.2, 1.15], ligacao: [8.5, 2.72], cama: [3.6, 1.25], bastiao: [3.2, 1.25], pressao: [3.3, 2.05], reagrupar: [3.7, 1.9], aura: [4.9, .3, 1], borboletas: [4.2, 2.8], yggdrasil: [6, 1.08] };
 // Onde o herói anda junto com o desenho; nas outras a skill fica onde foi lançada, igual à regra
-const SEGUE = new Set(['fumacanegra', 'cama', 'meianoite']);
+const SEGUE = new Set(['fumacanegra', 'cama', 'meianoite', 'investida', 'falcao', 'corte0', 'corte1', 'corte2']), LEVA = new Set(['investida', 'corte0', 'corte1', 'corte2']); // LEVA: a frente do golpe anda com o herói
+// Na repetição não há herói para seguir: o ponto dele corre sozinho. [começo, duração, metros (0 = até o alvo)]
+const CORRE = { investida: [.12, .2, 7.2], falcao: [.07, .48, 0] }, SLIME = k => /slime/i.test(MOBS[k]?.n || '');
 const curto = LITE ? .45 : 1, CHEIO = LITE ? 4 : 9;
 
 // A placa de vídeo monta um programa para cada par de material e tipo de malha. O primeiro material de cada par nunca é jogado fora, assim ela não remonta tudo a cada golpe
@@ -46,17 +48,20 @@ export class Yoka {
   erro(e) { if (this.err !== e.message) { this.err = e.message; console.error('skill', e); } }
   // h: herói da tela; [tx, tz] já vem do servidor com o alcance certo
   lanca({ id, h, x, z, a, tx, tz, ar = 1, el = '', va = '', ids, du = 1, meu, eco, som, snd, gira = 0, at = 0, o = {} }) {
-    const s = POR[id]; if (!s) return false; const me = this.me, perto = hyp(x - me.x, z - me.z); if (perto > 48) return true; if (this.L.length >= CHEIO) this.solta(this.L.shift());
+    const s = POR[id]; if (!s) return false; const me = this.me, perto = hyp(x - me.x, z - me.z); if (perto > 48) return true; const cort = id.startsWith('corte'), J = this.L.filter(c => c.cort === cort); if (J.length >= (cort ? 5 : CHEIO)) { this.solta(J[0]); this.L.splice(this.L.indexOf(J[0]), 1); }
     const R = this.R; if (!this.L.length) R.hk.fill(-1e9); R.comeca(x, z); const tom = DOEL[el] && DOEL[el] !== DOEL[s.elJogo] ? DOEL[el] : '', P = this.palco(tom), Y = this, dist = CENTRO[id] ? Math.max(.5, hyp(tx - x, tz - z)) : 0, g = dist > .3 && hyp(tx - x, tz - z) > .3 ? Math.atan2(tx - x, tz - z) + gira : a, D = V(S(g), 0, K(g)), y = R.gy(x, z), queda = Math.max(0, 1 - perto / 26);
     P.treme = (_, f = .3) => { Y.fx.shake = Math.min(1.35, Y.fx.shake + f * (meu ? 1 : .6) * queda); }; if (!meu) { P.ofusca = nada; P.apaga = nada; } else P.ofusca = f => R.ofusca(f * .7);
     if (CHEGA[id]) { const [t1, k] = CHEGA[id]; P.modelo = function (m, l, f) { const t0 = this.t; return R.modelo.call(this, m, l, (u, M, dt, tt) => { f(u, M, dt, tt); M.scale.multiplyScalar(1 + (k - 1) * cl((t0 + tt) / t1)); M.visible = eco || t0 + tt < t1; }); }; }
-    const cx = CENTRO[id] ? tx : x, cz = CENTRO[id] ? tz : z, her = this.heroi(h, x, y, z, g, SEGUE.has(id) && !eco), C = { p: { x, z }, a: g, D, her, H: eco || !h ? MUDO : h.h, lam: null, ponta: null, fov: 0, foco: 0, longe: 0, alt: 0, el: tom || s.el, alc: dist / 6.2 || 1, some: nada, bate: (X, Z, r, q = {}) => Y.bate(X, Z, r, q),
-      frente: d => { const e = passo(id, dist, d), X = x + D.x * e, Z = z + D.z * e; return V(X, R.gy(X, Z), Z); }, alvos: () => Y.alvos(id, x, z, D, cx, cz, ids), ...o };
-    if (id === 'yggdrasil') C.fica = 8 * du - 3.8; if (ids) C.nA = Math.max(5, ids.length); if (id === 'levantar' && !eco) C.troca = 1.45; const c = { id, P, C, h, her, meu: meu && !eco, t: -at, d: s.d + 1.5, va, du };
-    c.faz = () => { try { s.faz(P, C); } catch (e) { Y.erro(e); } if ((!eco || som) && snd) for (const [t, k] of SONS[id] || []) P.depois(t, () => snd.play(k)); const A = ALCANCE[id]; if (A && ar > 1.12) P.depois(A[1], () => P.anel(A[2] ? x : cx, A[2] ? z : cz, A[0] * ar, tom || s.el, { la: .4, w: .45 })); };
+    const cx = CENTRO[id] ? tx : x, cz = CENTRO[id] ? tz : z, her = this.heroi(h, x, y, z, g, SEGUE.has(id) && !eco, eco && CORRE[id], P, D, dist), C = { p: { x, z }, a: g, D, her, H: eco || !h ? MUDO : h.h, lam: null, ponta: null, fov: 0, foco: 0, longe: 0, alt: 0, el: tom || s.el, alc: dist / 6.2 || 1, some: nada, bate: (X, Z, r, q = {}) => Y.bate(X, Z, r, q),
+      frente: d => { if (LEVA.has(id)) { const X = her.x + D.x * d, Z = her.z + D.z * d; return V(X, R.gy(X, Z), Z); } const e = passo(id, dist, d), X = x + D.x * e, Z = z + D.z * e; return V(X, R.gy(X, Z), Z); }, alvos: () => Y.alvos(id, x, z, D, cx, cz, ids), ...o };
+    if (cort) Object.assign(C, { leve: 1, tp: .19, ar }); if (id === 'egide') C.guarda = f => { c.toca = f; }; if (id === 'falcao') Object.defineProperty(C, 'alt', { get: () => 2.6 * Math.max(0, S(Math.PI * cl((P.t - .07) / .5))) }); if (id === 'yggdrasil') C.fica = 8 * du - 3.8; if (ids) C.nA = Math.max(5, ids.length); if (id === 'levantar' && !eco) C.troca = 1.45; const c = { id, P, C, h, her, meu: meu && !eco && !cort, cort, t: -at, d: s.d + 1.5, va, du };
+    c.faz = () => { try { s.faz(P, C); } catch (e) { Y.erro(e); } if ((!eco || som) && snd) for (const [t, k] of SONS[id] || []) if (!(id === 'egide' && k === 'block')) P.depois(t, () => { if (!k.startsWith('slime') || this.temSlime(cx, cz)) snd.play(k); }); const A = ALCANCE[id]; if (A && ar > 1.12) P.depois(A[1], () => P.anel(A[2] ? x : cx, A[2] ? z : cz, A[0] * ar, tom || s.el, { la: .4, w: .45 })); };
     this.L.push(c); if (!at) c.faz(), c.ok = 1; return true;
   }
-  heroi(h, x, y, z, a, segue) { const o = { x, y, z, a, vis: null, anda: nada }; if (!h) return o; if (segue) for (const k of ['x', 'y', 'z']) Object.defineProperty(o, k, { get: () => h[k], set: nada, enumerable: false }); return o; }
+  temSlime(x, z) { for (const m of this.MS.values()) if (SLIME(m.k) && hyp(m.x - x, m.z - z) < 8) return true; return false; }
+  // A cúpula da Égide devolveu alguém: acende onde bateu
+  cupula(h, x, z) { const c = this.L.find(c => c.id === 'egide' && c.h === h && c.toca && !c.C.mudo); if (!c) return false; const dx = x - c.C.p.x, dz = z - c.C.p.z, d = hyp(dx, dz) || 1, X = c.C.p.x + dx / d * 2.9, Z = c.C.p.z + dz / d * 2.9; try { c.toca(V(X, this.R.gy(X, Z) + .9, Z)); } catch (e) { this.erro(e); } return true; }
+  heroi(h, x, y, z, a, segue, corre, P, D, dist) { const o = { x, y, z, a, vis: null, anda: nada }; if (corre) { const [t0, l, L] = corre, u = () => (L || dist * .88) * cl((P.t - t0) / l); Object.defineProperty(o, 'x', { get: () => x + D.x * u() }); Object.defineProperty(o, 'z', { get: () => z + D.z * u() }); return o; } if (!h) return o; if (segue) for (const k of ['x', 'y', 'z']) Object.defineProperty(o, k, { get: () => h[k], set: nada, enumerable: false }); return o; }
   // O relógio de algumas skills muda com a runa: pavio curto estoura antes, névoa longa dura mais
   ritmo(c) { if (c.id === 'dinamite' && c.va === 'b' && c.P.t > .4 && c.P.t < 2.6) return 2.5; const t = c.P.t, d = c.du; if (c.id === 'nevoa' && t > .44 && t < 2.97) return 1 / Math.max(.4, d); if (c.id === 'jaula' && d > 1 && t > .5 && t < 3) return 2.5 / (2.5 + 2.55 * (d - 1)); return 1; }
   alvos(id, x, z, D, cx, cz, ids) {
@@ -83,7 +88,7 @@ export class Yoka {
     const ex = this.falso.fin.uniforms.ex.value; if (ex !== 1 || this.exA !== 1) { this.post.fin.uniforms.ex.value = this.cfg.ex * (this.cfg.graf === 'leve' ? 1 : ex); this.exA = ex; }
   }
   // ---- ensaio: roda as cinco skills da arma num palco invisível para a placa montar tudo antes da luta ----
-  ensaia(modo, ja) { const outra = ja && { espada: 'adaga', mago: 'guerra' }[modo]; if (outra) setTimeout(() => this.ensaia(outra), 4000); if (this.visto.has(modo) || !desenhoDe(modo, 0)) return; this.visto.add(modo); for (let i = 0; i < 5; i++) this.fila[ja ? 'unshift' : 'push']({ id: desenhoDe(modo, i), ja }); }
+  ensaia(modo, ja) { const outra = ja && { espada: 'adaga', mago: 'guerra' }[modo]; if (outra) setTimeout(() => this.ensaia(outra), 4000); if (this.visto.has(modo) || !desenhoDe(modo, 0)) return; this.visto.add(modo); if (modo === 'espada') this.fila.push({ id: 'corte0', ja }, { id: 'corte2', ja }); for (let i = 0; i < 5; i++) this.fila[ja ? 'unshift' : 'push']({ id: desenhoDe(modo, i), ja }); }
   aquecer() {
     const q = this.fila[0], t0 = performance.now(), lim = q.ja ? 14 : 3, s = POR[q.id]; if (!q.P) { q.P = this.palco('', 1); q.P.sc = new T.Scene(); const D = V(0, 0, 1), R = this.R, { x, z } = this.me; q.d = 0; const her = this.heroi(null, x, R.gy(x, z), z, 0), f = d => V(x, R.gy(x, z + d), z + d); try { s.faz(q.P, { p: { x, z }, a: 0, D, her, H: MUDO, fov: 0, foco: 0, longe: 0, alt: 0, el: s.el, alc: 1, frente: f, alvos: () => [this.vazio(x, z + 5), this.vazio(x + 1, z + 7)], bate: () => 0, some: nada }); } catch (e) { this.erro(e); } }
     while (performance.now() - t0 < lim && q.d < s.d) { q.d += .05; try { Regua.prototype.tick.call(q.P, .05); for (const m of q.P.olha.splice(0)) guarda(m); } catch (e) { this.erro(e); q.d = 99; } } if (q.d < s.d) return;
