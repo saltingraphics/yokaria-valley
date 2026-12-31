@@ -5,6 +5,7 @@ export const NC = ["Voto do Grifo","Muralha Rubra","Orquídea de Jade","Manto do
 const TMS = ['bosque', 'tempestade', 'ruinas', 'brasas', 'eclipse'];
 const NA={
  espada:['Sabre de Espinho','Florete do Trovão','Gládio do Obelisco','Talho de Caldeira','Gume Bifurcado','Amanhecer, a que Não Se Apaga','auberon'],
+ dread:['Katana do Espinheiro','Trovão Embainhado','Lâmina do Obelisco','Fio de Brasa','Gume do Eclipse','Higanbana, a Última Flor','auberon'],
  arco:['Gavinha Real','Asas da Chuva','Compasso de Pedra','Costelas de Brasa','Maré Negra','Vento Sem Nome','geada'],
  mago:['Botão de Íris','Para-raios','Oráculo Suspenso','Pira de Vidro','Astrolábio','Cajado das Três Luas','auberon'],
  necro:['Raiz Fúnebre','Corvo da Chuva','Sino da Cripta','Incensário','Olho do Abismo','A Última Vela','auberon'],
@@ -22,10 +23,15 @@ export const LR = ['peito', 'elmo', 'botas', 'luvas'], UR = [[1, 2, 7, 12], [1, 
 // Metade das relíquias é de magia (manto), metade de corpo a corpo (placa)
 export const feitoR = sk => { const m = /^a([0-3])x(\d+)$/.exec(sk || ''); return m ? (+m[1] + +m[2] - 1) % 2 ? 'manto' : 'placa' : ''; };
 const skR = (sk, sl) => { const m = /^a([0-3])x(\d+)$/.exec(sk); if (!m || LR[m[1]] !== sl || UR[m[1]].includes(+m[2])) return ''; return NR[m[1]][m[2] - 1] || ''; }, livresR = n => NR[n].map((_, i) => i + 1).filter(i => !UR[n].includes(i));
+// Yoka Studio: 10 conjuntos (t0 a t9, em quatro peças) e 10 katanas (k0 a k9; as duas últimas só existem como item único). O número é a ordem de lá
+export const NT = ['do Leão de Aço', 'da Torre Astral', 'da Estrela do Oeste', 'da Alma Penada', 'do Pinheiro Negro', 'do Comando Escarlate', 'da Forja Partida', 'da Rosa Silvestre', 'do Clã do Marfim', 'da Sacerdotisa do Sol'], NTP = { elmo: 'Elmo', peito: 'Peitoral', botas: 'Par de botas', luvas: 'Par de luvas' };
+export const NK = ['Junco de Prata', 'Grou da Geada', 'Rosa do Poente', 'Dente da Caldeira', 'Crescente de Jade', 'Trilho de Cobre', 'Chuva de Penas', 'Maré de Safira'], KATRG = { coroa: [1, 7], fadas: [2, 4], inferno: [3, 7], feras: [0, 6], dunas: [4, 5] }, usaKat = cls => cls === 'dread' || cls === 'espada';
 // Nome do modelo, ou '' quando ele não serve naquele lugar
 export function skNome(sk, sl, cls, r) {
   if (typeof sk !== 'string') return '';
   if (sk === 'mico') return tem(MICO, sl) ? MICO[sl] : '';
+  if (/^t\d$/.test(sk)) return tem(NTP, sl) ? NTP[sl] + ' ' + NT[sk[1]] : '';
+  if (sl === 'arma' && /^k\d$/.test(sk)) return usaKat(cls) && NK[sk[1]] || '';
   if (sl === 'elmo' && sk[0] === 'e' && 'e' + num(sk, NE) === sk) return NE[num(sk, NE) - 1];
   if (sl === 'peito' && sk[0] === 'c' && 'c' + num(sk, NC) === sk) return NC[num(sk, NC) - 1];
   if (sk[0] === 'a' && sk[2] === 'x') return skR(sk, sl);
@@ -34,7 +40,7 @@ export function skNome(sk, sl, cls, r) {
   return '';
 }
 export const temaEstrela = cls => tem(NA, cls) ? NA[cls][6] : '';
-export const skSorteia = (sl, cls, r, rnd) => { const n = LR.indexOf(sl); if (n > 1 || n >= 0 && rnd() < .3) { const L = livresR(n); return 'a' + n + 'x' + L[rnd() * L.length | 0]; } if (sl === 'arma' && cls === 'weld') return 'b' + (1 + (rnd() * NB.length | 0)); return skS0(sl, cls, r, rnd); };
+export const skSorteia = (sl, cls, r, rnd) => { const n = LR.indexOf(sl); if (n > 1 || n >= 0 && rnd() < .3) { const L = livresR(n); return 'a' + n + 'x' + L[rnd() * L.length | 0]; } if (sl === 'arma' && usaKat(cls) && rnd() < (cls === 'dread' ? .6 : .25)) return 'k' + (rnd() * NK.length | 0); if (sl === 'arma' && cls === 'weld') return 'b' + (1 + (rnd() * NB.length | 0)); return skS0(sl, cls, r, rnd); };
 const skS0 = (sl, cls, r, rnd) => sl === 'elmo' ? 'e' + (1 + (rnd() * NE.length | 0)) : sl === 'peito' ? 'c' + (1 + (rnd() * NC.length | 0)) : sl === 'arma' && tem(NA, cls) ? r === 4 && rnd() < .5 ? 'estrela' : TMS[rnd() * TMS.length | 0] : '';
 // Peças que combinam com quem carrega: além do sorteio comum, estes monstros têm as deles
 const e = n => 'e' + (NE.indexOf(n) + 1), c = n => 'c' + (NC.indexOf(n) + 1), G = [

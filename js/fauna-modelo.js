@@ -1,5 +1,6 @@
 // Copiado do Yoka Studio por ferramentas/traz-fauna.mjs. Não editar aqui.
 // Proporções independentes para altura da bacia, tórax, ombros, cabeça e membros.
+import {aprofundar} from './fauna-oficios.js'
 import * as T from 'three'
 import {oficina} from './fauna-formas.js'
 import {acabamentos} from './fauna-adornos.js'
@@ -199,6 +200,7 @@ export function criatura(D,molde){
   if(sc){o(q,L,0,0,-.124,.136,.103,.133);p(q,K,[0,0,-.131],[0,-.162,-.424],.115)}
  }
  acabamentos(D,A,F)
+ aprofundar(D,A,F)
  F.fim()
  const box=new T.Box3()
  const anim=movimento(D,A,g,F)

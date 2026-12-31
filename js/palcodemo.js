@@ -2,7 +2,7 @@
 import { Sim } from './sim.js'; import { newProfile, clean, MOBS } from './data.js'; import { PISOS } from './mapaedit.js'; import { ALTO } from './palco3d.js';
 const S = Math.sin, K = Math.cos, ID = 'palco', FORA = new Set(['dmg', 'die', 'hurt', 'heal', 'lvl', 'chat', 'toast', 'cool', 'drop', 'esquivou', 'join', 'sys', 'msg']);
 // Onde a habilidade cai, em passos à frente do herói
-const LONGE = { adaga: [3, 2, 3, 3, 2.4], guerra: [2.6, 2.4, 2, 2.6, 2.4], espada: [3, 1.4, 1, 1.6, 2.4], bardo: [3, 2.6, 2, 2, 2], eng: [2.6, 1.4, 3.4, 1.8, 3], necro: [3.6, 3, 2.4, 3, 2.6] };
+const LONGE = { adaga: [3, 2, 3, 3, 2.4], guerra: [2.6, 2.4, 2, 2.6, 2.4], espada: [3, 1.4, 1, 1.6, 2.4], dread: [1.6, 1.6, 2.4, 3, 4.6], bardo: [3, 2.6, 2, 2, 2], eng: [2.6, 1.4, 3.4, 1.8, 3], necro: [3.6, 3, 2.4, 3, 2.6] };
 let sim = null, D = null; const piso = p => ({ k: 'bloco', f: 'chao', x: p.x, z: p.z, a: 0, s: 1, w: 2.5, d: 2.5, h: ALTO });
 // G: { sc, fx, HS, evento, tropas, em(net, f), limpa() } vem do main.js, dono do desenho
 export function usa(G, hero, cls, i, pos, ang) {

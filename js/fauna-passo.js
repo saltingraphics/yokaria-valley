@@ -1,4 +1,5 @@
 // Copiado do Yoka Studio por ferramentas/traz-fauna.mjs. Não editar aqui.
+import {variacoes,especial,atitude,varianteFX} from './fauna-repertorio.js'
 import * as T from 'three'
 // O jogo usa os efeitos dele; os de vitrine ficam no Studio.
 const efeitos=()=>({tick(){},solta(){}})
@@ -64,6 +65,8 @@ export function movimento(D,A,g,F){
   {nome:D.ataque,id:'golpe',d:dur,v:0,ataque:true},
   {nome:D.esquiva,id:'desvio',d:seg(.818+.294*peso+D.alto*.613+abs(D.lado)*.19),v:0,ataque:true}
  ]
+ clipes.push(...variacoes(D))
+ const extras=clipes.slice(5).map(c=>efeitos(varianteFX(D,c),A))
  let c=clipes[0],tempo=0,t=0,onda=0,mix=0
  const api={clipes,get tempo(){return tempo},impulso:0,efeitos:true,
  iniciar(n,reset){tempo=0;c=n;if(reset){onda=t=0;mix=c.v?1:0}},
@@ -125,6 +128,8 @@ export function movimento(D,A,g,F){
    if(D.id==='salice')abre=.847*levanta
    if(D.id==='abaddon')abre=.54*levanta
   }
+  const extra=c.tipo&&u<1?especial(D,A,c,u,a):null
+  if(extra)({giro,dobra,bra,abre,cot,punho,queixo,chute,curva}=extra)
   const flutua=ar? .072*sin(resp*2)+.064*mix:0
   const osc=serp?0:.015*sin(resp*2)-.022*pulso
   
@@ -140,14 +145,14 @@ export function movimento(D,A,g,F){
   if(serp)hip.rotation.set(0,hip.rotation.y,0)
   const alcance=clamp(v/Math.max(.1,(A.escala||1)*freq),0,altura*2.42)
   pernas(A,onda,alcance,mix,chute,dobra,a.peso,a.passo)
-  for(const [i,q] of A.coluna.entries())q.rotation.set(.017+.075*sin(resp*2-i*.562)+curva*.37,.075*bal,.052*cos(resp-i*.482)+.088*mix*sin(passo-i*.723))
+  for(const [i,q] of A.coluna.entries())q.rotation.set(.017+.075*sin(resp*2-i*.562)+curva*.273,.075*bal,.052*cos(resp-i*.482)+.088*mix*sin(passo-i*.723))
   if(!serp)neck.rotation.set(-.047*mix+.021*cos(resp),.175*sin(resp)+tr*.138,-.024*bal)
   head.rotation.set(queixo-.034*mix+.021*sin(resp*2+.7),.055*sin(resp-.3)-.271*giro,.024*bal-.072*tr)
   if(A.boca)A.boca.rotation.x=.062+.052*cos(resp*2)+(['morde','sopro'].includes(G)?carga*.62+bate*.42:.188*bate)
   for(const {s,u:v1,v:v2,q,P} of A.bracos){
    const swing=mix*s,carrega=s<0||D.arma==='escudo',fator=carrega?.526:.935
    const dupla=G==='duplo'?(s<0?bate:volta):0
-   const at=G==='duplo'?1.461*dupla:bra*(carrega||['pinça','ergue','evoca','entoar','bate','salta'].includes(G)?1:.41)
+   const at=golpe&&G==='duplo'?1.461*dupla:bra*(carrega||['pinça','ergue','evoca','entoar','bate','salta'].includes(G)?1:.41)
    const apoio=carrega&&D.arma==='escudo'?.714:0
    v1.rotation.set(-.111-(bug?1.382:0)-apoio+fator*swing*sin(passo)-at+(bug?-.227:.194)*a.peso+.041*sin(resp*2),-giro*.252,
     s*(.3+abre+.024*cos(resp*2)+.411*a.passo+.731*dupla), 'ZXY')
@@ -169,7 +174,9 @@ export function movimento(D,A,g,F){
     (i===0?-.192:.087)+.036*cos(resp*2-i*.51)+.041*mix,
     (sc?.042:.114)*sin(resp*2-i*.416)+.041*sin(passo-i*.3)*mix-.043*tr+.061*giro,0)
   })
+  atitude(D,A,c,t,tempo/c.d,mix,extra)
+  extras.forEach((f,i)=>f.tick(u,c.id==='especial'+i,false,base.position,api.efeitos))
   fx.tick(u,golpe,esq,base.position,api.efeitos)
- },solta:fx.solta}
+ },solta(){fx.solta();extras.forEach(f=>f.solta())}}
 return api
 }

@@ -2,6 +2,35 @@
 import { NOTAS } from './data.js'; import { solve } from './terrain.js'; import { TORRE, DRONE, MEKA, REB, MORT } from './engenho.js'; import { BENCAO } from './bardo.js'; import { FROTA, LANCA } from './soldador.js'; import { CLONE } from './estilosim.js'; import { centro, passo, desenhoDe } from './yokadados.js';
 const S = Math.sin, K = Math.cos, hyp = Math.hypot, R = Math.random, TAU = 6.2832, r2 = n => Math.round(n * 100) / 100, TRES = ['fogo', 'gelo', 'raio'], adiff = (a, b) => Math.abs(Math.atan2(S(a - b), K(a - b)));
 export const YOKAR = {
+  // ---------- Dread Knight ----------
+  // Quatro cortes: dois cruzados, um giro em volta e o que desce de cima e abre um lírio no chão
+  katana(p, cb, k, M) {
+    const el = M.el || 'fis', kb = q => ({ kb: q * M.kb, M }), a = p.a, f = p.c.k_florada ? { sang: .16 } : {};
+    if (cb < 2) this.at(.12, () => this.cone(p, 2.9 * M.ar, 1, [.95, 1][cb] * M.dm * k, el, kb(.35)));
+    else if (cb === 2) this.at(.2, () => { if (!p.down) this.area(p, p.x, p.z, 2.4 * M.ar, .8 * M.dm * k, el, kb(.5)); });
+    else this.at(.26, () => { if (!p.down) this.area(p, p.x + S(a) * 1.75, p.z + K(a) * 1.75, 2.2 * M.ar, 1.8 * M.dm * k, el, { ...kb(1.2), ...f }); });
+  },
+  // O jardim guarda a pancada inteira, sem o desconto da defesa, e o próximo ataque devolve tudo em quem estiver mais perto
+  jardimGuarda(p, n) { const J = p.jar; if (this.t > J.e) { if (!J.g) p.jar = 0; return; } if (hyp(p.x - J.x, p.z - J.z) > J.r) return; J.g += n * J.m; this.emit('jardimT', p.i); },
+  jardimDevolve(p) {
+    const J = p.jar; if (!J || !(J.g > 0)) return; if (this.t > J.e + 4) { p.jar = 0; return; } const g = J.g; J.g = 0;
+    this.at(.16, () => { if (p.down || !this.pl[p.i]) return; let b = null, bd = 5; for (const m of this.mb.values()) { if (m.imune) continue; const d = hyp(m.x - p.x, m.z - p.z) - m.d.r - (adiff(Math.atan2(m.x - p.x, m.z - p.z), p.a) < .9 ? 2 : 0); if (d < bd) { bd = d; b = m; } } const x = b ? b.x : p.x + S(p.a) * 2.4, z = b ? b.z : p.z + K(p.a) * 2.4; this.emit('jardimD', p.i, r2(x), r2(z)); this.area(p, x, z, 3, g / p.c.atk, 'fis', { kb: 1.4, stun: .4, x: 1 }); });
+  },
+  castDread(p, i, x, z, k, M, el, A, sh) {
+    const va = M.va, a = p.a, X0 = p.x, Z0 = p.z, s = S(a), c = K(a);
+    if (i === 0) { // bainha, dois metros de raio, e o corte só acontece depois que ela para
+      const L = va === 'b' ? 4 : 2; if (k === 1) { p.budget += L + 2; p.inv = Math.max(p.inv, this.t + .5); }
+      const passa = (t0, f) => { const H = new Set(), H2 = new Set(); for (let n = 0; n < 3; n++) this.at(t0 + .36 + n * .03, () => A(1.4, .7 * f, el, { kb: .2, once: H }, X0 + s * (.4 + n * L / 2), Z0 + c * (.4 + n * L / 2))); for (let n = 0; n < 4; n++) this.at(t0 + .67 + n * .035, () => A(1.6, 2.4 * f, el, { kb: .7, stun: .3, once: H2 }, X0 + s * (-.4 + n * (L + 1.6) / 3), Z0 + c * (-.4 + n * (L + 1.6) / 3))); };
+      passa(0, 1); if (va === 'a') passa(.5, .6); }
+    if (i === 1) { // o preço sai antes, o sangue chega depois
+      if (k === 1) p.hurt = this.t, p.hp = Math.max(1, Math.round(p.hp * (va === 'a' ? .4 : va === 'b' ? .7 : .5))); const T = 3 * M.du * (p.c.k_sreal ? 1.4 : 1) * (va === 'a' ? 5 / 3 : 1), n = Math.round(T / .25); this.at(.8, () => { if (p.down) return; this.buff(p, 'vatk', va === 'b' ? 20 : 30, T); A(2.6, .8, el, { kb: .8 }, p.x, p.z); });
+      for (let j = 0; j < n; j++) this.at(.85 + j * .25, () => { if (!p.down && this.pl[p.i]) this.heal(p, p.c.hp * .3 * (va === 'b' ? .75 : 1) * k / 12); }); }
+    if (i === 2) { // a ferida corre em linha reta
+      const linha = (g, f) => { const H = new Set(), q = a + g; for (let n = 0; n < 5; n++) this.at(.7 + n * .032, () => A(1.3, 2.7 * f, el, { kb: .4, sang: va === 'a' ? .3 : .16, once: H }, X0 + S(q) * (.9 + n * .85), Z0 + K(q) * (.9 + n * .85))); }; if (va === 'b') { linha(0, .75); linha(.5, .55); linha(-.5, .55); } else linha(0, va === 'a' ? .85 : 1); }
+    if (i === 3) { const T = 6 * M.du * (va === 'a' ? 5 / 3 : 1), r = 7 * M.ar; if (k === 1) p.jar = { x: X0, z: Z0, r, e: this.t + .4 + T, g: 0, m: va === 'a' ? .8 : 1 }; this.at(.9, () => A(7, .9, el, { kb: 0, slow: 1.5 }, X0, Z0)); if (va === 'b') this.ar.push({ o: p.i, x: X0, z: Z0, r, e: this.t + T, n: this.t + 1.2, dt: 1, m: .22 * M.dm * k, el, opt: { kb: 0, sang: .3, M } }); }
+    if (i === 4) { // cravam uma por uma e estouram juntas
+      if (k === 1) p.inv = Math.max(p.inv, this.t + 2.9); const B = p.c.k_trono ? 1 : 0, r = 4.2 + B, H = new Map(); this.at(1.6, () => A(2.4, 1.6, el, { stun: .9, kb: 0, sang: .1 })); for (let n = 0; n < 6; n++) this.at(1.72 + n * .1, () => A(r, .5, el, { kb: 0, slow: .6, sang: .1 })); this.at(2.72, () => A(r + .6, 3.2, el, { kb: 1.8, stun: .8, sang: B ? .2 : .14 })); }
+  },
   // Quem a skill vai buscar, na ordem. A tela recebe a mesma lista para o desenho ir nos mesmos inimigos
   fila(p, i, x, z, modo, M) {
     const pega = (N, r0, r, cx, cz, rep, fora = []) => { const L = []; while (L.length < N) { let b = null, bd = L.length ? r : r0; if (rep && L.length) b = L[0]; else for (const m of this.mb.values()) { if (L.includes(m) || m.imune || m.col && m.col !== p.i) continue; const d = hyp(m.x - cx, m.z - cz) - m.d.r + (fora.includes(m) ? 4 : 0); if (d < bd) { bd = d; b = m; } } if (!b) break; L.push(b); cx = b.x; cz = b.z; } return L; };

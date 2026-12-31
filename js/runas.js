@@ -17,6 +17,7 @@ const TAG = {
   guerra: [['corte', 'area', 'gira'], ['area', 'dur'], ['area', 'dur'], ['inv', 'dur', 'area'], ['area'], ['corte', 'area']],
   paraf: [['proj', 'area', 'dur', 'maq'], ['area', 'dur'], ['area', 'gira'], ['proj', 'area', 'dur', 'maq'], ['area', 'dur'], ['proj']],
   espada: [['corte', 'area'], ['corte', 'area', 'gira'], ['area', 'dur'], ['area'], ['area'], ['corte', 'area']],
+  dread: [['corte', 'area'], ['dur'], ['corte', 'area'], ['area', 'dur'], ['area'], ['corte', 'area']],
   malog: [['area'], ['area'], ['area', 'dur'], ['area', 'dur'], ['area'], ['corte', 'area']],
   reaper: [['corte', 'area'], ['proj'], ['corte', 'area'], ['area', 'dur'], ['area'], ['corte', 'area']],
   weld: [['area'], ['inv', 'proj', 'area'], ['area', 'dur'], ['area', 'dur'], ['area', 'dur'], ['proj']],
@@ -126,7 +127,7 @@ export const RUNES = {
 // Metade do golpe troca de elemento: o que já era fica com metade, o resto entra somado
 const meia = (M, el) => { M.dm *= .5; M.ad.push([el, .92]); };
 // ---------- Técnicas: a mesma habilidade, levada mais longe. Só servem na classe e na peça dela ----------
-const INK = { espada: '#ffcf6b', arco: '#7df0b4', mago: '#b79bff', necro: '#b6f26a', pist: '#ffa05c', eng: '#5fd3c4', bardo: '#ff9ed8', malog: '#ff6a2c', reaper: '#7dffa0', weld: '#77fff9' }, PO = { espada: 'ferro', arco: 'fibra', mago: 'cristal', necro: 'esporo', pist: 'nucleo', eng: 'ferro', bardo: 'cristal', malog: 'nucleo', reaper: 'esporo', weld: 'ferro' };
+const INK = { espada: '#ffcf6b', arco: '#7df0b4', mago: '#b79bff', necro: '#b6f26a', pist: '#ffa05c', eng: '#5fd3c4', bardo: '#ff9ed8', malog: '#ff6a2c', reaper: '#7dffa0', dread: '#ff3048', weld: '#77fff9' }, PO = { espada: 'ferro', arco: 'fibra', mago: 'cristal', necro: 'esporo', pist: 'nucleo', eng: 'ferro', bardo: 'cristal', malog: 'nucleo', reaper: 'esporo', dread: 'ferro', weld: 'ferro' };
 const T = (cls, i, l, n, ic, d, mais, menos, o = {}) => { RUNES[cls + i + l] = { n, c: o.c || INK[cls], ic, g: 'te', t: 3, mp: o.mp || 1.25, d, mais, menos, m: PO[cls], tec: 1, cls, i, tg: o.tg, f: M => { M.va = l; if (o.dm) M.dm *= o.dm; if (o.cd) M.cd *= o.cd; } }; };
 T('espada', 0, 'a', 'Investida Espelhada', 'dash', 'Um reflexo de luz refaz a sua investida logo atrás de você.', ['A investida se repete com 60% da força'], ['Recarga 20% maior'], { cd: 1.2, mp: 1.4 });
 T('espada', 0, 'b', 'Rastro do Sol', 'dash', 'O caminho da investida fica em brasa.', ['O caminho queima por 3 s'], ['Investida com 20% menos dano'], { dm: .8, mp: 1.35 });
@@ -208,6 +209,14 @@ T('reaper', 2, 'a', 'Dupla Sentença', 'sentenca', 'A foice volta pelo mesmo cam
 T('reaper', 2, 'b', 'Lua Cheia', 'sentenca', 'O corte dá a volta inteira.', ['Acerta em todas as direções'], ['20% menos dano'], { dm: .8, mp: 1.3 });
 T('reaper', 3, 'a', 'Última Safra', 'colheita', 'No fim, as mãos puxam tudo para o centro e estouram.', ['Termina puxando e causando 240%'], ['Cura 30% menor'], { mp: 1.4 });
 T('reaper', 3, 'b', 'Jardim que Anda', 'colheita', 'As mãos seguem os seus passos.', ['A área acompanha você'], ['Área 15% menor'], { mp: 1.35 });
+T('dread', 0, 'a', 'Segundo Florescer', 'lirioN', 'O mesmo caminho é cortado de novo, quando ninguém mais espera.', ['O corte se repete com 60% da força'], ['Recarga 20% maior'], { cd: 1.2 });
+T('dread', 0, 'b', 'Passo sem Sombra', 'lirioN', 'A sombra demora a perceber que ela já foi.', ['Avança 4 metros em vez de 2'], ['15% menos dano'], { dm: .85 });
+T('dread', 1, 'a', 'Pacto Profundo', 'pactoS', 'Molag Hul gosta de quem não pechincha.', ['Dura 5 segundos e cura 50% da vida'], ['Custa 60% da vida atual']);
+T('dread', 1, 'b', 'Sangue Frio', 'pactoS', 'Só o suficiente. Nem uma gota a mais.', ['Custa só 30% da vida atual'], ['20% de velocidade e 22% de cura']);
+T('dread', 2, 'a', 'Ferida Aberta', 'feridaI', 'Ninguém fecha o que ela abriu.', ['O sangramento quase dobra'], ['Corte com 15% menos dano']);
+T('dread', 2, 'b', 'Três Feridas', 'feridaI', 'O chão racha em leque.', ['Três cortes abertos em leque'], ['Cada um mais fraco']);
+T('dread', 3, 'a', 'Primavera Longa', 'jardimE', 'Os lírios esqueceram de murchar.', ['O jardim fica mais 4 segundos'], ['Devolve 80% do que guardou']);
+T('dread', 3, 'b', 'Jardim Faminto', 'jardimE', 'Raízes também têm sede.', ['Quem pisa nele sangra sem parar'], ['Recarga 15% maior'], { cd: 1.15 });
 // Runas de Poder das versões antigas viram Técnicas da classe
 const VELHAS = { pLanca: '0a', pOrbe: '2a', pLaminas: '2b', pTotem: '1a', pPasso: '3a', pTornado: '1a' }, SLI = { elmo: 0, peito: 1, botas: 2, amuleto: 3 };
 export const troca = (k, cls, sl) => VELHAS[k] ? cls + (sl in SLI ? SLI[sl] : VELHAS[k][0]) + VELHAS[k][1] : k;

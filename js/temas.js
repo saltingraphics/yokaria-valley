@@ -20,6 +20,17 @@ const FIM = Object.entries(TEMAS).sort((a, b) => b[1].s.length - a[1].s.length);
 for (const [k, t] of Object.entries({
   ljcereja: T('Cerejeira da Meia-Noite', '', '#2f2658', '#ff9ec4', '#171030', '#ffd0e0', '#ff7ab8', 'folha'), ljcorsa: T('Corsário Celeste', '', '#1f68a0', '#fff0d0', '#12243f', '#f2b84b', '#7fe0ff', 'gota'), ljimper: T('Imperador Carmim', '', '#a81f36', '#ffe0a8', '#3a0f1c', '#ffcf4a', '#ff6a5a', 'rei'),
   ljcometa: T('Estrela Cadente', '', '#343a9c', '#fff6c8', '#15163f', '#ffe27a', '#fff3a0', 'estrela'), ljraposa: T('Raposa de Neve', '', '#dfe9f6', '#ffffff', '#6f8fbc', '#f09a5a', '#8fe8ff', 'fera'), ljcristal: T('Jardim de Cristal', '', '#1f9a7a', '#e0fff2', '#0f3f3c', '#e8dff2', '#8affdc', 'cristal'),
+  // os 10 conjuntos do Yoka Studio (conjuntos.js + trajes10.js): também só existem como conjunto
+  tleao: T('de Leão de Aço', 'do Leão de Aço', '#acbed4', '#f4f8ff', '#223359', '#ffce70', '#418fff', '#placa', 'undefined'),
+  ttorre: T('Astral', 'da Torre Astral', '#6731ac', '#e8d8ff', '#291751', '#ffca75', '#74ffff', '#estrela', 'undefined'),
+  toeste: T('do Oeste', 'da Estrela do Oeste', '#bd673a', '#ffe0b0', '#4b2223', '#ffce76', '#49d9c1', '#pano', 'undefined'),
+  tvela: T('Penado', 'da Alma Penada', '#266480', '#cffff6', '#132339', '#9aeedb', '#54ffe6', '#capuz', 'undefined'),
+  tpinho: T('Ronin', 'do Pinheiro Negro', '#7f1932', '#ffd8c0', '#151626', '#dbac56', '#ff6950', '#lua', 'undefined'),
+  tcoman: T('Escarlate', 'do Comando Escarlate', '#b31231', '#ffe0c8', '#17142a', '#ffcd72', '#25bd8d', '#rei', 'undefined'),
+  tforja: T('Vulcânico', 'da Forja Partida', '#681d2a', '#ffb080', '#271932', '#bf7846', '#ff670f', '#forja', 'undefined'),
+  trosa: T('Silvestre', 'da Rosa Silvestre', '#3b936f', '#ffe3f0', '#1e4952', '#ffe3aa', '#ff8db6', '#folha', 'undefined'),
+  tmarf: T('de Marfim', 'do Clã do Marfim', '#995134', '#ffe1ad', '#37263e', '#ffe1ad', '#51d4e2', '#fera', 'undefined'),
+  tsol: T('do Sol', 'da Sacerdotisa do Sol', '#127784', '#ffeec0', '#0c2546', '#ffcd72', '#69ffe1', '#coroa', 'undefined'),
   ljmico: T('Miconídeo', '', '#9851cf', '#fff2c9', '#321b53', '#ffdf55', '#91e6ff', 'folha'), ljnoite: T('Noite dos Esporos', '', '#4a2a7a', '#e8c8ff', '#1e1238', '#d8a0ff', '#d88aff', 'lua'), ljmusgo: T('Guardião do Musgo', '', '#4a7a3a', '#dcf0b0', '#2c3a2c', '#c8a45a', '#b8ff7a', 'galho'),
 })) Object.defineProperty(TEMAS, k, { value: t, enumerable: false });
 export const temaDe = it => { if (!it) return ''; if (it.tm && TEMAS[it.tm]) return it.tm; for (const [k, t] of FIM) if (it.n && it.n.endsWith(t.s)) return k; return 'simples'; };

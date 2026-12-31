@@ -57,6 +57,7 @@ export const custoTudo = lv => 50 + lv * 10, custoUm = (lv, n) => Math.min(custo
 export const NMIS = 12, misPts = (qi, total) => Math.min(NMIS, Math.floor(Math.max(0, qi | 0) * NMIS / total));
 // ---------- poderes de classe: chegam sozinhos com o nível. Os das classes com Artes das Armas (artes.js) moram lá e custam ponto ----------
 export const PODER = {
+  dread: [['Florada', 'O quarto golpe da katana deixa os inimigos sangrando', 'k_florada', 'katana'], ['Sangue Real', 'O Pacto de Sangue dura 40% mais', 'k_sreal', 'pactoS'], ['Trono Vermelho', 'As estacas da suprema alcançam 1 metro a mais e sangram mais', 'k_trono', 'demonioU']],
   malog: [['Placas Partidas', 'Cada golpe no chão abre três fissuras em vez de uma', 'k_placa', 'estacas'], ['Rocha Derretida', 'A Couraça de Lava é 50% mais forte', 'k_lava', 'couraca'], ['Vulcão Acordado', 'O Anel do Vulcão dura mais 4 segundos', 'k_anel', 'anelF']],
   reaper: [['Fome da Foice', 'O terceiro golpe do combo colhe duas almas a mais', 'k_fome', 'ceifa'], ['Manto de Almas', 'Cada alma gasta cura 1,2% da sua vida', 'k_manto', 'alma'], ['Asas de Carniça', 'O Golem Carniceiro fica mais 3 segundos', 'k_abutre', 'golemC']],
   weld: [['Solda Reforçada', 'O escudo de Reagrupar a Frota é 60% mais forte e dura mais 3 segundos', 'k_solda', 'reagrupa'], ['Manômetro no Vermelho', 'A Pressão Máxima dá o dobro: +20% de velocidade e dano nos Bastiões', 'k_mano', 'pressao']],

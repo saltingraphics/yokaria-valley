@@ -66,9 +66,12 @@ const PERTO = { 'pinça': 'corte', morde: 'mordida', sopro: 'lufada', chifre: 'a
 const LONGE = { cone: 'areia', cruz: 'foice', bomba: 'pedra', corte: 'corte', orbe: 'sombra', falha: 'onda', abalo: 'esmaga', chuva: 'nevasca', 'lança': 'leque', folha: 'vendaval', pulso: 'lufada', espinho: 'raizes', raio: 'faisca3' };
 const TIRA = new Set(['sopro', 'evoca', 'entoar', 'ergue', 'atira']);
 const FASE = { cratera: ['O chão racha até onde a vista alcança.', 'magma', 'meteoros'], abaddon: ['"Ajoelhe. Vai cair cinza."', 'meteoros', 'eclipse'], salice: ['As raízes saem da terra.', 'raizes', 'terremoto'], mariposa: ['Mil asas abrem ao mesmo tempo.', 'casulo', 'eclipse'], sinoaco: ['O sino toca sozinho.', 'terremoto', 'investida'], estandarte: ['"A muralha sou eu."', 'investida', 'laminas'], bufalo: ['O céu responde ao casco.', 'faisca3', 'investida'], mamute: ['Os ancestrais acordaram.', 'avalanche', 'terremoto'], verme: ['A areia começa a girar.', 'onda3', 'terremoto'], obelisco: ['O terceiro túmulo se abre.', 'laminas', 'eclipse'] };
+export const REGIAO = {}; // de que reino é cada bicho: decide os conjuntos e as katanas que ele larga
+export const BIOREG = Object.fromEntries(Object.entries(BIO).flatMap(([r, l]) => l.map(b => [b, r]))); // reino de cada pedaço do mapa
 export const FMOBS = {}, FVIVE = {}, COLOSSOS = [];
 for (const D of bestiario) {
   const { k, id, h, c } = D, perto = PERTO[D.gesto], longe = c === 'inferno' && D.efeito === 'cone' ? 'brasa' : LONGE[D.efeito], tira = TIRA.has(D.gesto), mv = [...new Set([perto, longe, ...(tira ? ['soco'] : h > 2.6 ? ['esmaga'] : ['avanco'])])], r = Math.round(Math.max(.42, Math.min(2.5, .2 + h * .25)) * 100) / 100, b = { n: D.n, r, c: D.cores[0], c2: D.cores[2], b: 'mv', d: DES[id], w: FR[c], vz: 1, fa: 1 };
+  REGIAO[k] = c;
   if (h >= 5) { const [f, a, z] = FASE[id], hp = Math.round((320 + h * 22) / 10) * 10000; FMOBS[k] = { ...b, hp, at: Math.round(300 + h * 6), sp: 2.8, xp: 32, g: 4200, boss: true, chef: 1, mv: [...new Set([perto, longe, 'esmaga'])], dr: [DR[c], 1], pes: 1, fases: [{ hp: .66, f, mv: [a] }, { hp: .32, f: 'A força dele dobra o ar em volta.', mv: [z] }] }; COLOSSOS.push([k, BIO[c]]); }
   else { const hp = Math.round(150 + h * 95), n = h < 1.4 ? 5 : h < 2.6 ? 4 : 2; FMOBS[k] = { ...b, hp, at: Math.round(22 + h * 1.4), sp: Math.round((5 - h * .55) * 10) / 10, xp: Math.round(hp / 4.6), g: Math.round(hp / 8), mv, dr: [DR[c], .85], ...(tira ? { dist: 7 } : {}), ...(h > 2.6 ? { pes: 1 } : {}) }; for (const q of BIO[c]) (FVIVE[q] ||= []).push([k, n]); }
 }

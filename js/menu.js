@@ -13,11 +13,12 @@ import * as snd from './audio.js';
 import * as Praca from './praca.js';
 const front = $('#front'), S = Math.sin, K = Math.cos; let X, mode0 = '', heroi = null, sel = '', pend = null, stI = 0, box = '', tabC = 'entrar', codeR = '', credG = '', spin = 0, vel = 0, gira = 0, t = 0, apg = '', palco = null, tela = 'login', foco = 'corpo', zoom = 1, dia = .69, nova = 0, sigL = '', avisoL = '';
 export const SPOT0 = { x: 0, z: 181 }, SPOT1 = SPOT0;
-export const POSE = { espada: 's2', arco: 'bow', mago: 'cast', necro: 'ergue', pist: 'tp2', eng: 'mg2', bardo: 'cast', malog: 'ml2', reaper: 'rpS', weld: 'wchama' }, ICO = { espada: 'arma', arco: 'fan', mago: 'spark', necro: 'cranio', pist: 'pistola', eng: 'chave', bardo: 'nota' };
+export const POSE = { espada: 's2', arco: 'bow', mago: 'cast', necro: 'ergue', pist: 'tp2', eng: 'mg2', bardo: 'cast', malog: 'ml2', reaper: 'rpS', dread: 'dk3', weld: 'wchama' }, ICO = { espada: 'arma', arco: 'fan', mago: 'spark', necro: 'cranio', pist: 'pistola', eng: 'chave', bardo: 'nota', dread: 'katana' };
 // Quem aparece na vitrine: cada caminho com um conjunto lendário completo
 export const VITRINE0 = {
   espada: { tm: 'aurora', f: 'Linha de frente', k: { g: 1, h: 2, hc: 3, ey: 1, ol: 1 } }, arco: { tm: 'bosque', f: 'Caça de longe', k: { g: 1, h: 6, hc: 10, ey: 1, ol: 2 } }, mago: { tm: 'veu', f: 'Gelo, fogo e raio', k: { g: 1, h: 1, hc: 9, ey: 3, ol: 3 } }, necro: { tm: 'eclipse', f: 'Comanda os mortos', k: { g: 0, h: 5, hc: 8, ey: 4, ol: 9 } },
-  pist: { tm: 'brasas', f: 'Pólvora e estilo', k: { g: 0, h: 2, hc: 4, ey: 5, ol: 6, sk: 1 } }, eng: { tm: 'ambar', f: 'Máquinas a vapor', k: { g: 0, h: 0, hc: 12, ey: 2, ol: 8, sk: 1 } }, bardo: { tm: 'estrela', f: 'Música que cura', k: { g: 1, h: 4, hc: 6, ey: 7, ol: 5 } }
+  pist: { tm: 'brasas', f: 'Pólvora e estilo', k: { g: 0, h: 2, hc: 4, ey: 5, ol: 6, sk: 1 } }, eng: { tm: 'ambar', f: 'Máquinas a vapor', k: { g: 0, h: 0, hc: 12, ey: 2, ol: 8, sk: 1 } }, bardo: { tm: 'estrela', f: 'Música que cura', k: { g: 1, h: 4, hc: 6, ey: 7, ol: 5 } },
+  dread: { tm: 'auberon', f: 'Katana, sangue e lírios', k: { g: 1, h: 1, hc: 8, ey: 4, ol: 1 } }
 };
 export const lendaria = (c, w) => { const q = VITRINE0[c].tm + '.4'; return [c === 'pist' ? q + '.pistola' : w ? q + '.' + w : q, q, q, q, '', ''].join(); };
 const VK = Object.keys(VITRINE0); let vi = 0, vT = 0;

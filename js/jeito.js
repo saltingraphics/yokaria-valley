@@ -39,7 +39,7 @@ export function corrida(h, P, w, sn, cs, F, t) {
 }
 // ---------- dash + golpe: começa ainda deslizando e gasta a velocidade do dash dentro do golpe ----------
 const TAU = 6.2832, avL = { lLx: -1.15, sLx: 1.0, lRx: .85, sRx: .55 }, avR = { lRx: -1.15, sRx: 1.0, lLx: .85, sLx: .55 };
-export const DH = { espada: 'dhE', arco: 'dhA', mago: 'dhM', necro: 'dhN', pist: 'dhP', eng: 'dhG', weld: 'wsalto', bardo: 'dhB', malog: 'mlH', reaper: 'dhR' };
+export const DH = { espada: 'dhE', arco: 'dhA', mago: 'dhM', necro: 'dhN', pist: 'dhP', eng: 'dhG', weld: 'wsalto', bardo: 'dhB', malog: 'mlH', reaper: 'dhR', dread: 'dhE' };
 export const KFD = {
   // corte de saque: entra agachado, gira o corpo inteiro e termina com a lâmina aberta
   dhE: { d: .66, k: [[.1, { cx: .55, cy: -1.25, hy: -.55, hipY: .29, aRx: -.9, aRz: -1.5, fRx: -1.0, wr: 2.6, aLx: -1.2, aLz: .35, fLx: -.9, headY: .75, headX: -.35, ...avL, sy: .93, sz: 1.1 }, 'o'], [.27, { ry: .0, cx: .5, cy: 1.1, hy: .45, hipY: .265, aRx: -1.45, aRz: .85, fRx: 0, wr: 3.1, aLx: 1.1, aLz: 1.0, fLx: -.2, headY: -.5, headX: -.3, ...avL, sx: 1.06, sz: 1.08 }, 'i'], [.5, { cx: .34, cy: 1.35, hy: .52, hipY: .29, aRx: -1.25, aRz: 1.45, fRx: -.15, wr: 3.0, aLx: 1.0, aLz: 1.15, headY: -.7, headX: -.2, lLx: -1.05, sLx: .95, lRx: .8, sRx: .5 }, 'o'], [.76, { cx: .2, cy: .9, hipY: .36, aRx: -.7, aRz: .5, fRx: -.7, wr: 2.6, aLx: .3, aLz: .6, headY: -.35, lLx: -.55, sLx: .5, lRx: .45, sRx: .4 }, 's']] },
