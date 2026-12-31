@@ -7,6 +7,7 @@ const S = Math.sin, K = Math.cos, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? 
 const CAN = { m: 3, az: 1, el: 1, e: 1, l: 3, q: 3, hy: 1, hp: 1, c: 3, h: 3, r: 4, k: 4, y: 1, g: 1, s: 1, t: 1 }, POS = {}; let N = 0; for (const k in CAN) { POS[k] = N; N += CAN[k]; }
 const GUARDA = { m: [-.09, .6, .34], az: .1, el: .75, e: 1, l: [.3, .52, .16], q: [0, .385, 0], hy: -.3, hp: .04, c: [.16, -.28, 0], h: [.02, 0, 0], r: [-.15, 0, -.13, -.5], k: [.13, 0, .15, .12], y: 0, g: 0, s: 0, t: 0 };
 const P = Math.PI;
+export const RAPIDO = 1.5; // os quatro cortes do ataque básico; o dano sai no mesmo ritmo em yokaregras.js
 // Tempo de cada chave em segundos, na velocidade normal do golpe
 export const GOLPE = {
   // 1: desce do ombro direito para o quadril esquerdo
@@ -49,7 +50,7 @@ export class Esgrima {
     const J = h.J; this.L1 = -J.fR.position.y; this.L2 = -J.hR.position.y;
   }
   tem(k) { return !!GOLPE[k]; }
-  play(k, d) { const Q = GOLPE[k]; prepara(k); if (this.w > .02) this.de.set(this.v); else { this.le(this.de); } this.de[POS.g] = 0; this.v.set(this.de); this.k = k; this.t = 0; this.d = d || Q.d; this.esc = Q.d / this.d; }
+  play(k, d) { const Q = GOLPE[k]; prepara(k); if (this.w > .02) this.de.set(this.v); else { this.le(this.de); } this.de[POS.g] = 0; this.v.set(this.de); this.k = k; this.t = 0; this.d = d || Q.d / (/^dk[0-3]$/.test(k) ? RAPIDO : 1); this.esc = Q.d / this.d; }
   para(seco) { this.k = ''; if (seco) this.w = 0; }
   get ativo() { return !!this.k; }
   // O golpe começa de onde o corpo está, e não da guarda

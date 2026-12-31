@@ -5,7 +5,7 @@ export const CLONE = { T: 15, R: 1.5, sp: 7.2, t: .5 };
 export const ESTILO = {
   // ---------- troca de arma ----------
   trocaArma(p) {
-    const v = p.v, t = this.t; if (!v.ar2 || !abre2(v) || p.down || p.ride || t < (p.trA || 0) || t < (p.ulT || 0)) return;
+    const v = p.v, t = this.t; if (!v.ar2 || !abre2(v) || p.down || p.ride || t < (p.trA || 0) || t < (p.ulT || 0)) return; if (this.presoLuta(p, 'trocar de arma')) return;
     const de = modo(v), a = v.eq.arma; v.eq.arma = v.ar2; if (a) v.ar2 = a; else delete v.ar2; const vai = modo(v);
     if (de !== vai) { const G = p.cdG || (p.cdG = {}); G[de] = p.cd; p.cd = G[vai] || [0, 0, 0, 0, 0]; }
     p.trA = t + (t - Math.max(p.hurt ?? -99, p.bate ?? -99) < 5 ? TROCA.luta : TROCA.calma); p.combo = 0; p.lastA = 0; p.ca = Math.max(p.ca, t + .22); this.recalc(p);

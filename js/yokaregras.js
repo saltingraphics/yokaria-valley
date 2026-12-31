@@ -6,9 +6,9 @@ export const YOKAR = {
   // Quatro cortes: dois cruzados, um giro em volta e o que desce de cima e abre um lírio no chão
   katana(p, cb, k, M) {
     const el = M.el || 'fis', kb = q => ({ kb: q * M.kb, M }), a = p.a, f = p.c.k_florada ? { sang: .16 } : {};
-    if (cb < 2) this.at(.12, () => this.cone(p, 2.9 * M.ar, 1, [.95, 1][cb] * M.dm * k, el, kb(.35)));
-    else if (cb === 2) this.at(.2, () => { if (!p.down) this.area(p, p.x, p.z, 2.4 * M.ar, .8 * M.dm * k, el, kb(.5)); });
-    else this.at(.26, () => { if (!p.down) this.area(p, p.x + S(a) * 1.75, p.z + K(a) * 1.75, 2.2 * M.ar, 1.8 * M.dm * k, el, { ...kb(1.2), ...f }); });
+    if (cb < 2) this.at(.08, () => this.cone(p, 2.9 * M.ar, 1, [.95, 1][cb] * M.dm * k, el, kb(.35)));
+    else if (cb === 2) this.at(.135, () => { if (!p.down) this.area(p, p.x, p.z, 2.4 * M.ar, .8 * M.dm * k, el, kb(.5)); });
+    else this.at(.175, () => { if (!p.down) this.area(p, p.x + S(a) * 1.75, p.z + K(a) * 1.75, 2.2 * M.ar, 1.8 * M.dm * k, el, { ...kb(1.2), ...f }); });
   },
   // O jardim guarda a pancada inteira, sem o desconto da defesa, e o próximo ataque devolve tudo em quem estiver mais perto
   jardimGuarda(p, n) { const J = p.jar; if (this.t > J.e) { if (!J.g) p.jar = 0; return; } if (hyp(p.x - J.x, p.z - J.z) > J.r) return; J.g += n * J.m; this.emit('jardimT', p.i); },
@@ -18,9 +18,9 @@ export const YOKAR = {
   },
   castDread(p, i, x, z, k, M, el, A, sh) {
     const va = M.va, a = p.a, X0 = p.x, Z0 = p.z, s = S(a), c = K(a);
-    if (i === 0) { // bainha, dois metros de raio, e o corte só acontece depois que ela para
-      const L = va === 'b' ? 4 : 2; if (k === 1) { p.budget += L + 2; p.inv = Math.max(p.inv, this.t + .5); }
-      const passa = (t0, f) => { const H = new Set(), H2 = new Set(); for (let n = 0; n < 3; n++) this.at(t0 + .36 + n * .03, () => A(1.4, .7 * f, el, { kb: .2, once: H }, X0 + s * (.4 + n * L / 2), Z0 + c * (.4 + n * L / 2))); for (let n = 0; n < 4; n++) this.at(t0 + .67 + n * .035, () => A(1.6, 2.4 * f, el, { kb: .7, stun: .3, once: H2 }, X0 + s * (-.4 + n * (L + 1.6) / 3), Z0 + c * (-.4 + n * (L + 1.6) / 3))); };
+    if (i === 0) { // bainha, sete metros de raio, e o corte só acontece depois que ela para
+      const L = va === 'b' ? 11 : 7, n1 = Math.ceil(L / 1.8) + 1, n2 = n1 + 1; if (k === 1) { p.budget += L + 2; p.inv = Math.max(p.inv, this.t + .5); }
+      const passa = (t0, f) => { const H = new Set(), H2 = new Set(); for (let n = 0; n < n1; n++) this.at(t0 + .36 + n * .13 / n1, () => A(1.4, .7 * f, el, { kb: .2, once: H }, X0 + s * (.4 + n * L / (n1 - 1)), Z0 + c * (.4 + n * L / (n1 - 1)))); for (let n = 0; n < n2; n++) this.at(t0 + .67 + n * .14 / n2, () => A(1.6, 2.4 * f, el, { kb: .7, stun: .3, once: H2 }, X0 + s * (-.4 + n * (L + 1.6) / (n2 - 1)), Z0 + c * (-.4 + n * (L + 1.6) / (n2 - 1)))); };
       passa(0, 1); if (va === 'a') passa(.5, .6); }
     if (i === 1) { // o preço sai antes, o sangue chega depois
       if (k === 1) p.hurt = this.t, p.hp = Math.max(1, Math.round(p.hp * (va === 'a' ? .4 : va === 'b' ? .7 : .5))); const T = 3 * M.du * (p.c.k_sreal ? 1.4 : 1) * (va === 'a' ? 5 / 3 : 1), n = Math.round(T / .25); this.at(.8, () => { if (p.down) return; this.buff(p, 'vatk', va === 'b' ? 20 : 30, T); A(2.6, .8, el, { kb: .8 }, p.x, p.z); });

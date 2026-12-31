@@ -33,7 +33,11 @@ export const SETRG = r => Object.keys(SETS).filter(k => SETS[k].rg === r), SETVE
 export const ONDE = { masm: 'no baú do chefe das dungeons do primeiro reino, só no Difícil', yoka: 'de qualquer monstro do Vale de Yokaria e de Kazemori', inferno: 'dos monstros do reino dos demônios', fadas: 'dos monstros do reino das fadas', feras: 'dos monstros do reino selvagem', dunas: 'de qualquer monstro do deserto' };
 export const MASMSET = .04; // por baú de chefe no Difícil
 export const setV = (m, top) => m.d.chef ? .04 : top || m.big || m.rk > 1 ? .012 : m.rk ? .005 : (m.d.pes ? .002 : .001);
-// As katanas seguem com a chance de antes
+// Sol Partido e Órbita do Vazio, as duas lendárias: só de chefe solto das Terras Vastas, para a Dread Knight
+export const KATLEND = .02;
+// As oito primeiras katanas do Studio se alternam em qualquer reino das Terras Vastas e vão no máximo até épica
+// As do mundo aberto (KATZONA): fora de dungeon, qualquer monstro da terra certa
+export const katM = (m, top) => top ? .12 : m.big || m.rk > 1 ? .03 : m.rk ? .01 : (m.d.pes ? .005 : .0025);
 export const katV = (m, top) => m.d.chef ? .28 : top || m.big || m.rk > 1 ? .049 : m.rk ? .014 : (m.d.pes ? .0042 : .00175);
 // Chance de um monstro largar uma peça de conjunto
 export const setC = (m, top) => top ? .06 : m.big || m.rk > 1 ? .03 : m.rk ? .008 : .0005;

@@ -20,7 +20,7 @@ export const VITRINE0 = {
   pist: { tm: 'brasas', f: 'Pólvora e estilo', k: { g: 0, h: 2, hc: 4, ey: 5, ol: 6, sk: 1 } }, eng: { tm: 'ambar', f: 'Máquinas a vapor', k: { g: 0, h: 0, hc: 12, ey: 2, ol: 8, sk: 1 } }, bardo: { tm: 'estrela', f: 'Música que cura', k: { g: 1, h: 4, hc: 6, ey: 7, ol: 5 } },
   dread: { tm: 'auberon', f: 'Katana, sangue e lírios', k: { g: 1, h: 1, hc: 8, ey: 4, ol: 1 } }
 };
-export const lendaria = (c, w) => { const q = VITRINE0[c].tm + '.4'; return [c === 'pist' ? q + '.pistola' : w ? q + '.' + w : q, q, q, q, '', ''].join(); };
+export const lendaria = (c, w) => { if (c === 'dread') return 'tcoman.4..k8,tcoman.4..t5,tcoman.4..t5,tcoman.4..t5,,tcoman.4..t5'; const q = VITRINE0[c].tm + '.4'; return [c === 'pist' ? q + '.pistola' : w ? q + '.' + w : q, q, q, q, '', ''].join(); };
 const VK = Object.keys(VITRINE0); let vi = 0, vT = 0;
 export const esc = s => String(s).replace(/[<>&"'`]/g, ''), toque = () => document.documentElement.classList.contains('t');
 // Com servidor de contas, só entra quem tem conta. O Estúdio (oficina no computador do dono) fica de fora

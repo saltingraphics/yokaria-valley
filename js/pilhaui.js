@@ -1,8 +1,8 @@
 // O que a mochila mostra das pilhas: desenho de cada material, ficha e botões. E o menu dos marcos.
-import { MATS, LVM, QILHA } from './data.js';
+import { MATS, LVM, QILHA, QUESTS } from './data.js'; import { ilhaB, hortaB } from './missoes.js'; import { AMIGOS } from './vale.js';
 import { SEMT, PMOD, semDe, brotoDe, origem, premioB } from './abismo.js';
 import { matI, pilhas, espacos, valeM, PILHA, MOCHILA } from './pilha.js';
-import { WAYS } from './terrain.js';
+import { ARCA_ON } from './mapas.js'; import { WAYS } from './terrain.js';
 // Uma forma por família. c: corpo, s: sombra, l: luz
 const FORMAS = {
   rocha: '<path class="c" d="M14 24 30 10l18 8 8 20-10 14H18L8 40z"/><path class="s" d="M48 18l8 20-10 14H34l8-16z"/><path class="l" d="M14 24 30 10l6 14-12 8z"/>',
@@ -57,7 +57,7 @@ let vsel = ''; export const vendeM = (q, v) => { const L = ord(v.mats); if (!L.l
 // ---------- menu do marco ----------
 let mw = 0; export const poeMarco = i => { mw = i; };
 export function marco(q, close, show) {
-  const v = q.net().pv.v, w = WAYS[mw] || WAYS[0], il = v.qi >= QILHA, go = (t, cl, h, s, ok, f) => `<button class="mdest ${cl}" ${q.A(f, !ok)}><i></i><span><b>${h}</b><small>${s}</small></span></button>`;
-  return `<h2>${w.n}</h2><p class="dm">O marco responde ao seu toque. Para onde?</p><div class="mdests">${go('', 'esc', 'Esconderijo', il ? 'Sua ilha e o baú' : 'A história ainda vai levar você até lá', il, () => { q.net().act({ t: 'ilha' }); close(); })}${go('', 'via', 'Outro marco', `${v.ways.length} ${v.ways.length === 1 ? 'aceso' : 'acesos'} no mapa`, v.ways.length > 1, () => show('mapa'))}</div>`;
+  const v = q.net().pv.v, w = WAYS[mw] || WAYS[0], mi = ilhaB(v), ho = hortaB(v), Q = QUESTS[v.qi], hist = !!Q && (Q.lugar === 'ilha' || AMIGOS[Q.npc]?.esc || Q.pr === 'xicara'), arca = v.qi >= QILHA && (hist || v.qi >= QUESTS.length), go = (t, cl, h, s, ok, f) => `<button class="mdest ${cl}" ${q.A(f, !ok)}><i></i><span><b>${h}</b><small>${s}</small></span></button>`;
+  return `<h2>${w.n}</h2><p class="dm">O marco responde ao seu toque. Para onde?</p><div class="mdests">${go('', 'esc', 'Minha ilha', mi ? 'Direto para a Ilha da Bruma' : 'Abre na missão da Capitã Íris, em Porto Latão', mi, () => { q.net().act({ t: 'mviaja', k: 'bruma' }); close(); })}${go('', 'faz', 'Plantação', ho ? 'Direto para a horta da Vó Benta' : 'Abre quando a horta for liberada na história', ho, () => { q.net().act({ t: 'mviaja', k: 'horta' }); close(); })}${arca ? go('', 'esc', 'Ilha do Véu', hist ? 'A sua missão espera lá' : ARCA_ON ? 'Arca dos mapas, Hibana e Tanu' : 'Forja da Hibana e barraca do Tanu', true, () => { q.net().act({ t: 'ilha' }); close(); }) : ''}${go('', 'via', 'Outro marco', `${v.ways.length} ${v.ways.length === 1 ? 'aceso' : 'acesos'} no mapa`, v.ways.length > 1, () => show('mapa'))}</div>`;
 }
 export { espacos, MOCHILA };

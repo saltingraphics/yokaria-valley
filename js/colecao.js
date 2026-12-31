@@ -25,13 +25,16 @@ export const feitoR = sk => { const m = /^a([0-3])x(\d+)$/.exec(sk || ''); retur
 const skR = (sk, sl) => { const m = /^a([0-3])x(\d+)$/.exec(sk); if (!m || LR[m[1]] !== sl || UR[m[1]].includes(+m[2])) return ''; return NR[m[1]][m[2] - 1] || ''; }, livresR = n => NR[n].map((_, i) => i + 1).filter(i => !UR[n].includes(i));
 // Yoka Studio: 10 conjuntos (t0 a t9, em quatro peças) e 10 katanas (k0 a k9; as duas últimas só existem como item único). O número é a ordem de lá
 export const NT = ['do Leão de Aço', 'da Torre Astral', 'da Estrela do Oeste', 'da Alma Penada', 'do Pinheiro Negro', 'do Comando Escarlate', 'da Forja Partida', 'da Rosa Silvestre', 'do Clã do Marfim', 'da Sacerdotisa do Sol'], NTP = { elmo: 'Elmo', peito: 'Peitoral', botas: 'Par de botas', luvas: 'Par de luvas' };
-export const NK = ['Junco de Prata', 'Grou da Geada', 'Rosa do Poente', 'Dente da Caldeira', 'Crescente de Jade', 'Trilho de Cobre', 'Chuva de Penas', 'Maré de Safira'], KATRG = { coroa: [1, 7], fadas: [2, 4], inferno: [3, 7], feras: [0, 6], dunas: [4, 5] }, usaKat = cls => cls === 'dread' || cls === 'espada';
+export const NK = ['Junco de Prata', 'Grou da Geada', 'Rosa do Poente', 'Dente da Caldeira', 'Crescente de Jade', 'Trilho de Cobre', 'Chuva de Penas', 'Maré de Safira'], NKM = ['Ferrão do Deserto', 'Vento da Estepe', 'Promessa de Trigo', 'Costela de Gigante', 'Víbora Esmeralda', 'Veia de Magma', 'Serra do Ferro-Velho', 'Eco do Cânion', 'Espelho de Sal', 'Asa de Libélula'],
+  // As katanas do mundo aberto (k10 a k19) e as terras onde cada uma cai: a de nível alto nas Terras Vastas e as parecidas com ela em Lumiar e em Kazemori
+  KATZONA = { wdes: 0, dunas: 0, wsav: 1, campos: 1, wpla: 2, campina: 2, wgig: 3, bosque: 3, wsel: 4, brejo: 4, pantano: 4, wvul: 5, brasas: 5, cinzas: 5, wfer: 6, ruinas: 6, wcan: 7, wsal: 8, neve: 8, costa: 8, wfad: 9, cerejal: 9, veu: 9, karr: 2, kbam: 1, ktor: 7, kvul: 5, kjig: 3, kyuk: 8, klag: 8, ksak: 9, kmar: 4 }, usaKat = cls => cls === 'dread' || cls === 'espada';
 // Nome do modelo, ou '' quando ele não serve naquele lugar
 export function skNome(sk, sl, cls, r) {
   if (typeof sk !== 'string') return '';
   if (sk === 'mico') return tem(MICO, sl) ? MICO[sl] : '';
   if (/^t\d$/.test(sk)) return tem(NTP, sl) ? NTP[sl] + ' ' + NT[sk[1]] : '';
   if (sl === 'arma' && /^k\d$/.test(sk)) return usaKat(cls) && NK[sk[1]] || '';
+  if (sl === 'arma' && /^k1\d$/.test(sk)) return usaKat(cls) && NKM[sk[2]] || '';
   if (sl === 'elmo' && sk[0] === 'e' && 'e' + num(sk, NE) === sk) return NE[num(sk, NE) - 1];
   if (sl === 'peito' && sk[0] === 'c' && 'c' + num(sk, NC) === sk) return NC[num(sk, NC) - 1];
   if (sk[0] === 'a' && sk[2] === 'x') return skR(sk, sl);
@@ -40,7 +43,7 @@ export function skNome(sk, sl, cls, r) {
   return '';
 }
 export const temaEstrela = cls => tem(NA, cls) ? NA[cls][6] : '';
-export const skSorteia = (sl, cls, r, rnd) => { const n = LR.indexOf(sl); if (n > 1 || n >= 0 && rnd() < .3) { const L = livresR(n); return 'a' + n + 'x' + L[rnd() * L.length | 0]; } if (sl === 'arma' && usaKat(cls) && rnd() < (cls === 'dread' ? .6 : .25)) return 'k' + (rnd() * NK.length | 0); if (sl === 'arma' && cls === 'weld') return 'b' + (1 + (rnd() * NB.length | 0)); return skS0(sl, cls, r, rnd); };
+export const skSorteia = (sl, cls, r, rnd) => { const n = LR.indexOf(sl); if (n > 1 || n >= 0 && rnd() < .3) { const L = livresR(n); return 'a' + n + 'x' + L[rnd() * L.length | 0]; } if (sl === 'arma' && r < 4 && usaKat(cls) && rnd() < (cls === 'dread' ? .6 : .25)) return 'k' + (rnd() * NK.length | 0); if (sl === 'arma' && cls === 'weld') return 'b' + (1 + (rnd() * NB.length | 0)); return skS0(sl, cls, r, rnd); };
 const skS0 = (sl, cls, r, rnd) => sl === 'elmo' ? 'e' + (1 + (rnd() * NE.length | 0)) : sl === 'peito' ? 'c' + (1 + (rnd() * NC.length | 0)) : sl === 'arma' && tem(NA, cls) ? r === 4 && rnd() < .5 ? 'estrela' : TMS[rnd() * TMS.length | 0] : '';
 // Peças que combinam com quem carrega: além do sorteio comum, estes monstros têm as deles
 const e = n => 'e' + (NE.indexOf(n) + 1), c = n => 'c' + (NC.indexOf(n) + 1), G = [

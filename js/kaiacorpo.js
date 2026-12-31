@@ -1,5 +1,6 @@
 // Corpo da Dread Knight: a Kaia • Guarda da Camélia, copiada do Yoka Studio (30/12/2026). O original de lá não muda.
 import {uniforme} from './kaiaroupa.js'
+import {HAIR,DYE,PELE} from './chars.js'
 import {marchaKaia} from './kaiamarcha.js'
 import * as T from 'three'
 import {Esgrima} from './esgrima.js'
@@ -58,8 +59,12 @@ function katana(k){
  }
  bande(-.034,.014,'#65719b');bande(-.02,.038,['#a8bfdc','#f4fbff']);bande(.018,.015,'#ffffff')
 }
+// Cor escolhida na criação: o cabelo tem três tons e a roupa tem três vermelhos. Sem escolha, ficam os da Kaia
+const tom=(c,l,s=1)=>{const o=new T.Color(c),q={};o.getHSL(q,T.SRGBColorSpace);return '#'+o.setHSL(q.h,Math.min(1,q.s*s),Math.min(.97,q.l*l),T.SRGBColorSpace).getHexString()}
 export function kaia(h){
- const J=h.J
+ const J=h.J,L=h.look||{},hc=L.hc===8||L.hc===undefined?0:HAIR[L.hc],ty=DYE[L.dy]
+ const preto=hc?tom(hc,.62):'#191626',seda=hc||'#393344',fio=hc?tom(hc,1.22):'#564b63',c1=hc?tom(hc,.95):'#37304c',c2=hc?tom(hc,1.08):'#433950',c3=hc?tom(hc,1.14):'#493e60',c4=hc?tom(hc,.78):'#292035'
+ const roupa={pele:PELE[L.sk]||PELE[0],...(ty?{cereja:ty,carmim:tom(ty,.6),vivo:tom(ty,1.2)}:{})}
  const owned=[],locks=[]
  function add(parent,name,fn,mat=TM.base,ol=false){
   const k=new Kit();fn(k)
@@ -67,15 +72,19 @@ export function kaia(h){
   owned.push(g);obj.name=name;parent.add(obj);return obj
  }
  for(const m of h.pele)m.visible=false
- J.head.children.slice(2).forEach(o=>o.visible=false)
+ const vest=h.roupa||{},temCapa=!!h.pano&&!!(vest.out||vest.peito)&&!vest.mico?.peito
+ for(const o of vest.cabelo||J.head.children.slice(2))o.visible=false
+ if(h.chap&&!vest.out&&!vest.peito)h.chap.visible=false
  h.wp.visible=false
- J.chest.remove(h.cape);h.pano.dispose()
- h.pano=new Capa(J.chest,1.032,.84,'#df1231','#86122c',false);h.cape=h.pano.mesh
+ // com armadura ou skin fica a capa que já vem com ela; a da Kaia espera escondida
+ const dela=temCapa?h.pano:null
+ if(h.pano&&!dela){J.chest.remove(h.cape);h.pano.dispose()}
+ h.pano=new Capa(J.chest,1.032,.84,ty||'#df1231',ty?tom(ty,.6):'#86122c',false);h.cape=h.pano.mesh
  h.cape.name='Manto de escarlate'
  h.cape.visible=false
  // Cobrir o topo e ligar a risca à franja sem depender do quepe.
  add(J.head,'Coroa de mechas',k=>{
-  k.ball(.424,[preto,'#37304c'],[0,.406,-.057],[1.022,.955,.945],undefined,40)
+  k.ball(.424,[preto,c1],[0,.406,-.057],[1.022,.955,.945],undefined,40)
   for(const s of dupla){
    for(let i=0;i<6;i++){
     const a=.64+i*.403
@@ -84,12 +93,12 @@ export function kaia(h){
      const r=j===5?.91:1
      return [s*.424*S(t)*S(az)*r,.41+.397*C(t),-.055+.399*S(t)*C(az)*r]
     })
-    mecha(k,pts,.086,[preto,i%2?seda:'#433950'],.41)
+    mecha(k,pts,.086,[preto,i%2?seda:c2],.41)
    }
    for(let i=0;i<4;i++){
     const a=.069*i,dx=s*a
     mecha(k,[[dx*.6-.04,.79,.032],[dx-.025,.726,.202],[dx*1.29,.593,.309-.16*a],[dx*1.54+.064,.486+a*.39,.32-.28*a]],
-      .069,[preto,i%2?seda:'#493e60'],.48)
+      .069,[preto,i%2?seda:c3],.48)
    }
   }
   mecha(k,[[-.085,.792,.02],[.027,.866,.008],[.143,.84,-.008],[.21,.825,-.022]],.025,[preto,fio],.56)
@@ -144,7 +153,7 @@ export function kaia(h){
   lock('Cascata '+(i+6),x,.464,z,.83+.15*C(i*2),i*.86,k=>{
    for(const j of [-1,1]){
     const path=[[0,.125,0],[x*.08,-.102,-.085],[x*.26,-len*.48,-.112],[x*.41+j*.044,-len*.82,-.183+.043*j],[x*.72+j*.051,-len-.041*j,-.14+.043*S(i)]]
-    mecha(k,path,.088,[preto,j===1?seda:'#292035'],.74)
+    mecha(k,path,.088,[preto,j===1?seda:c4],.74)
    }
   })
  }
@@ -152,7 +161,7 @@ export function kaia(h){
  const lombar=new T.Group()
  lombar.name='Lombar • Kaia'
  J.hip.add(lombar)
- uniforme(J,lombar,add,corda,selo,h.palTraje)
+ uniforme(J,lombar,add,corda,selo,{...roupa,...h.palTraje})
  // Katana do Studio na mão dela, ou a Lua de Aço de sempre
  const kat=h.kat;if(kat){h.kat=null;const w=h.wp;h.wp=new T.Group();h.wp.glow=w.glow;h.wp.add(new T.Mesh(w.children[0].geometry,TM.metal));h.wp.visible=false;J.hR.add(h.wp);kat.g.rotation.set(0,0,0);kat.g.visible=true}
  const espada=kat?kat.g:add(J.hR,'Katana • Lua de Aço',katana,TM.metal)
@@ -160,7 +169,7 @@ export function kaia(h){
  let time=0,mov=0,peso=1
  const pano=h.pano
  // Simular o manto somente depois de definir a posição final dos ombros.
- h.pano=null
+ h.pano=dela
  const apoio=new V(),base=new T.Quaternion(),mirar=new T.Quaternion()
  const dobra=.126
  const mola=(freq,amort)=>{

@@ -44,7 +44,8 @@ export class Mundial {
   // ---------- pensamento, igual para os dois ----------
   passo(m, dt) {
     const s = this.s, T = s.t, L = this.gente({ x: m.hx, z: m.hz }, 34), V = L.filter(p => !p.down); this.mede(m); m.stunT = 0; if (m.ct) { m.ct.a = 0; if (m.ct.k === 'g' || m.ct.k === 'a') m.ct.e = 0; }
-    if (!L.length) { m.vz = (m.vz || 0) + dt; if (m.vz > 22 && (m.hp < m.mh || m.fz)) { m.vz = 0; this.zera(m); } } else m.vz = 0; if (m.hp < m.mh * .16 && !m.furia) { m.furia = 1; s.emit('wb', 'furia', m.k, r2(m.x), r2(m.z), m.i); } else if (m.furia && m.hp > m.mh * .3) m.furia = 0;
+    // Área vazia: depois de 6 s a vida volta devagar, 1% por segundo. Só quando enche é que a luta recomeça do zero
+    if (!L.length) { m.vz = (m.vz || 0) + dt; if (m.vz > 7) { m.vz -= 1; if (m.hp < m.mh) { if (!m.rgN) { m.rgN = 1; s.emit('wb', 'regen', m.k, r2(m.x), r2(m.z)); } m.hp = Math.min(m.mh, m.hp + Math.ceil(m.mh * .01)); } if (m.hp >= m.mh && (m.rgN || m.fz)) { m.rgN = 0; this.zera(m); } } } else m.vz = m.rgN = 0; if (m.hp < m.mh * .16 && !m.furia) { m.furia = 1; s.emit('wb', 'furia', m.k, r2(m.x), r2(m.z), m.i); } else if (m.furia && m.hp > m.mh * .3) m.furia = 0;
     if (m.tonto > T) { m.stunT = m.tonto; m.st = 1; return; }
     this.protege(m); if (m.hp < m.mh * [.7, .38, -1][Math.min(2, m.fz)]) return this.fase(m, V);
     m.vel = this.ritmo(m, m.atq); if (m.atq) return this.segue(m, dt, V); if (!V.length) { m.st = 0; m.tg = ''; return; }

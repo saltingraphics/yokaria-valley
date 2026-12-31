@@ -57,6 +57,8 @@ export const HN = { alba: 'aurora', dia: 'dia claro', poente: 'pôr do sol', noi
 export const naHora = (Q, i, d) => { const h = Q.hs ? Q.hs[i] : Q.h; return !h || HORA[h](d); };
 // passo atual de cada trilha: [passo, contagem, pontos já vistos]
 export const est = (v, id) => (v.kz && v.kz[id]) || [0, 0, 0];
+// O marco leva direto para a Ilha da Bruma depois da primeira travessia, e para a horta quando a história libera
+export const ilhaB = v => !!(v.br && v.br.f) && est(v, 'bruma')[0] >= 2, hortaB = v => est(v, 'mata')[0] >= 5 || est(v, 'bruma')[0] >= 13;
 export const passo = (v, id) => TRILHAS[id].q[est(v, id)[0]];
 export const aberta = (v, id) => { const e = est(v, id), T = TRILHAS[id]; if (T.bru && (v.qi < 12 || T.dep && !T.dep(v)) || T.lado && !e[0] || T.lv && !e[0] && v.lv < T.lv) return false; return e[0] < T.q.length && !(T.q[e[0]].oculto && !e[2]); };
 // trilha em destaque: a escolhida pela pessoa, senão a principal
