@@ -1,6 +1,6 @@
 // O que se ouve em volta do herói: mistura as regiões vizinhas e procura a água de verdade no terreno, com lado e distância
 import { H, WATER, zoneAt } from './terrain.js'; import { noKaze } from './kaze.js'; import { ambDe } from './reage.js';
-const VOLTA = Array.from({ length: 16 }, (_, i) => [Math.sin(i * Math.PI / 8), Math.cos(i * Math.PI / 8)]), RAIO = [1.5, 4, 7, 11, 16, 22, 29, 37, 46], MATA = /^(bosque|cerejal|vale|kbam|ksak|kalde)$/;
+const VOLTA = Array.from({ length: 16 }, (_, i) => [Math.sin(i * Math.PI / 8), Math.cos(i * Math.PI / 8)]), RAIO = [1.5, 4, 7, 11, 16, 22, 29, 37, 46], MATA = /^(wgig|wsel|wfad|bosque|cerejal|vale|kbam|ksak|kalde)$/;
 const molha = (x, z) => H(x, z) < WATER + .05; let quando = -9, ar = {};
 // yaw: giro da câmera, para saber o que é esquerda e direita na tela; vel: velocidade do herói
 export function paisagem(t, x, z, yaw, noite, chuva, vel) {

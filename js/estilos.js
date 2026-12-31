@@ -7,7 +7,7 @@ export const DUAS = {
   },
   mago: {
     cajado: { n: 'Cajado', p: 'Cajado', d: 'Magia de longe com fogo, gelo e raio.', v: 'Explosões e controle à distância.', T: .5 },
-    guerra: { n: 'Cajado de Guerra', p: 'Cajado de guerra', d: 'Artes marciais de perto. Todo golpe leva um elemento.', v: 'Redemoinho, tempestade, clone e monges.', T: .42 },
+    guerra: { n: 'Cajado de Guerra', p: 'Cajado de guerra', d: 'Artes marciais de perto. Todo golpe leva um elemento.', v: 'Redemoinho, tempestade, clone e monges.', T: .34 },
   },
   eng: {
     chave: { n: 'Chave de Cano', p: 'Chave de cano', d: 'Bate de perto e esquenta as máquinas.', v: 'Cada pancada na torreta deixa ela mais forte.', T: .48 },

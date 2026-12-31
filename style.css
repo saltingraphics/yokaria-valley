@@ -1003,3 +1003,4 @@ html.t #panel .b-j>section{padding:10px 14px 12px}html.t .b-w{gap:9px}html.t .b-
 .f-gt .f-nd b{color:var(--apo)}
 @media (max-width:520px){.f-sg{grid-template-columns:1fr}.f-sg article{flex-wrap:wrap}.f-sg .k-bt{width:100%}}
 .f-gt .f-nd small::first-letter{text-transform:uppercase}
+@media(orientation:landscape) and (max-height:480px){html.t .k-ma .k-se{gap:4px}html.t .k-ma .k-se button{flex:1 1 auto;padding:0 6px;font-size:12px}}

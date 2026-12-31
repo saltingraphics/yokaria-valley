@@ -23,7 +23,7 @@ class Mapa {
   volta(x, z, d, f) { const n = Math.ceil(d / CEL); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const o of this.g.get(this.ch(x + i * CEL, z + j * CEL)) || []) if (hyp(o.x - x, o.z - z) < d) f(o); }
   perto(x, z, d, k) { let q = false; this.volta(x, z, d, o => { if (!k || o.k === k) q = true; }); return q; }
 }
-let MA, MB; export const mapaOf = x => noKaze(x) ? MB ||= new Mapa(B2, 4711, KX, 950, 1000, 90) : x < 700 ? MA ||= semSant(() => new Mapa(0, 1312, 0, R_WORLD - 9, 430, 54)) : null;
+let MA, MB; export const mapaOf = x => noKaze(x) ? MB ||= new Mapa(B2, 4711, KX, 950, 1000, 90) : x < 700 && x > -1000 ? MA ||= semSant(() => new Mapa(0, 1312, 0, R_WORLD - 9, 430, 54)) : null;
 export const veio = i => Number.isInteger(i) && i >= 0 ? i >= B2 ? mapaOf(KX).L[i - B2] : mapaOf(0).L[i] : undefined;
 // Que minério ou madeira é este. Não muda nunca: depende só do lugar
 export const espDe = o => o.e ||= especie(o.k, o.i, o.i >= B2 ? .55 + .45 * Math.min(1, hyp(o.x - KX, o.z) / 900) : hyp(o.x, o.z) / R_WORLD, zoneAt(o.x, o.z));

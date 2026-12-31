@@ -1,9 +1,9 @@
 // Golpes dos monstros, usados pela simulação (tempo, alcance, efeito) e pela animação (pose).
 // w prepara · s golpeia · r recupera · p pose · t tipo · R alcance · mn distância mínima · d dano · cd espera
 const G = (p, t, w, s, r, R, d, o = {}) => ({ p, t, w, s, r, R, d, cd: 2.5, ...o });
-import { AMV } from './abismo.js';
+import { AMV } from './abismo.js'; import { TMV } from './vastocampo.js';
 export const MV = {
-  ...AMV(G),
+  ...AMV(G), ...TMV(G),
   aneis: G('urra', 'aneis', 1, .3, .9, 30, 1.1, { n: 3, el: 'sombra', cd: 9 }),
   // yokais
   jato: G('tiro', 'tiro', .6, .2, .5, 10, .95, { n: 1, sp: 14, pr: 'veneno', cd: 2.6 }),

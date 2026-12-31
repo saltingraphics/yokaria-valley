@@ -1,5 +1,5 @@
 // Histórias de Kazemori: a trilha das oito lanternas e os quatro segredos da ilha. Cada trilha anda sozinha, separada da história de Lumiar.
-import { KX } from './kaze.js'; import { ATRILHA } from './abismo.js'; import { BTRILHA } from './brumafala.js';
+import { KX } from './kaze.js'; import { ATRILHA } from './abismo.js'; import { BTRILHA } from './brumafala.js'; import { WTRILHA } from './vastogente.js';
 // A fazenda (horta) entra no menu dos marcos quando a trilha da mata manda você até ela
 export const fazendaOk = v => est(v, 'mata')[0] >= 5;
 const P = (u, v, tx) => [KX + u, v, tx], L = (u, v) => ({ x: KX + u, z: v });
@@ -51,16 +51,19 @@ export const TRILHAS = {
     { ti: 'Quatro silêncios', tx: 'Volte ao Buda em cada hora do dia: aurora, sol alto, poente e noite', oculto: 1, t: 'ver', n: 4, pr: 'incenso', ac: 'Ficar em silêncio', pts: [P(-752, 150, 'Aurora. Você não diz nada. Alguma coisa muito grande também não diz nada, com muito mais prática.'), P(-744, 138, 'Sol alto. Um passarinho pousa na mão de pedra. Depois na sua.'), P(-744, 122, 'Poente. Você percebe que estava segurando a respiração desde Aurélia.'), P(-752, 110, 'Noite. "Obrigado", diz ninguém. Você sente que alguém enfim terminou de escutar.')], hs: ['alba', 'dia', 'poente', 'noite'], rw: { xpn: 1.2, gold: 1500, runes: ['tec', 'eco'], ti: 'Quem Escuta' } },
   ] },
 };
+Object.assign(TRILHAS, WTRILHA);
 const HORA = { alba: d => d >= .19 && d < .33, dia: d => d >= .33 && d < .64, poente: d => d >= .64 && d < .79, noite: d => d >= .77 || d < .22 };
 export const HN = { alba: 'aurora', dia: 'dia claro', poente: 'pôr do sol', noite: 'noite' };
 export const naHora = (Q, i, d) => { const h = Q.hs ? Q.hs[i] : Q.h; return !h || HORA[h](d); };
 // passo atual de cada trilha: [passo, contagem, pontos já vistos]
 export const est = (v, id) => (v.kz && v.kz[id]) || [0, 0, 0];
 export const passo = (v, id) => TRILHAS[id].q[est(v, id)[0]];
-export const aberta = (v, id) => { const e = est(v, id), T = TRILHAS[id]; if (T.bru && (v.qi < 12 || T.dep && !T.dep(v))) return false; return e[0] < T.q.length && !(T.q[e[0]].oculto && !e[2]); };
+export const aberta = (v, id) => { const e = est(v, id), T = TRILHAS[id]; if (T.bru && (v.qi < 12 || T.dep && !T.dep(v)) || T.lado && !e[0] || T.lv && !e[0] && v.lv < T.lv) return false; return e[0] < T.q.length && !(T.q[e[0]].oculto && !e[2]); };
 // trilha em destaque: a escolhida pela pessoa, senão a principal
 // No pântano vale a trilha da mata; em Kazemori, as de lá
-export const foco = (v, ab) => ab ? aberta(v, 'mata') ? 'mata' : '' : v.kf && TRILHAS[v.kf] && !TRILHAS[v.kf].ab && aberta(v, v.kf) ? v.kf : aberta(v, 'kaze') ? 'kaze' : Object.keys(TRILHAS).find(k => !TRILHAS[k].ab && !TRILHAS[k].bru && aberta(v, k)) || '';
+// Nas Terras Vastas: a escolhida, senão a das cinco coroas, senão a última que você aceitou
+export const focoV = v => v.kf && TRILHAS[v.kf]?.vz && aberta(v, v.kf) ? v.kf : est(v, 'vasto')[0] < TRILHAS.vasto.q.length ? 'vasto' : Object.keys(TRILHAS).filter(k => TRILHAS[k].vz && aberta(v, k)).pop() || '';
+export const foco = (v, ab) => ab ? aberta(v, 'mata') ? 'mata' : '' : v.kf && TRILHAS[v.kf] && !TRILHAS[v.kf].ab && !TRILHAS[v.kf].vz && aberta(v, v.kf) ? v.kf : aberta(v, 'kaze') ? 'kaze' : Object.keys(TRILHAS).find(k => !TRILHAS[k].ab && !TRILHAS[k].bru && !TRILHAS[k].vz && aberta(v, k)) || '';
 // Na Ilha da Bruma vale a história dela
 export const focoB = v => aberta(v, 'bruma') ? 'bruma' : aberta(v, 'zelador') ? 'zelador' : '';
 export const fala = (v, npc) => { for (const id in TRILHAS) { const Q = passo(v, id); if (Q && Q.t === 'talk' && Q.npc === npc && !(TRILHAS[id].bru && !aberta(v, id))) return Q; } return null; };

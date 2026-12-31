@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Kit, TM, OL, mesh } from './mats.js';
 import { memo } from './rig.js';
 import { H, OBJ, solve } from './terrain.js';
-import { KX, KCASAS } from './kaze.js';
+import { KX, KCASAS } from './kaze.js'; import { wvilas } from './vastogente.js';
 import { LITE } from './device.js';
 const S = Math.sin, K = Math.cos, gira = (a, b) => Math.atan2(S(b - a), K(b - a));
 const lar = o => { const a = o.r ? Math.atan2(-o.x || .001, (167 - o.z) * .6) : Math.atan2(-o.x, 46 - o.z), d = o.v === 3 ? 2.5 : 2.1; return { x: o.x, z: o.z, a, d, f: 5 }; }, larJ = o => ({ x: o.x, z: o.z, a: o.a, d: o.d / 2, f: o.d / 2 + 2.4 });
@@ -27,14 +27,14 @@ const vassoura = () => memo('pvvs', () => { const k = new Kit(); k.cyl(.024, .02
 const cesta = () => memo('pvce', () => { const k = new Kit(); k.cyl(.3, .22, .26, ['#a8743f', '#d1a05f'], [0, .13, 0], undefined, 12); for (let i = 0; i < 7; i++) k.ball(.085, ['#ff8fae', '#ffd66b', '#7fbf5a'][i % 3], [S(i * .9) * .15, .28, K(i * .9) * .15], undefined, undefined, 7); return k.geo(); });
 const banco = () => memo('pvbc', () => { const k = new Kit(); k.box(1.1, .09, .5, '#a4713f', [0, .52, 0], undefined, .02); for (const x of [-.44, .44]) for (const z of [-.17, .17]) k.box(.08, .5, .08, '#7a4f2c', [x, .25, z]); k.box(.42, .1, .3, '#c99a5f', [.12, .61, .02], [0, .4, 0], .02); return k.geo(); });
 export class Povo {
-  constructor(sc) { this.sc = sc; this.V = VILAS.map(v => ({ ...v, L: null })); this.nasce = 0; this.fala = 5; }
+  constructor(sc) { this.sc = sc; this.V = [...VILAS, ...wvilas()].map(v => ({ ...v, L: null })); this.nasce = 0; this.fala = 5; }
   // onde cada um devia estar agora
   quer(v, p, i, day, chove) { if (chove || day < .272 + i * .009 || day > .752 + i * .008) return 'casa'; if (day > .66 || day > .475 && day < .515) return 'praca'; return 'servico'; }
   alvo(v, p, i, e) { if (e === 'casa') { const h = p.lar; return [h.x + S(h.a) * h.f, h.z + K(h.a) * h.f]; } if (e === 'praca') { const a = i * 1.257 + .5; return [v.roda[0] + S(a) * v.roda[2], v.roda[1] + K(a) * v.roda[2]]; } return p.P[p.ip % p.P.length]; }
   tick(dt, me, day, chove, Hero, fx, snd, bolhas) {
     this.nasce -= dt; for (const v of this.V) {
-      const D = Math.hypot(me.x - v.c[0], me.z - v.c[1]); if (D > 95) { if (v.L) for (const p of v.L) p.o.visible = false; v.vi = 0; continue; }
-      if (!v.L) v.L = []; if (v.L.length < Math.min(v.gente.length, LITE ? 3 : 9) && this.nasce < 0) { this.nasce = .25; const i = v.L.length, [G, s, P] = v.gente[i], h = new Hero(...G, 0, 'povo'), o = new THREE.Group(); o.add(h.g); this.sc.add(o); const p = { h, o, s, P, ip: 0, lar: v.casas[(i * 2 + (i > 1 ? 1 : 0)) % v.casas.length], a: 0, x: 0, z: 0, e: '', w: 0, dentro: 0, novo: 1, pr: 0, lado: 0 }; if (s === 'carrega') { p.obj = mesh(caixa(), TM.base, OL.a, [0, .7, .5]); p.obj.scale.setScalar(.78); h.g.add(p.obj); } if (s === 'varre') { p.obj = mesh(vassoura(), TM.base, OL.a, [.16, 0, .42]); h.g.add(p.obj); } if (s === 'colhe' || s === 'conserta') { p.obj = mesh(s === 'colhe' ? cesta() : banco(), TM.base, OL.a); this.sc.add(p.obj); p.solto = 1; } v.L.push(p); }
+      const D = Math.hypot(me.x - v.c[0], me.z - v.c[1]); if (D > 240 && v.vz && v.L) { for (const p of v.L) { this.sc.remove(p.o); if (p.solto) this.sc.remove(p.obj); p.h.dispose(); } v.L = null; } if (D > 95) { if (v.L) for (const p of v.L) p.o.visible = false; v.vi = 0; continue; }
+      if (!v.L) v.L = []; if (v.L.length < Math.min(v.gente.length, LITE ? v.vz ? 5 : 3 : v.vz ? 20 : 9) && this.nasce < 0) { this.nasce = .25; const i = v.L.length, [G, s, P] = v.gente[i], h = new Hero(...G, 0, 'povo'), o = new THREE.Group(); o.add(h.g); this.sc.add(o); const p = { h, o, s, P, ip: 0, lar: v.casas[(i * 2 + (i > 1 ? 1 : 0)) % v.casas.length], a: 0, x: 0, z: 0, e: '', w: 0, dentro: 0, novo: 1, pr: 0, lado: 0 }; if (s === 'carrega') { p.obj = mesh(caixa(), TM.base, OL.a, [0, .7, .5]); p.obj.scale.setScalar(.78); h.g.add(p.obj); } if (s === 'varre') { p.obj = mesh(vassoura(), TM.base, OL.a, [.16, 0, .42]); h.g.add(p.obj); } if (s === 'colhe' || s === 'conserta') { p.obj = mesh(s === 'colhe' ? cesta() : banco(), TM.base, OL.a); this.sc.add(p.obj); p.solto = 1; } v.L.push(p); }
       v.L.forEach((p, i) => this.passo(dt, v, p, i, me, day, chove, fx, snd)); v.vi = 1;
     }
     if ((this.fala -= dt) < 0) { this.fala = 6 + Math.random() * 7; const L = []; for (const v of this.V) for (const p of v.L || []) if (p.o.visible && !p.dentro && Math.hypot(p.x - me.x, p.z - me.z) < 10 && !bolhas.some(b => b.o === p)) L.push(p); if (L.length) { const p = L[Math.random() * L.length | 0], F = FALA[chove ? 'chuva' : p.e === 'casa' ? 'noite' : day < .36 ? 'manha' : day > .66 ? 'tarde' : 'dia']; bolhas.push({ o: p, t: F[Math.random() * F.length | 0], l: 0, d: 4.2 }); } }

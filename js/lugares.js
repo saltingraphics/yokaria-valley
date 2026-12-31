@@ -1,7 +1,7 @@
 // Masmorras dos chefes, ilha, Arca, mapas e baú. Tudo que a simulação precisa para esses lugares.
 import { custo } from './balanco.js'; import { limpaCos } from './vitrine.js'; import { VAREAS } from './vale.js'; import { AAREAS, ALV, VOLTAM, SITIO, COVAS } from './abismo.js'; import { FENDA } from './fenda.js'; import { MASM } from './masmorrasim.js'; import { SANT } from './santuariosim.js';
 import { AR, PORTAS, ARCA, BAUS, PORT5, area, sd, abreMapa, BIOMAS, borda, noHorta } from './areas.js'; import { espacos, cabeMat, matOk, nPilhas, valeM, PILHA, MOCHILA } from './pilha.js'; import { herda } from './abismo.js'; import { PECA, NPECA, AMPLIA, montaEsc, porqueNao, limpaEsc, chegam, ondeMora } from './esconde.js'; import { usaOrbe, rndTalis, TALIS, bandos, faixa, ALTAR, MMOD } from './mapas.js';
-import { WAYS, SPOT, ZLV, NPCS, solve } from './terrain.js';
+import { WAYS, SPOT, ZLV, NPCS, solve } from './terrain.js'; import { noVasto } from './vasto.js'; import { WSERV, WIGUAL } from './vastogente.js';
 import { need, MOBS, QILHA, QPERG, LVM, NBAU, NPERG, PMAX, mkPerg, mkItem, pergB, sellV, QUESTS, ORBES } from './data.js';
 import { raro, ataca } from './ia.js'; import { mapaV, mapaF } from './balanco.js'; import { rndRune } from './runas.js'; import { pontos, est, fazendaOk } from './missoes.js'; import { PROV, VOLTA } from './provacao.js';
 const hyp = Math.hypot, R = Math.random, r2 = n => Math.round(n * 100) / 100;
@@ -20,7 +20,7 @@ export const LUG = { ...PROV, ...FENDA, ...MASM, ...SANT,
   // Cair custa experiência do nível atual: nada até o 10 e cada vez mais, até 16% no fim (custo, em balanco.js). Nunca faz perder nível
   custa(p) { const v = p.v, k = custo(v.lv), n = Math.min(v.xp, Math.round(need(v.lv) * k)); if (!k || v.lv >= 100 || n <= 0) return; v.xp -= n; this.dirty.add(p.i); this.tell(p, 'custou', n, Math.round(k * 100)); },
   // Os amigos moram na ilha de quem está na tela: a posição sai da arrumação do dono
-  pertoDe(p, k, r) { const n = NPCS[k]; if (!n) return false; if (n.mv) { const q = n.mv(p.v); return this.near(p, q.x, q.z, r); } if (!n.esc) return this.near(p, n.x, n.z, r); const d = this.pl[this.dono], w = d && d.v.esc && area(p.x) === 'ilha' && ondeMora(d.v.esc.l, k); return !!w && this.near(p, w.x, w.z, r); },
+  pertoDe(p, k, r) { const n = NPCS[k]; if (!n) return false; if (noVasto(p.x) && !n.vz) { for (const q in WSERV) if (WIGUAL[WSERV[q]] === k && this.near(p, NPCS[q].x, NPCS[q].z, r) || k === 'bento' && WSERV[q] === 'loja' && this.near(p, NPCS[q].x, NPCS[q].z, r)) return true; return false; } if (n.mv) { const q = n.mv(p.v); return this.near(p, q.x, q.z, r); } if (!n.esc) return this.near(p, n.x, n.z, r); const d = this.pl[this.dono], w = d && d.v.esc && area(p.x) === 'ilha' && ondeMora(d.v.esc.l, k); return !!w && this.near(p, w.x, w.z, r); },
   amigos(p) { const v = p.v; if (!v.esc) return; if (chegam(v.esc, v.qi)) { this.dirty.add(p.i); if (this.dono === p.i) this.mudaEsc(p); } },
   gente(k) { if (k === 'horta') return Object.values(this.pl).filter(p => noHorta(p.x, p.z)); return Object.values(this.pl).filter(p => p.x > 700 && area(p.x) === k); },
   povoa(k) {
