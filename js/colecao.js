@@ -27,7 +27,7 @@ const skR = (sk, sl) => { const m = /^a([0-3])x(\d+)$/.exec(sk); if (!m || LR[m[
 export const NT = ['do Leão de Aço', 'da Torre Astral', 'da Estrela do Oeste', 'da Alma Penada', 'do Pinheiro Negro', 'do Comando Escarlate', 'da Forja Partida', 'da Rosa Silvestre', 'do Clã do Marfim', 'da Sacerdotisa do Sol'], NTP = { elmo: 'Elmo', peito: 'Peitoral', botas: 'Par de botas', luvas: 'Par de luvas' };
 export const NK = ['Junco de Prata', 'Grou da Geada', 'Rosa do Poente', 'Dente da Caldeira', 'Crescente de Jade', 'Trilho de Cobre', 'Chuva de Penas', 'Maré de Safira'], NKM = ['Ferrão do Deserto', 'Vento da Estepe', 'Promessa de Trigo', 'Costela de Gigante', 'Víbora Esmeralda', 'Veia de Magma', 'Serra do Ferro-Velho', 'Eco do Cânion', 'Espelho de Sal', 'Asa de Libélula'],
   // As katanas do mundo aberto (k10 a k19) e as terras onde cada uma cai: a de nível alto nas Terras Vastas e as parecidas com ela em Lumiar e em Kazemori
-  KATZONA = { wdes: 0, dunas: 0, wsav: 1, campos: 1, wpla: 2, campina: 2, wgig: 3, bosque: 3, wsel: 4, brejo: 4, pantano: 4, wvul: 5, brasas: 5, cinzas: 5, wfer: 6, ruinas: 6, wcan: 7, wsal: 8, neve: 8, costa: 8, wfad: 9, cerejal: 9, veu: 9, karr: 2, kbam: 1, ktor: 7, kvul: 5, kjig: 3, kyuk: 8, klag: 8, ksak: 9, kmar: 4 }, usaKat = cls => cls === 'dread' || cls === 'espada';
+  KATZONA = { wdes: 0, dunas: 0, wsav: 1, campos: 1, wpla: 2, campina: 2, wgig: 3, bosque: 3, wsel: 4, brejo: 4, pantano: 4, wvul: 5, brasas: 5, cinzas: 5, wfer: 6, ruinas: 6, wcan: 7, wsal: 8, neve: 8, costa: 8, wfad: 9, cerejal: 9, veu: 9, karr: 2, kbam: 1, ktor: 7, kvul: 5, kjig: 3, kyuk: 8, klag: 8, ksak: 9, kmar: 4 }, usaKat = cls => cls === 'dread'; // decisão do João em 31/12/2026: katana é só da Dread Knight
 // Nome do modelo, ou '' quando ele não serve naquele lugar
 export function skNome(sk, sl, cls, r) {
   if (typeof sk !== 'string') return '';
@@ -43,7 +43,7 @@ export function skNome(sk, sl, cls, r) {
   return '';
 }
 export const temaEstrela = cls => tem(NA, cls) ? NA[cls][6] : '';
-export const skSorteia = (sl, cls, r, rnd) => { const n = LR.indexOf(sl); if (n > 1 || n >= 0 && rnd() < .3) { const L = livresR(n); return 'a' + n + 'x' + L[rnd() * L.length | 0]; } if (sl === 'arma' && r < 4 && usaKat(cls) && rnd() < (cls === 'dread' ? .6 : .25)) return 'k' + (rnd() * NK.length | 0); if (sl === 'arma' && cls === 'weld') return 'b' + (1 + (rnd() * NB.length | 0)); return skS0(sl, cls, r, rnd); };
+export const skSorteia = (sl, cls, r, rnd) => { const n = LR.indexOf(sl); if (n > 1 || n >= 0 && rnd() < .3) { const L = livresR(n); return 'a' + n + 'x' + L[rnd() * L.length | 0]; } if (sl === 'arma' && r < 4 && usaKat(cls) && rnd() < .6) return 'k' + (rnd() * NK.length | 0); if (sl === 'arma' && cls === 'weld') return 'b' + (1 + (rnd() * NB.length | 0)); return skS0(sl, cls, r, rnd); };
 const skS0 = (sl, cls, r, rnd) => sl === 'elmo' ? 'e' + (1 + (rnd() * NE.length | 0)) : sl === 'peito' ? 'c' + (1 + (rnd() * NC.length | 0)) : sl === 'arma' && tem(NA, cls) ? r === 4 && rnd() < .5 ? 'estrela' : TMS[rnd() * TMS.length | 0] : '';
 // Peças que combinam com quem carrega: além do sorteio comum, estes monstros têm as deles
 const e = n => 'e' + (NE.indexOf(n) + 1), c = n => 'c' + (NC.indexOf(n) + 1), G = [
