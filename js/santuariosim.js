@@ -20,7 +20,7 @@ export const SANT = {
     for (const k of SNK) { const L = this.lug[k]; if (!L || !L.dg) continue; const A = AR[k], T = this.t % 80, i = A.sn - 1; for (const p of this.gente(k)) { if (p.down || this.t < (p.arT || 0) || this.t < p.inv) continue; for (const o of A.arm) { const dx = p.x - A.x - o.x, dz = p.z - A.z - o.z; if (dx * dx + dz * dz > 25 || !pisou(o, T, p.x - A.x, p.z - A.z)) continue; p.arT = this.t + .9; const q = 40 + 4 * Math.max(0, p.v.lv - 10); this.hurt(p, p.c.hp * ({ esp: .15, serra: .19, fogo: .13 }[o.k] + i * .025) * (q + p.c.def) / q, A.x + o.x, A.z + o.z, o.k === 'fogo' ? 'fogo' : undefined); break; } } }
   },
   snCaiu(k) {
-    const L = this.lug[k], D = L.dg, A = AR[k], i = A.sn - 1; if (D.fim) return; D.fim = 1; L.sai = [r2(A.x + A.tes[0] + 8.5), r2(A.z + A.tes[1] + 8.5)]; for (const q of [...this.mb.values()]) if (q.lug === k && q.gu !== undefined) this.mb.delete(q.i); const g = A.seg.g - 1; A.ab |= 1 << g; this.emit('dgab', k, g, r2(A.x + A.G[g][0]), r2(A.z + A.G[g][1]));
+    const L = this.lug[k], D = L.dg, A = AR[k], i = A.sn - 1; if (D.fim) return; D.fim = 1; L.sai = [r2(A.x + A.tes[0] + 8.5), r2(A.z + A.tes[1] + 8.5)]; for (const q of [...this.mb.values()]) if (q.lug === k && q.gu !== undefined) this.mb.delete(q.i); const g = A.seg.g - 1; this.dgPorta(k, g); this.emit('dgab', k, g, r2(A.x + A.G[g][0]), r2(A.z + A.G[g][1]));
     for (const p of this.gente(k)) { const a = p.v.asc || { d: 0, e: 0, n: 0, t: {} }; p.v.asc = { ...a, d: a.d | 1 << i, n: Math.min(9999, a.n + 1) }; if (p.down) { p.down = 0; p.hp = Math.round(p.c.hp * .5); this.emit('up', p.i); } this.stat(p, 'masm'); this.dirty.add(p.i); } this.emit('dgfim', k, 0, Math.round(this.t - D.t0));
   },
   // O baú grande, no meio da sala
@@ -39,7 +39,7 @@ export const SANT = {
     const k = area(p.x), L = this.lug[k], D = L && L.dg, A = AR[k]; if (!D || !D.fim || p.down || !this.near(p, A.x + A.est[0], A.z + A.est[1], 5)) return; const i = A.sn - 1, a = p.v.asc; if (!a || !(a.d >> i & 1)) return; const novo = !(a.e >> i & 1); if (novo) { p.v.asc = { ...a, e: a.e | 1 << i }; this.emit('fx', 'luz', r2(p.x), r2(p.z)); this.heal(p, p.c.hp); this.dirty.add(p.i); } this.tell(p, 'desperta', k, novo ? 1 : 0, pontosAsc(p.v.asc));
   },
   snMenu(p, a, ok) {
-    const v = p.v, k = a.t; if (k === 'snent') { const o = DPORTAS.sant1; if (area(p.x) === '' && this.near(p, o.x, o.z, 7)) this.snEntra(p, a.i | 0); return true; } if (k === 'snx') { this.snExtra(p, a.i | 0); return true; } if (k === 'sne') { this.snEstatua(p); return true; }
+    const v = p.v, k = a.t; if (k === 'snent') { const o = DPORTAS.sant1; if (area(p.x) === '' && this.near(p, o.x, o.z, 7) && SNK[a.i | 0]) this.gdChama(p, SNK[a.i | 0], 0); return true; } if (k === 'snx') { this.snExtra(p, a.i | 0); return true; } if (k === 'sne') { this.snEstatua(p); return true; }
     if (k === 'asc') { const s = v.asc; if (!s || !pontosAsc(s)) return true; if (this.t - (p.hurt || -99) < 5 && !p.down) { this.tell(p, 'msg', 'Espere a luta esfriar para mexer na Ascensão.'); return true; } const c = ascDe(v.cls), L = (s.t[c] || []).slice(), i = a.i | 0; let N = L; if (a.z) N = []; else if (L.includes(i)) N = L.filter(q => q !== i && q !== i + 10); else if (i >= 0 && i < NTAL * 2 && L.length < pontosAsc(s) && (i < 10 || L.includes(i - 10)) && talPode(v, i)) N = [...L, i]; else return true; v.asc = { ...s, t: { ...s.t, [c]: N } }; this.recalc(p); this.dirty.add(p.i); ok(); return true; }
     return false;
   },

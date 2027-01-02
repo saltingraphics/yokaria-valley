@@ -4,7 +4,7 @@ const S = Math.sin, K = Math.cos, hyp = Math.hypot, MIN = 60, HR = 3600;
 export const BX = 0, BZ = 3000, BSPAN = 620, BCX = -90; // o chão da tela fica centrado em BCX para caber a parte assombrada
 export const noBruma = z => z > 2000;
 export const AX = -262, AZ = -14, HOX = BX + AX, HOZ = BZ + AZ, noAssombro = (x, z) => noBruma(z) && x - BX < -166; // parte assombrada: a horta fica no meio dela
-export const PONTEB = [-206, -132, -14, 2.5], CAISB = [-2.6, 2.6, 132, 184], CAISH = [-264.6, -259.4, 44, 82], MURO = -160; // ponte das vinhas, cais grande e cais da horta
+export const PONTEB = [-206, -111, -14, 2.5], CAISB = [-2.6, 2.6, 132, 184], CAISH = [-264.6, -259.4, 34.5, 82], MURO = -160; // ponte das vinhas, cais grande e cais da horta
 export const PORTOB = { x: 57.5, z: 258.2 }, CHEGA = { x: BX, z: BZ + 172 }, CHEGAH = { x: HOX, z: BZ + 72 };
 // ---------- construções: [nome, u, v, giro, corpo, o que faz] ----------
 export const SITIOS = {
@@ -161,7 +161,7 @@ export const juntou = (v, k, t = agoraB()) => { const n = nivelB(v, k), P = SITI
 export const golpesB = (v, k) => Math.max(1, LIXO[k].g - (nivelB(v, 'forja') > 2 ? 1 : 0)), podeLixo = (v, k) => !LIXO[k].nv || nivelB(v, 'forja') >= LIXO[k].nv;
 export const muroCai = v => (v?.kz?.bruma?.[0] || 0) > 11; // a luz do farol queima as vinhas da ponte
 // Uma peça ou construção cabe ali? Devolve o motivo quando não
-export function cabeB(v, u, w, r, ig = {}) { const x = BX + u, z = BZ + w; if (BHG(x, z) < .15) return 'Aí já é água.'; if (hyp(u - AX, w - AZ) < 38) return 'Esse canto é da Vó Benta.'; if (Math.abs(u) < 5 && w > 126) return 'O cais precisa ficar livre.'; if (Math.abs(w + 14) < 5 && u < -126 && u > -212) return 'A ponte precisa ficar livre.'; for (const k of SITK) if (k !== ig.k) { const s = lugarB(v, k); if (hyp(u - s.u, w - s.v) < s.r * .82 + r) return 'Muito perto de ' + SITIOS[k].n + '.'; } if (r) for (const o of entulhoEm(x, z)) if (!limpou(v.br.l, o.i) && hyp(o.u - u, o.v - w) < LIXO[o.k].r + r) return 'Limpe o entulho antes.'; if (r) for (let i = 0; i < v.br.d.length; i++) if (i !== ig.i) { const q = v.br.d[i], R = ENFEITE[ENFK[q[0]]].r; if (R && hyp(q[1] - u, q[2] - w) < (R + r) * .8) return 'Já tem um enfeite aí.'; } return ''; }
+export function cabeB(v, u, w, r, ig = {}) { const x = BX + u, z = BZ + w; if (BHG(x, z) < .15) return 'Aí já é água.'; if (hyp(u - AX, w - AZ) < 38) return 'Esse canto é da Vó Benta.'; if (Math.abs(u) < 5 && w > 126) return 'O cais precisa ficar livre.'; if (Math.abs(w + 14) < 5 && u < -105 && u > -212) return 'A ponte precisa ficar livre.'; for (const k of SITK) if (k !== ig.k) { const s = lugarB(v, k); if (hyp(u - s.u, w - s.v) < s.r * .82 + r) return 'Muito perto de ' + SITIOS[k].n + '.'; } if (r) for (const o of entulhoEm(x, z)) if (!limpou(v.br.l, o.i) && hyp(o.u - u, o.v - w) < LIXO[o.k].r + r) return 'Limpe o entulho antes.'; if (r) for (let i = 0; i < v.br.d.length; i++) if (i !== ig.i) { const q = v.br.d[i], R = ENFEITE[ENFK[q[0]]].r; if (R && hyp(q[1] - u, q[2] - w) < (R + r) * .8) return 'Já tem um enfeite aí.'; } return ''; }
 // ---------- colisão ----------
 export const EU = { v: null, H: [] }; // na tela, o herói da pessoa: o entulho e as obras dela seguram o passo. H: corpos da horta
 const sai = (p, x, z, m) => { const dx = p.x - x, dz = p.z - z, d = hyp(dx, dz); if (d < m) { const k = d > 1e-3 ? m / d : 1; p.x = x + (d > 1e-3 ? dx : m) * k; p.z = z + dz * k; } };

@@ -111,7 +111,9 @@ export const ADUBO = {
   adMuda: { n: 'Pó de Muda', c: '#8fe05a', g: 140, d: 'O broto volta quase sempre, e às vezes voltam dois.', r: 'broto volta', broto: 1 },
 }, NADUBO = 2;
 export const aduboOk = k => typeof k === 'string' && Object.prototype.hasOwnProperty.call(ADUBO, k);
-export const limpaAd = L => [...new Set((Array.isArray(L) ? L : []).filter(aduboOk))].slice(0, NADUBO);
+// Tamanho do canteiro: 0 pequeno · 1 médio · 2 grande. Quantas plantas e quantos adubos diferentes cabem em cada um
+export const TAMC = ['Canteiro', 'Canteiro médio', 'Canteiro grande'], NPLT = [1, 2, 5], NADT = [NADUBO, 3, 4];
+export const limpaAd = (L, s = 0) => [...new Set((Array.isArray(L) ? L : []).filter(aduboOk))].slice(0, NADT[s] || NADUBO);
 // Soma do que os adubos de um canteiro fazem
 export const somaAd = L => { const o = { vida: 0, dano: 0, lv: 0, item: 0, sorte: 0, bando: 0, dobra: 0, raros: 1, seiva: 0, broto: 0, b: 0 }; for (const k of L) for (const x in o) if (ADUBO[k][x]) o[x] = x === 'raros' ? ADUBO[k][x] : o[x] + ADUBO[k][x]; return o; };
 for (const k in ADUBO) AMATS[k] = { n: ADUBO[k].n, c: ADUBO[k].c, o: 'Adubo da Vó Benta. ' + ADUBO[k].d };
@@ -128,7 +130,11 @@ export const nivelB = lv => Math.max(10, Math.floor(lv / 5) * 5);
 export const premioB = o => o.m.reduce((s, k) => s + (PMOD[k] ? PMOD[k].b : 0), 0) + (o.t ? 10 + o.t * 6 : 0);
 // ---------- horta: cada canteiro é [semente, fase 0 a 3, hora em que a fase acaba, regado, adubos] ----------
 export const agora = () => Math.floor(Date.now() / 1000);
-export const limpaHz = h => Array.from({ length: CANT.length }, (_, i) => { const q = Array.isArray(h) && h[i]; const k = Array.isArray(q) && limpaB(q[0]); if (!k) return 0; return [k, Math.max(0, Math.min(3, q[1] | 0)), Math.max(0, Math.min(agora() + 3600, +q[2] || 0)), q[3] ? 1 : 0, ...(limpaAd(q[4]).length ? [limpaAd(q[4])] : [])]; });
+// Canteiro com mais de uma planta guarda as outras no sexto lugar: [semente, fase, hora, regado, adubos, outras sementes]
+export const plantas = q => q ? [q[0], ...(Array.isArray(q[5]) ? q[5] : [])] : [];
+export const tempoP = q => Math.max(...plantas(q).map(k => SEMT[semDe(k).t].T));
+export const montaHz = (k, f, t, r, ad = [], mais = []) => [k, f, t, r, ...(ad.length || mais.length ? [ad] : []), ...(mais.length ? [mais] : [])];
+export const limpaHz = (h, c) => Array.from({ length: c ? c.length : CANT.length }, (_, i) => { const s = c && c[i][2] | 0, q = Array.isArray(h) && h[i]; const k = Array.isArray(q) && limpaB(q[0]); if (!k) return 0; return montaHz(k, Math.max(0, Math.min(3, q[1] | 0)), Math.max(0, Math.min(agora() + 3600, +q[2] || 0)), q[3] ? 1 : 0, limpaAd(q[4], s), (Array.isArray(q[5]) ? q[5] : []).map(limpaB).filter(Boolean).slice(0, (NPLT[s] || 1) - 1)); });
 // Estado para a tela: 0 vazio · 1 seco, pede água · 2 crescendo · 3 maduro
 export const estadoC = (q, t = agora()) => !q ? 0 : q[1] >= 3 ? 3 : !q[3] ? 1 : t >= q[2] ? (q[1] + 1 >= 3 ? 3 : 1) : 2;
 export const faseC = (q, t = agora()) => !q ? 0 : Math.min(3, q[1] + (q[3] && t >= q[2] ? 1 : 0));
