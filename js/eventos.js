@@ -1,6 +1,6 @@
 // O mundo acontece sozinho: histórias da estrada, encontros de surpresa, chuva. Roda junto com a simulação.
 import { QUESTS, EVT, MOBS, mkItem } from './data.js';
-import { rndRune } from './runas.js';
+import { rndRune, RARA } from './runas.js';
 import { TRILHAS, passo, naHora } from './missoes.js';
 import { DEFK, EVTK, LOCALK, PUBK } from './eventoskz.js'; import { DEFV } from './eventosvale.js'; import { DEFVA, LOCALV, PUBV, EVTV } from './vastoevento.js';
 import { noKaze } from './kaze.js'; import { noVasto } from './vasto.js';
@@ -30,7 +30,7 @@ export class Eventos {
   end(e, w) { // w: prêmio, ou texto de como terminou
     if (!this.L.includes(e)) return; this.L = this.L.filter(q => q !== e); for (const m of this.mobs(e)) { if (w && m.keep && !m.d.calm) { m.ev = null; m.keep = 0; m.ag = -99; m.fade = this.s.t + 25; } else { m.ev = null; m.keep = 0; m.fade = this.s.t + 40; } m.prey = null; }
     if (!w || w.no) { if (w) for (const p of this.near(e.x, e.z, 60)) this.s.tell(p, 'evf', e.k, w.no); return; }
-    for (const p of this.near(e.x, e.z, 48)) { const s = 1 + (e.lv - 1) * .15, v = p.v, L = { g: Math.round((w.gold || 0) * s), m: w.m ? [w.m] : [], i: w.item === undefined ? [] : [mkItem(Math.max(1, e.lv + 1), w.item, v.cls)], r: w.rune && Math.random() < w.rune ? [rndRune(e.lv, Math.random, v.cls)] : [], p: w.pot || 0 }; if (e.pub) L.m.push(['po', 2 + (Math.random() * 3 | 0)]); if (w.rune) L.m.push(['lasca', 2 + Math.round(w.rune * 14)], ['tinta', 1]); if (e.pub && Math.random() < .35) L.m.push(['selo', 1]); this.s.scatter(p, e.x, e.z, L, 1); if (w.mem) v.mem[w.mem] = 1; this.s.stat(p, 'ev'); if (e.k === 'invasao' || e.k === 'horta') this.s.stat(p, 'inv'); this.s.tell(p, 'evw', e.k, EVT[e.k], w.tx || ''); if (w.xp) this.s.xp(p, Math.round(w.xp * s)); this.s.quest(p, 'evt', e.k); this.s.checkAch(p); this.s.dirty.add(p.i); }
+    for (const p of this.near(e.x, e.z, 48)) { const s = 1 + (e.lv - 1) * .15, v = p.v, L = { g: Math.round((w.gold || 0) * s), m: w.m ? [w.m] : [], i: w.item === undefined ? [] : [mkItem(Math.max(1, e.lv + 1), w.item, v.cls)], r: w.rune && Math.random() < w.rune * RARA ? [rndRune(e.lv, Math.random, v.cls)] : [], p: w.pot || 0 }; if (e.pub) L.m.push(['po', 2 + (Math.random() * 3 | 0)]); if (w.rune) L.m.push(['lasca', 2 + Math.round(w.rune * 14)], ['tinta', 1]); if (e.pub && Math.random() < .35) L.m.push(['selo', 1]); this.s.scatter(p, e.x, e.z, L, 1); if (w.mem) v.mem[w.mem] = 1; this.s.stat(p, 'ev'); if (e.k === 'invasao' || e.k === 'horta') this.s.stat(p, 'inv'); this.s.tell(p, 'evw', e.k, EVT[e.k], w.tx || ''); if (w.xp) this.s.xp(p, Math.round(w.xp * s)); this.s.quest(p, 'evt', e.k); this.s.checkAch(p); this.s.dirty.add(p.i); }
   }
   choice(e, p, who, tx, op) { e.ch = { p: p.i, op }; this.s.tell(p, 'choice', e.id, who, tx, op.map(o => o[0])); }
   answer(p, id, o) { const e = this.L.find(e => e.id === id); if (!e || !e.ch || e.ch.p !== p.i) return; const f = e.ch.op[o | 0]; e.ch = null; if (f) f[1](p); }

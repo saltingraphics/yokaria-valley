@@ -7,13 +7,13 @@ const MORTA = [lin('#7d8560'), lin('#66724f'), lin('#8a7f5c')], VIVA = [lin('#7f
 export function obra({ N, C, n, M }, aviso) {
   const SZ = BSPAN, HT = new Float32Array(N * N), d = new Uint16Array(N * N * 4), at = (i, q) => (i + .5) / N * SZ - SZ / 2 + q;
   for (let j = 0; j < N; j++) { if (aviso && j % 64 === 0) aviso(j / N * .8); for (let i = 0; i < N; i++) {
-    const x = at(i, BCX), z = at(j, BZ), k = j * N + i, K = k * 4, y = BHG(x, z); HT[k] = y; d[K] = half(y); if (y < WA - .5) continue; const u = x - BX, v = z - BZ, pd = trilhaB(u, v), n5 = noise(x * .5, z * .5) - .5, as = u < -166, hr = hyp(u - AX, v - AZ);
+    const x = at(i, BCX), z = at(j, BZ), k = j * N + i, K = k * 4, y = BHG(x, z); HT[k] = y; d[K] = half(y); if (y < WA - .5) continue; const u = x - BX, v = z - BZ, pd = trilhaB(u, v), n5 = noise(x * .5, z * .5) - .5, as = u < -162, hr = hyp(u - AX, v - AZ);
     let p = 1 - ss(1.7, 3, pd), rock = 1 - ss(PRACA[2] - .8, PRACA[2] + .5, hyp(u - PRACA[0], v - PRACA[1]) + n5); if (!as) for (const s of SITK) { const o = SITIOS[s], e = hyp(u - o.u, v - o.v); if (e < o.r + 5) p = Math.max(p, (1 - ss(o.r - 1, o.r + 4, e + n5 * 5)) * (s === 'mansao' ? .3 : .62)); if (s === 'mansao') rock = Math.max(rock, (1 - ss(3.4, 4.2, Math.abs(u) + n5)) * ss(-90, -88, v) * (1 - ss(-60, -58, v))); }
-    p *= 1 - rock; let g = (1 - p) * (1 - rock) * ss(WA + .5, WA + 1.5, y) * (.4 + .6 * ss(.32, .5, fbm(x * .09 + 3, z * .09))); if (as) g = hr < 34 ? g * .45 : g * 1.25;
+    p *= 1 - rock; let g = (1 - p) * (1 - rock) * ss(WA + .5, WA + 1.5, y) * (.4 + .6 * ss(.32, .5, fbm(x * .09 + 3, z * .09))); if (as) g = hr < 48 ? g * .45 : g * 1.25;
     d[K + 1] = half(p); d[K + 2] = half(Math.min(1.1, g)); d[K + 3] = half(rock > .5 ? 1 : 0);
   } }
   const b = new Uint8Array(M * M * 4), b2 = new Uint8Array(M * M * 4); for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {
-    const x = (i + .5) / M * SZ - SZ / 2 + BCX, z = (j + .5) / M * SZ - SZ / 2 + BZ, u = x - BX, v = z - BZ, o = (j * M + i) * 4, q = ss(.35, .65, fbm(x * .018 + 4, z * .018 + 2)), w = ss(.55, .75, noise(x * .05 + 9, z * .05)), as = 1 - ss(-172, -160, u + (noise(x * .08, z * .08) - .5) * 10), hr = 1 - ss(30, 42, hyp(u - AX, v - AZ)), sh = .88 + .24 * noise(x * .03, z * .03 + 6);
+    const x = (i + .5) / M * SZ - SZ / 2 + BCX, z = (j + .5) / M * SZ - SZ / 2 + BZ, u = x - BX, v = z - BZ, o = (j * M + i) * 4, q = ss(.35, .65, fbm(x * .018 + 4, z * .018 + 2)), w = ss(.55, .75, noise(x * .05 + 9, z * .05)), as = 1 - ss(-172, -160, u + (noise(x * .08, z * .08) - .5) * 10), hr = 1 - ss(44, 56, hyp(u - AX, v - AZ)), sh = .88 + .24 * noise(x * .03, z * .03 + 6);
     const tom = L => mix(mix(L[0], L[1], q), L[2], w * .7), so = mix(tom(SOMBRIA), tom(HORTA), hr), A = mix(tom(MORTA), so, as), B = mix(tom(VIVA), so, as); for (let c = 0; c < 3; c++) { b[o + c] = Math.min(255, Math.sqrt(A[c] * sh) * 255); b2[o + c] = Math.min(255, Math.sqrt(B[c] * sh) * 255); } b[o + 3] = b2[o + 3] = 255;
   }
   const hAt = (x, z) => { let u = ((x - BCX) / SZ + .5) * N - .5, v = ((z - BZ) / SZ + .5) * N - .5; u = Math.max(0, Math.min(N - 1.001, u)); v = Math.max(0, Math.min(N - 1.001, v)); const i = u | 0, j = v | 0, f = u - i, g = v - j, k = j * N + i; return (HT[k] * (1 - f) + HT[k + 1] * f) * (1 - g) + (HT[k + N] * (1 - f) + HT[k + N + 1] * f) * g; };

@@ -1,14 +1,14 @@
-// Controle: congelar, chocar e atordoar. Monstro comum cede na hora, mas aprende. Chefe, raro e elite enchem uma barra até 100%;
+// Controle: congelar, chocar e atordoar. Gelo e raio só prendem quando a barra enche, em qualquer monstro (Claude 1, 02/01/2027: antes o comum travava em 3 acertos ou na hora). Chefe, raro e elite enchem uma barra até 100%;
 // quando ela estoura o efeito é inteiro, e depois vem um tempo de proteção em que nada enche. Cada estouro deixa o próximo mais difícil.
-export const CTN = { g: ['Congelado', 4, '#8fdcff'], r: ['Em choque', 2, '#c59bff'], a: ['Atordoado', 2, '#ffe27a'] }, PROT = 8, RITMO = 14, CHOQUE = 15;
+export const CTN = { g: ['Congelado', 4, '#8fdcff'], r: ['Em choque', 2, '#c59bff'], a: ['Atordoado', 2, '#ffe27a'] }, PROT = 8, RITMO = 14, RGR = 7, COMUM = { teto: 45, ritmo: 20, toque: 12, preso: 20 }, CHOQUE = 15;
 export const forte = m => !!(m.d.boss || m.d.elite || m.d.anel || m.chefe || m.big || m.rk || m.abg);
 const C0 = { g: 2, r: .8 }, novo = () => ({ g: 0, r: 0, a: 0, bg: RITMO, br: RITMO, ba: RITMO, u: 0, v: 0, n: 0, k: '', e: 0, p: 0 });
 export const CONTROLE = {
   // As barras esvaziam sozinhas quando ninguém insiste; o ritmo (balde) impede que mil acertos por segundo congelem na hora
-  ctPassa(m) { const c = m.ct || (m.ct = novo()), dt = this.t - c.u; if (dt <= 0) return c; c.u = this.t; const f = m.rk && !m.d.boss && !m.chefe ? 2 : 1; for (const k of ['g', 'r', 'a']) { c['b' + k] = Math.min(RITMO * f, c['b' + k] + dt * RITMO * f); if (this.t - c.v > 3) c[k] = Math.max(0, c[k] - dt * 8); } return c; },
-  ctSoma(m, k, q) {
-    const c = this.ctPassa(m); if (this.t < c.p) return; if (!forte(m)) { if (k === 'a') return; c[k] += 34; c.v = this.t; if (c[k] >= 100) this.ctCheia(m, k, C0[k], 5); return; }
-    const g = Math.min(c['b' + k], q); c['b' + k] -= g; c[k] += g / (1 + .25 * Math.min(4, c.n)); c.v = this.t; if (c[k] >= 100) this.ctCheia(m, k, CTN[k][1], PROT);
+  ctPassa(m) { const c = m.ct || (m.ct = novo()), dt = this.t - c.u; if (dt <= 0) return c; c.u = this.t; const f = m.rk && !m.d.boss && !m.chefe ? 2 : 1; const F = forte(m); for (const k of ['g', 'r', 'a']) { const R = k === 'a' ? RITMO * f : F ? RGR * f : COMUM.ritmo, teto = k !== 'a' && !F ? COMUM.teto : R; c['b' + k] = Math.min(teto, c['b' + k] + dt * R); if (this.t - c.v > 3) c[k] = Math.max(0, c[k] - dt * 8); } return c; },
+  ctSoma(m, k, q, s = 0) { // s: segundos que o golpe prenderia; no gelo e no raio isso enche a barra, não trava na hora
+    const c = this.ctPassa(m); if (this.t < c.p) return; if (!forte(m)) { if (k === 'a') return; const g = Math.min(c['b' + k], COMUM.toque + COMUM.preso * s); c['b' + k] -= g; c[k] += g / (1 + .25 * Math.min(4, c.n)); c.v = this.t; if (c[k] >= 100) this.ctCheia(m, k, C0[k], 5); return; }
+    const g = Math.min(c['b' + k], q + s * 6); c['b' + k] -= g; c[k] += g / (1 + .25 * Math.min(4, c.n)); c.v = this.t; if (c[k] >= 100) this.ctCheia(m, k, CTN[k][1], PROT);
   },
   ctCheia(m, k, T, prot) {
     const c = m.ct; c.g = c.r = c.a = 0; c.n++; c.k = k; c.e = this.t + T; c.p = this.t + T + prot; m.stunT = Math.max(m.stunT, c.e); if (k === 'r') m.chT = this.t + T + 4;

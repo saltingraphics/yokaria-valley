@@ -1,6 +1,6 @@
 // O que acontece dentro de uma dungeon: quem abre, etapas, enigmas, portões, chefe, baú e ficha.
 import { SETRG, MASMSET } from './conjuntos.js'; import { cedo } from './balanco.js'; import { TDG, DAREAS, DGK, DIF, DLV, dgNivel, DMODS, DPREMIO, DLOJA, DPORTAS, dgFez, dgPode, vidaB, danoB } from './masmorra.js';
-import { AR, area } from './areas.js'; import { solve } from './terrain.js'; import { mkItem, mkUnico, unicoDe, doLugar, mkSet, need } from './data.js'; import { rndRune } from './runas.js'; import { GRUPO } from './grupodg.js'; import { espacos, MOCHILA } from './pilha.js'; import { raro } from './ia.js'; import { est } from './missoes.js';
+import { AR, area } from './areas.js'; import { solve } from './terrain.js'; import { mkItem, mkUnico, unicoDe, doLugar, mkSet, need } from './data.js'; import { rndRune, RARA } from './runas.js'; import { GRUPO } from './grupodg.js'; import { espacos, MOCHILA } from './pilha.js'; import { raro } from './ia.js'; import { est } from './missoes.js';
 const hyp = Math.hypot, R = Math.random, r2 = n => Math.round(n * 100) / 100, own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k), S = Math.sin, K = Math.cos;
 const emb = n => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const MASM = {
@@ -8,10 +8,15 @@ export const MASM = {
   // Na fenda do pântano a pessoa pula para dentro do chão; nas outras, entra andando
   dgDesce(p, k) { if (k !== 'draiz') return this.vai(p, k); this.emit('fx', 'engole', Math.round(p.x * 100) / 100, Math.round(p.z * 100) / 100); this.tell(p, 'queda'); p.inv = Math.max(p.inv || 0, this.t + 2); this.at(.9, () => { if (this.pl[p.i] === p && !p.down && !area(p.x)) this.vai(p, k); }); },
   dgLiberada(v, k) { const o = DPORTAS[k]; return !!o && v.qi >= o.q && !(o.mt && est(v, 'mata')[0] < o.mt); },
+  // Cada dungeon aberta é só de quem entrou nela: o grupo que confirmou ou a pessoa sozinha. O nome serve para quem caiu da rede poder voltar
+  dgMarca(k, p, novo) { const M = this.dgM ||= {}; if (novo || !M[k]) M[k] = { o: p.v.name, t: this.t, m: {} }; const D = M[k]; D.t = this.t; D.m[p.i] = D.m['#' + p.v.name + '|' + p.v.cls] = 1; },
+  dgDentro(k, p) { const D = this.dgM && this.dgM[k]; return !D || !!(D.m[p.i] || D.m['#' + p.v.name + '|' + p.v.cls]); },
+  dgEmUso(k) { const D = this.dgM && this.dgM[k], L = this.lug[k]; return this.gente(k).length > 0 || !!D && this.t - D.t < 2.5 || !!(AR[k].sn && D && L && L.dg && !L.dg.fim); },
+  dgFora(p, k) { if (!this.dgEmUso(k) || this.dgDentro(k, p)) return false; const o = this.dgM[k].o; this.tell(p, 'msg', `Esta entrada está com ${o} agora, e só entra quem foi junto. Espere terminar, ou saia do grupo para abrir a sua.`); return true; },
   dgAbre(p, k, d) {
     const v = p.v; if (!own(DAREAS, k) || p.down) return; d = Math.max(0, Math.min(2, d | 0)); if (!this.dgLiberada(v, k)) return this.tell(p, 'msg', 'A entrada não responde. Ainda falta alguma coisa na história.');
-    const G = this.gente(k), L = this.lug[k]; if (G.length && L && L.on && L.dg) { if (!dgPode(v, k, L.dg.d)) return this.tell(p, 'msg', `Tem um grupo lá dentro no ${DIF[L.dg.d].n}. Vença a dificuldade anterior para entrar junto.`); if (L.dg.d !== d) this.tell(p, 'msg', `Você entrou com o grupo que já estava lá, no ${DIF[L.dg.d].n}.`); return this.dgDesce(p, k); }
-    if (!dgPode(v, k, d)) return this.tell(p, 'msg', `Vença no ${DIF[d - 1].n} para abrir o ${DIF[d].n}.`); if (L) this.fecha(k); this.dgQ = { ...this.dgQ, [k]: d }; this.dgDesce(p, k);
+    if (this.dgFora(p, k)) return; const G = this.gente(k), L = this.lug[k]; if (!G.length && this.dgEmUso(k)) return this.dgDesce(p, k); if (G.length && L && L.on && L.dg) { if (!dgPode(v, k, L.dg.d)) return this.tell(p, 'msg', `Tem um grupo lá dentro no ${DIF[L.dg.d].n}. Vença a dificuldade anterior para entrar junto.`); if (L.dg.d !== d) this.tell(p, 'msg', `Você entrou com o grupo que já estava lá, no ${DIF[L.dg.d].n}.`); return this.dgDesce(p, k); }
+    if (!dgPode(v, k, d)) return this.tell(p, 'msg', `Vença no ${DIF[d - 1].n} para abrir o ${DIF[d].n}.`); if (L) this.fecha(k); this.dgMarca(k, p, 1); this.dgQ = { ...this.dgQ, [k]: d }; this.dgDesce(p, k);
   },
   dgPovoa(k) {
     if (AR[k].sn) return this.snPovoa(k);
@@ -80,7 +85,7 @@ export const MASM = {
   // Baú do chefe: um por pessoa e por passagem. O que só cai na dungeon sai daqui
   dgBau(p) {
     if (AR[area(p.x)]?.sn) return this.snBau(p); const k = area(p.x), L = this.lug[k], D = L && L.dg, A = AR[k]; if (!D || !D.fim || D.pg[p.i] || p.down || !this.near(p, A.x + A.ch[0], A.z + A.ch[1], 4.2)) return; D.pg[p.i] = 1; const v = p.v, P = DPREMIO[k], d = D.d, lv = Math.min(99, D.lv + 1, v.lv + 5), pr = !((D.pv && D.pv[p.i]) >> d & 1), O = { g: Math.round((300 + D.lv * 45) * (1 + d * .6)), m: [[P.fi, DIF[d].f + (pr ? 4 : 0)], ['po', 6 + d * 6]], i: [], r: [] };
-    O.i.push(doLugar(mkItem(lv, d === 2 ? (R() < .55 ? 4 : 3) : d === 1 ? 3 : R() < .3 ? 3 : 2, v.cls, undefined, undefined, undefined, k), k, v.cls, R)); O.i.push(doLugar(mkItem(lv, d + 1 > 2 ? 3 : 2, v.cls, undefined, undefined, undefined, k), k, v.cls, R)); if (d > 0 && R() < (d === 2 ? .2 : .1) * cedo(lv)) O.i.push(unicoDe(lv, k, v.cls, R, P.u[0])); if (d === 2 && R() < .09 * cedo(lv)) O.i.push(unicoDe(lv, k, v.cls, R, P.u[1])); if (R() < [.04, .16, .4][d]) O.m.push([R() < .5 ? 'mi10' : 'ma10', 1]); if (R() < [0, .003, .012][d]) O.m.push(['alma', 1]); if (R() < [.08, .16, .28][d]) O.i.push(mkSet(lv)); if (d === 2 && R() < MASMSET * (1 + (p.c.drop || 0) / 100)) O.i.push(mkSet(lv, SETRG('masm')[Math.floor(R() * SETRG('masm').length)])); for (let i = 0; i <= d; i++) if (R() < .55 + d * .2) O.m.push(['pedf', 1]); if (R() < .3 + d * .25) O.r.push(rndRune(D.lv, R, v.cls));
+    O.i.push(doLugar(mkItem(lv, d === 2 ? (R() < .55 ? 4 : 3) : d === 1 ? 3 : R() < .3 ? 3 : 2, v.cls, undefined, undefined, undefined, k), k, v.cls, R)); O.i.push(doLugar(mkItem(lv, d + 1 > 2 ? 3 : 2, v.cls, undefined, undefined, undefined, k), k, v.cls, R)); if (d > 0 && R() < (d === 2 ? .2 : .1) * cedo(lv)) O.i.push(unicoDe(lv, k, v.cls, R, P.u[0])); if (d === 2 && R() < .09 * cedo(lv)) O.i.push(unicoDe(lv, k, v.cls, R, P.u[1])); if (R() < [.04, .16, .4][d]) O.m.push([R() < .5 ? 'mi10' : 'ma10', 1]); if (R() < [0, .003, .012][d]) O.m.push(['alma', 1]); if (R() < [.08, .16, .28][d]) O.i.push(mkSet(lv)); if (d === 2 && R() < MASMSET * (1 + (p.c.drop || 0) / 100)) O.i.push(mkSet(lv, SETRG('masm')[Math.floor(R() * SETRG('masm').length)])); for (let i = 0; i <= d; i++) if (R() < .55 + d * .2) O.m.push(['pedf', 1]); if (R() < (.3 + d * .25) * RARA) O.r.push(rndRune(D.lv, R, v.cls));
     this.emit('fx', 'luz', r2(A.x + A.ch[0]), r2(A.z + A.ch[1])); this.tell(p, 'dgbau', k, 0); this.scatter(p, A.x + A.ch[0], A.z + A.ch[1] + 1.4, O, .9); this.dirty.add(p.i);
   },
   dgSegredo(p, i) {

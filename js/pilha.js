@@ -1,11 +1,12 @@
-// A mochila: tudo o que cai vira item. Material, orbe e broto juntam em pilhas de até 64; passou disso, ocupa outro espaço.
+// A mochila: tudo o que cai vira item. Material, orbe e broto juntam em pilhas de até 500; passou disso, ocupa outro espaço.
 import { MATS, LVM } from './data.js';
 import { brotoDe, limpaB, origem, PMOD } from './abismo.js';
 export const nId = () => Math.random().toString(36).slice(2, 11) + Math.random().toString(36).slice(2, 7);
-export const PILHA = 64, MOCHILA = 120;
+export const PILHA = 500, MOCHILA = 120;
 const tem = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k), n64 = n => Math.ceil(Math.max(0, n) / PILHA);
 export const nPilhas = m => { let s = 0; for (const k in m) s += n64(m[k]); return s; };
-export const espacos = v => v.bag.length + nPilhas(v.mats);
+// Runa também é item: cada tipo ocupa um espaço (Claude 1, 02/01/2027)
+export const espacos = v => v.bag.length + nPilhas(v.mats) + nPilhas(v.runas), cabeRuna = (v, k) => v.runas[k] > 0 || espacos(v) < MOCHILA;
 // A forja, a oficina de runas e a Mesa da Seiva contam o baú junto com a mochila. Gasta primeiro o que está na mochila
 export const temM = (v, k) => (v.mats[k] || 0) + (v.bam?.[k] || 0), paga = (v, c) => v.gold >= (c.gold || 0) && Object.keys(c.m || {}).every(k => temM(v, k) >= c.m[k]);
 export const gastaM = (v, k, n) => { for (const o of [v.mats, v.bam]) { const q = Math.min(n, o?.[k] || 0); if (q > 0) { n -= q; if (!(o[k] -= q)) delete o[k]; } } };

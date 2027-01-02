@@ -12,7 +12,7 @@ export const GRUPO = {
   gdChama(p, k, d) {
     d = Math.max(0, Math.min(2, d | 0)); if (p.down) return; if (this.gd && (this.gd.o === p.i || this.gd.r[p.i] === 2)) return;
     // Sozinho na sala, sem poder entrar ou com o grupo já lá dentro: segue como sempre foi
-    if (Object.keys(this.pl).length < 2 || this.gente(k).length || this.gdFalta(p, k, d)) return this.gdVai(p, k, d);
+    if (Object.keys(this.pl).length < 2 || this.dgEmUso(k) || this.gdFalta(p, k, d)) return this.gdVai(p, k, d);
     if (this.gd) return this.tell(p, 'msg', 'O grupo já está combinando uma dungeon. Espere um instante.');
     this.gd = { o: p.i, k, d, ate: this.t + PRAZO, r: {}, s: '', nT: 0, x: p.x, z: p.z }; this.gdTick(1); const L = Object.values(this.pl).filter(q => this.gd && this.gd.L && this.gd.L[q.i] === 0).map(q => q.v.name);
     if (L.length) this.tell(p, 'msg', L.length === 1 ? `${L[0]} não está perto da entrada. Chame para ficar a até ${PERTO} metros de você.` : `${L.join(', ')} não estão perto da entrada. Chame para ficarem a até ${PERTO} metros de você.`);
@@ -23,7 +23,7 @@ export const GRUPO = {
   },
   gdFim(t) { const G = this.gd; if (!G) return; this.gd = null; for (const i in this.pl) { this.dirty.add(i); if (t && (i === G.o || G.L && (G.L[i] === 1 || G.L[i] === 2))) this.tell(this.pl[i], 'msg', t); } },
   gdParte() {
-    const G = this.gd, p = this.pl[G.o]; this.gdTick(1); if (this.gd !== G) return; const L = Object.values(this.pl).filter(q => G.L[q.i] === 2); this.gdFim(); this.gdVai(p, G.k, G.d);
+    const G = this.gd, p = this.pl[G.o]; this.gdTick(1); if (this.gd !== G) return; const L = Object.values(this.pl).filter(q => G.L[q.i] === 2); this.gdFim(); this.gdVai(p, G.k, G.d); if (!this.dgM || !this.dgM[G.k] || !this.dgM[G.k].m[p.i]) return; for (const q of L) this.dgMarca(G.k, q);
     for (const q of L) if (!q.down) { if (ehSn(G.k)) this.snEntra(q, SNK.indexOf(G.k)); else this.dgDesce(q, G.k); }
   },
   gdTick(ja) {

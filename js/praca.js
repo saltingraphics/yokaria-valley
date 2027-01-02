@@ -3,7 +3,7 @@
 import { NUVEM } from './nuvem.js';
 import { LITE } from './device.js';
 export const praca = { on: 0, eu: '', gente: new Map(), aviso: '', busca: 0 }; const G = praca.gente, mudo = new Set();
-let ws = null, X = null, t0 = 0, tent = 0, volta = 0, ping = 0, ult = '', ultV = '', tV = 0, est = '', ux = 0, uz = 0, um = 0, novo = 0, so = 0, ultQ = '', atoQ = '', tQ = 0, tQ1 = 0; let pedi = {}; const vistos = new Set();
+let chefeId = 0, ws = null, X = null, t0 = 0, tent = 0, volta = 0, ping = 0, ult = '', ultV = '', tV = 0, est = '', ux = 0, uz = 0, um = 0, novo = 0, so = 0, ultQ = '', atoQ = '', tQ = 0, tQ1 = 0; let pedi = {}; const vistos = new Set();
 const agora = () => performance.now(), manda = (...m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }, limpo = (s, n) => String(s ?? '').replace(/[<>&"'`]/g, '').slice(0, n), num = (v, d = 0) => Number.isFinite(v) ? v : d;
 const visual = v => ({ n: limpo(v.n, 14) || 'Herói', c: String(v.c), l: num(v.l, 1) | 0, k: v.k || {}, o: String(v.o || 'base'), e: String(v.e || ''), w: num(v.w) | 0, r: String(v.r2 || v.r || '') }), meu = () => { const v = X.eu(); return v.r === 'corcel' ? { ...v, r: 'javali', r2: v.r } : v; }; // quem ainda está numa versão sem o corcel vê um javali
 // Sem conta (so = 1) a ligação serve só para o painel do dono contar quem joga: nada aparece na tela de ninguém
@@ -20,6 +20,7 @@ function depois(sem) { if (!X) return; if (sem) tent = Math.max(tent, 3); else i
 const poe = ([id, ap, v, x, z, a, m, s, n, b]) => { G.set(id, { id, ap: limpo(ap, 16), v: visual(v), x: num(x), z: num(z), a: num(a), m: m ? 1 : 0, s: s === 'c' ? 'c' : 'a', n: num(n, 1), b: b ? 1 : 0, ax: num(x), az: num(z), t: 0 }); };
 function chega([k, ...a]) {
   if (k === 'eu' && !X.passe()) { so = 1; tent = 0; } else if (k === 'eu') { praca.on = 1; praca.eu = a[0]; praca.aviso = ''; tent = 0; G.clear(); for (const p of a[1]) poe(p); X.muda(); conta(agora()); }
+  else if (k === 'B') { if (a[2] !== chefeId && Number.isInteger(a[0]) && Number.isFinite(a[1])) { chefeId = a[2]; X.chefe?.(a[0], a[1]); } } // chefe mundial chamado pelo painel do dono
   else if (k === '+') { poe(a[0]); X.muda(); } else if (k === '-') { G.delete(a[0]); vistos.delete(a[0]); X.muda(); }
   else if (k === 'P') { const t = agora(); for (const [id, x, z, an, m] of a[0]) { const p = G.get(id); if (!p || id === praca.eu) continue; const [px, pz] = onde(p, t), longe = Math.hypot(x - px, z - pz) > 12; p.ax = longe ? x : px; p.az = longe ? z : pz; p.x = x; p.z = z; p.a = an; p.m = m; p.t = t; } }
   else if (k === 's') { const p = G.get(a[0]); if (p) { p.s = a[1] === 'c' ? 'c' : 'a'; p.n = num(a[2], 1); p.b = a[3] ? 1 : 0; if (p.s !== 'c') vistos.delete(p.id); X.muda(); } } else if (k === 'v') { const p = G.get(a[0]); if (p) p.v = visual(a[1]); }

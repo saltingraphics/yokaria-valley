@@ -5,7 +5,7 @@
 import { AAREAS, ANPC, CANT, MESA, BAUV, SEMT, NADT, semDe, agora, plantas, tempoP, estadoC, aduboOk } from './abismo.js';
 const A = AAREAS.horta, hyp = Math.hypot, meio = n => Math.round(n * 2) / 2;
 // GAL: litros que cabem · ALC: mangueira mais longa · JATO: até onde o poste molha · NPOSTE: limite
-export const GAL = 300, ALC = 8, JATO = 5, NPOSTE = 12, AGUA = [0, 5, 7, 10, 16, 22];
+export const GAL = 300, ALC = 8, JATO = 5, NPOSTE = 18, AGUA = [0, 5, 7, 10, 16, 22];
 export const litros = k => AGUA[semDe(k).t], litrosQ = q => { const L = plantas(q); return L.length < 2 ? litros(q[0]) : Math.ceil(L.reduce((a, k) => a + litros(k), 0) * .75); }; // plantas juntas dividem a água
 // Preços. Água e adubo acompanham o nível, para nunca virar troco
 const porNv = (g, lv) => g * (1 + lv * .04);
@@ -15,7 +15,7 @@ export const pGalao = 5000, pPoste = n => 600 + n * 300, pAgua = (l, lv) => Math
 export const REP = [[0, 'Cara nova'], [40, 'Vizinho'], [120, 'Ajudante'], [260, 'Jardineiro'], [480, 'Mão verde'], [800, 'Mestre da horta'], [1250, 'Guardião do Último Sol'], [1900, 'Da família']];
 export const repDe = ho => { let n = 0; while (n < REP.length - 1 && (ho.r || 0) >= REP[n + 1][0]) n++; return n + 1; }, repColhe = k => 1 + semDe(k).t * 2;
 export const ABRE = { galao: 1, adOsso: 1, adMuda: 1, adMel: 2, adHumus: 2, adFerm: 3, adOuro: 4, adCinza: 4, adOrva: 5, robo: 5, moinho: 6, javali: 6 };
-export const maxPoste = n => [0, 4, 6, 8, 10, NPOSTE][Math.min(5, n)], maxCant = (s, n) => s === 1 ? [0, 0, 1, 2, 2, 3][Math.min(5, n)] : [0, 0, 0, 0, 1, 1, 1, 2, 2][n], maxJav = n => n < 6 ? 0 : n === 6 ? 2 : NJAV;
+export const maxPoste = n => [0, 4, 6, 8, 10, 12, 15, NPOSTE][Math.min(7, n)], maxCant = (s, n) => s === 1 ? [0, 0, 1, 2, 2, 3, 4, 5, 5][n] : [0, 0, 0, 0, 1, 1, 2, 3, 4][n], maxJav = n => n < 6 ? 0 : n === 6 ? 2 : NJAV;
 export const nCant = (ho, s) => ho.c.filter(q => (q[2] | 0) === s).length, desc = (g, ho) => repDe(ho) > 7 ? Math.ceil(g * .9) : g; // no último nível, 10% a menos em tudo
 // ---------- robô, moinho e javalis ----------
 export const CARGA = 4000, GASTA = 160, GERA = 2, PASSO = 3, NFENDA = 4, CABE = 30, NJAV = 4; // carga cheia, quanto gasta cada adubo, carga por segundo de cada javali, segundos por adubo
@@ -44,7 +44,7 @@ export function porqueNaoH(ho, k, i, u, v, obs = [], s = 0) { // s: tamanho de u
   return '';
 }
 // Um lugar livre para peça nova, o mais perto possível do meio da horta. null: não cabe
-export function vaga(ho, k, s, obs = []) { let b = null, m = 1e9; for (let u = -28; u <= 28; u += .5) for (let v = -20; v <= 31; v += .5) { const d = hyp(u, v - 4); if (d < m && !porqueNaoH(ho, k, -1, u, v, obs, s)) { m = d; b = [u, v]; } } return b; }
+export function vaga(ho, k, s, obs = []) { let b = null, m = 1e9; for (let u = -36; u <= 36; u += .5) for (let v = -36; v <= 40; v += .5) { const d = hyp(u, v - 4); if (d < m && !porqueNaoH(ho, k, -1, u, v, obs, s)) { m = d; b = [u, v]; } } return b; }
 // ---------- a rede ----------
 // Do galão, a mangueira vai sempre para o poste solto mais perto, até 8 m. on: poste ligado · l: mangueiras · c: qual poste molha cada canteiro (-1: nenhum)
 export function rede(ho) {
@@ -54,7 +54,7 @@ export function rede(ho) {
 // Melhor lugar para mais um poste: ligado na rede e molhando o maior número de canteiros secos, primeiro os que já têm planta
 export function sugere(ho, obs = [], hz = []) {
   const R = rede(ho), N = [ho.b, ...ho.p.filter((_, i) => R.on[i])], F = ho.c.map((c, i) => [c[0], c[1], hz[i] && hz[i][1] < 3 ? 1.6 : 1, lcDe(c) - LCS[0]]).filter((_, i) => R.c[i] < 0); if (!ho.g || !F.length) return null; let b = null, bs = 0;
-  for (let u = -26; u <= 26; u += .5) for (let v = -22; v <= 26; v += .5) { const p = Math.min(...N.map(n => hyp(n[0] - u, n[1] - v))); if (p > ALC || p < 1.5) continue; const D = F.map(c => hyp(c[0] - u, c[1] - v) - c[3]), n = D.filter(d => d <= JATO).length, s = D.reduce((a, d, i) => a + (d <= JATO ? F[i][2] : 0), 0) * 100 + 50 - Math.min(...D) + p * .1 - (n ? D.filter(d => d <= JATO).reduce((a, d) => a + d, 0) / n : 0); if (s > bs && !porqueNaoH(ho, 'p', -1, u, v, obs)) { bs = s; b = [u, v]; } }
+  for (let u = -36; u <= 36; u += .5) for (let v = -36; v <= 36; v += .5) { const p = Math.min(...N.map(n => hyp(n[0] - u, n[1] - v))); if (p > ALC || p < 1.5) continue; const D = F.map(c => hyp(c[0] - u, c[1] - v) - c[3]), n = D.filter(d => d <= JATO).length, s = D.reduce((a, d, i) => a + (d <= JATO ? F[i][2] : 0), 0) * 100 + 50 - Math.min(...D) + p * .1 - (n ? D.filter(d => d <= JATO).reduce((a, d) => a + d, 0) / n : 0); if (s > bs && !porqueNaoH(ho, 'p', -1, u, v, obs)) { bs = s; b = [u, v]; } }
   return b;
 }
 // ---------- a rega sozinha ----------
@@ -81,7 +81,7 @@ export function rega(v, t = agora()) {
 }
 // ---------- salvamento ----------
 // Os 9 canteiros de sempre vêm primeiro; os comprados vêm depois, com o tamanho junto
-const extras = c => { const t = [0, 0, 0]; return (Array.isArray(c) ? c : []).slice(C0.length, C0.length + 5).map(q => { const p = par(q), s = p && q[2] | 0; return p && (s === 1 || s === 2) && ++t[s] <= [0, 3, 2][s] ? [...p, s] : null; }).filter(Boolean); };
+const extras = c => { const t = [0, 0, 0]; return (Array.isArray(c) ? c : []).slice(C0.length, C0.length + 9).map(q => { const p = par(q), s = p && q[2] | 0; return p && (s === 1 || s === 2) && ++t[s] <= [0, 5, 4][s] ? [...p, s] : null; }).filter(Boolean); };
 const limpaRobo = (o, n) => !o || typeof o !== 'object' ? 0 : { b: n(o.b, CARGA), s: Array.from({ length: NFENDA }, (_, i) => { const q = Array.isArray(o.s) && o.s[i]; return Array.isArray(q) && aduboOk(q[0]) && n(q[1], CABE) > 0 && !o.s.slice(0, i).some(x => x && x[0] === q[0]) ? [q[0], n(q[1], CABE)] : 0; }), l: o.l ? 1 : 0, t: Math.min(agora(), n(o.t, 1e11)), a: 0 };
 export function limpaHo(h, nc = 0) {
   const o = h && typeof h === 'object' ? h : {}, P = (Array.isArray(o.p) ? o.p : []).slice(0, NPOSTE).map(q => par(q)).filter(Boolean), n = (a, b) => Math.max(0, Math.min(b, Math.floor(+a) || 0));

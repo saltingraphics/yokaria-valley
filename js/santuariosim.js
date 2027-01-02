@@ -5,9 +5,9 @@ const hyp = Math.hypot, R = Math.random, r2 = n => Math.round(n * 100) / 100;
 export const SANT = {
   snEntra(p, i) {
     const k = SNK[i], v = p.v; if (!k || p.down) return; const G = this.gente(k), L = this.lug[k]; if (v.lv < PENT.lv[i]) return this.tell(p, 'msg', `A porta só responde a partir do nível ${PENT.lv[i]}.`); if (!snPode(v, i)) return this.tell(p, 'msg', `Vença a ${PROVA[SNK[i - 1]].n} primeiro.`);
-    const aberta = L && L.dg && !L.dg.fim && L.dg.cv && L.dg.cv[p.i]; // quem já pagou e saiu volta de graça enquanto a sala não fecha
+    if (this.dgFora(p, k)) return; const aberta = L && L.dg && !L.dg.fim && L.dg.cv && L.dg.cv[p.i]; // quem já pagou e saiu volta de graça enquanto a sala não fecha
     if (!aberta && temM(v, CONV[i]) < 1) return this.tell(p, 'msg', `Falta a ${MATS[CONV[i]].n}.`);
-    if (!G.length && L && !aberta) this.fecha(k); this.vai(p, k); if (area(p.x) !== k || aberta) return; if (!this.lug[k]) this.snPovoa(k); const N = this.lug[k]; if (N && N.dg) N.dg.cv = { ...N.dg.cv, [p.i]: 1 }; gastaM(v, CONV[i], 1); this.dirty.add(p.i); this.tell(p, 'msg', `${MATS[CONV[i]].n} usada.`);
+    if (!G.length && L && !aberta) this.fecha(k); this.dgMarca(k, p, !aberta && !G.length); this.vai(p, k); if (area(p.x) !== k || aberta) return; if (!this.lug[k]) this.snPovoa(k); const N = this.lug[k]; if (N && N.dg) N.dg.cv = { ...N.dg.cv, [p.i]: 1 }; gastaM(v, CONV[i], 1); this.dirty.add(p.i); this.tell(p, 'msg', `${MATS[CONV[i]].n} usada.`);
   },
   snPovoa(k) {
     const A = AR[k], i = SNK.indexOf(k), G = this.gente(k), np = Math.max(1, G.length), md = G.length ? Math.round(G.reduce((s, p) => s + p.v.lv, 0) / G.length) : 1, lv = Math.min(98, Math.max(PENT.lv[i] + 1, Math.min(PENT.lv[i] + 18, md)));
@@ -31,7 +31,7 @@ export const SANT = {
   // Os outros baús: cada um guarda uma coisa só. Todo mundo do grupo abre os seus
   snExtra(p, j) {
     const k = area(p.x), L = this.lug[k], D = L && L.dg, A = AR[k], q = A.baus && A.baus[j]; if (!q || !D || !D.fim || p.down || (D.px[p.i] | 0) >> j & 1 || !this.near(p, A.x + q[0], A.z + q[1], 3.8)) return; D.px[p.i] = (D.px[p.i] | 0) | 1 << j; const i = A.sn - 1, lv = Math.min(99, D.lv), c = p.v.cls, O = { g: 0, m: [], i: [], r: [] }, t = TBAU[j][0];
-    if (t === 'ouro') O.g = Math.round((900 + D.lv * 95) * (.8 + R() * .5)); if (t === 'forja') O.m.push(['pedf', 2 + i + (R() < .5 ? 1 : 0)], ['ferro', 6 + i * 4]); if (t === 'runa') for (let n = 0; n < 2 + (i > 2); n++) O.r.push(rndRune(D.lv, R, c)); if (t === 'mat') O.m.push(['po', 10 + i * 5], ['cristal', 4 + i * 2], ['selo', 1 + (i > 2)]); if (t === 'peca') O.i.push(mkItem(lv, 3, c), mkItem(lv, R() < .5 ? 3 : 2, c), mkItem(lv, 2, c)); if (t === 'nobre') { const U = unicosDe(c); O.i.push(R() < .3 && U.length ? mkUnico(lv, c, U[R() * U.length | 0]) : mkItem(lv, 4, c)); }
+    if (t === 'ouro') O.g = Math.round((900 + D.lv * 95) * (.8 + R() * .5)); if (t === 'forja') O.m.push(['pedf', 2 + i + (R() < .5 ? 1 : 0)], ['ferro', 6 + i * 4]); if (t === 'runa') for (let n = 0; n < 1 + (i > 2); n++) O.r.push(rndRune(D.lv, R, c)); if (t === 'mat') O.m.push(['po', 10 + i * 5], ['cristal', 4 + i * 2], ['selo', 1 + (i > 2)]); if (t === 'peca') O.i.push(mkItem(lv, 3, c), mkItem(lv, R() < .5 ? 3 : 2, c), mkItem(lv, 2, c)); if (t === 'nobre') { const U = unicosDe(c); O.i.push(R() < .3 && U.length ? mkUnico(lv, c, U[R() * U.length | 0]) : mkItem(lv, 4, c)); }
     const x = A.x + q[0] - Math.sign(q[0]) * 1.6, z = A.z + q[1]; this.emit('fx', 'luz', r2(A.x + q[0]), r2(z)); this.tell(p, 'dgbau', k, 2); this.scatter(p, x, z, O, .8); this.dirty.add(p.i);
   },
   // A estátua: na primeira vez em cada provação dá 2 pontos de Ascensão
@@ -40,7 +40,7 @@ export const SANT = {
   },
   snMenu(p, a, ok) {
     const v = p.v, k = a.t; if (k === 'snent') { const o = DPORTAS.sant1; if (area(p.x) === '' && this.near(p, o.x, o.z, 7) && SNK[a.i | 0]) this.gdChama(p, SNK[a.i | 0], 0); return true; } if (k === 'snx') { this.snExtra(p, a.i | 0); return true; } if (k === 'sne') { this.snEstatua(p); return true; }
-    if (k === 'asc') { const s = v.asc; if (!s || !pontosAsc(s)) return true; if (this.t - (p.hurt || -99) < 5 && !p.down) { this.tell(p, 'msg', 'Espere a luta esfriar para mexer na Ascensão.'); return true; } const c = ascDe(v.cls), L = (s.t[c] || []).slice(), i = a.i | 0; let N = L; if (a.z) N = []; else if (L.includes(i)) N = L.filter(q => q !== i && q !== i + 10); else if (i >= 0 && i < NTAL * 2 && L.length < pontosAsc(s) && (i < 10 || L.includes(i - 10)) && talPode(v, i)) N = [...L, i]; else return true; v.asc = { ...s, t: { ...s.t, [c]: N } }; this.recalc(p); this.dirty.add(p.i); ok(); return true; }
+    if (k === 'asc') { const s = v.asc; if (!s || !pontosAsc(s)) return true; if (this.t - (p.hurt || -99) < 5 && !p.down) { this.tell(p, 'msg', 'Espere a luta esfriar para mexer na Ascensão.'); return true; } const c = ascDe(v.cls), L = (s.t[c] || []).slice(), i = a.i | 0; let N = L; if (a.z) N = []; else if (L.includes(i)) N = L.filter(q => q !== i && q !== i + 10); else if (i >= 0 && i < NTAL * 2 && L.length < pontosAsc(s) && (i < 10 || L.includes(i - 10)) && talPode(v, i)) N = [...L, i]; else return true; v.asc = { ...s, t: { ...s.t, [c]: N } }; if (v.cls === 'necro') this.ajeitaS(v); this.recalc(p); this.dirty.add(p.i); ok(); return true; }
     return false;
   },
   snView(me, k) { const D = this.lug[k].dg, i = AR[k].sn - 1; return [D.px[me.i] | 0, (me.v.asc && me.v.asc.e) >> i & 1]; },

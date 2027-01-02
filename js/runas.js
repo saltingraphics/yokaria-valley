@@ -243,7 +243,8 @@ export const ENC0 = 2, ENCX = 5, encDe = (v, s) => Math.max(ENC0, Math.min(ENCX,
 // A runa nativa da peça equipada soma sem ocupar encaixe, se servir na habilidade e não repetir
 export const nativa = (v, s) => { const k = v.eq[s] && v.eq[s].ru && v.eq[s].ru[0], L = (v.rs && v.rs[s]) || []; return k && RUNES[k] && !L.includes(k) && cabe(k, v.cls, s, L) && !(RUNES[k].tec && L.some(r => RUNES[r].tec)) ? k : ''; };
 export const ruDe = (v, s) => { const L = (v.rs && v.rs[s]) || [], k = nativa(v, s); return k ? [...L, k] : L; };
-export const NATIVA = [.04, .08, .14, .2, .28], sorteiaNativa = (cls, sl, lv, r, rnd = Math.random) => !CLS[cls] || rnd() >= NATIVA[r] ? [] : brotaRuna(cls, sl, lv, rnd);
+// Runas mais raras (pedido do João, 02/01/2027): RARA corta toda queda sorteada, e a nativa das peças também (era .04, .08, .14, .2, .28)
+export const RARA = .35, NATIVA = [.015, .03, .05, .07, .1], sorteiaNativa = (cls, sl, lv, r, rnd = Math.random) => !CLS[cls] || rnd() >= NATIVA[r] ? [] : brotaRuna(cls, sl, lv, rnd);
 export const brotaRuna = (cls, sl, lv, rnd = Math.random) => { for (let n = 0; n < 14; n++) { const k = rndRune(lv, rnd, cls); if (cabe(k, cls, sl)) return [k]; } return []; };
 // Orbes de encaixe: peso 1 num monstro comum, 70 num chefe
 export const rndEnc = (lv, w, rnd = Math.random) => { if (lv < 8 || rnd() >= .00035 * w) return ''; const u = rnd(); return lv >= 50 && u < .07 ? 'enc5' : lv >= 25 && u < .3 ? 'enc4' : 'enc3'; };
@@ -255,7 +256,8 @@ export const tagsS = D => ['e' + (D.el || 'fis'), ...(D.pj ? ['proj', ...(D.sp2 
 export const serveS = (k, D) => { const r = RUNES[k]; return !!r && !r.tec && r.sv !== 0 && pede(r, tagsS(D), 0); };
 export function modsS(v, D, n) { const M = NEU(); for (const k of ((v.svr || [])[n] || []).slice(0, encS(v))) if (serveS(k, D)) { M.L.push(k); M.n++; M.mp *= RUNES[k].mp; RUNES[k].f(M); } return M; }
 // ---------- gravar ----------
-const CU = [0, [120, { po: 4, lasca: 4 }, 4], [320, { po: 8, lasca: 8, tinta: 2 }, 6], [800, { po: 14, lasca: 14, tinta: 5, selo: 1 }, 8], [2200, { po: 24, lasca: 24, tinta: 10, selo: 3, olhov: 1 }, 10]];
+// Era 120, 320, 800 e 2.200 moedas, com perto da metade do material
+const CU = [0, [600, { po: 8, lasca: 8 }, 6], [2000, { po: 15, lasca: 15, tinta: 4 }, 10], [6000, { po: 26, lasca: 26, tinta: 10, selo: 2 }, 14], [18000, { po: 45, lasca: 45, tinta: 20, selo: 6, olhov: 2 }, 18]];
 export const runeCost = k => { const r = RUNES[k], [gold, m, n] = CU[r.t]; return { gold, m: { ...m, [r.m]: (m[r.m] || 0) + n } }; };
 export const runePo = k => ({ po: RUNES[k].t * 2, lasca: RUNES[k].t * 2 - 1 });
 export const rndRune = (lv = 1, rnd = Math.random, cls) => { const u = rnd() * (1 + lv * .004), t = u > .985 ? 4 : u > .86 ? 3 : u > .5 ? 2 : 1, L = Object.keys(RUNES).filter(k => RUNES[k].t === t && (RUNES[k].tec ? RUNES[k].cls === cls : !cls || PIECE.some((s, i) => serve(k, cls, i, ['onda'])))); return L[rnd() * L.length | 0] || 'perfura'; };

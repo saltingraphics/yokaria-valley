@@ -1,6 +1,6 @@
 // Chefes mundiais: quando aparecem, como lutam e o que deixam. Roda dentro da simulação, no computador de quem abriu a sala.
 import { MOBS, mkItem } from './data.js';
-import { rndRune } from './runas.js';
+import { rndRune, RARA } from './runas.js';
 import { LUGARES, RECEP, ARENA, CICLO, AVISO, DURA, PRECISA, ENGRE, SODELE, vidaMundo, vidaTrava } from './mundiais.js';
 const S = Math.sin, K = Math.cos, hyp = Math.hypot, R = Math.random, PI = Math.PI, r2 = n => Math.round(n * 100) / 100, sat = v => Math.max(0, Math.min(1, v)), dif = (a, b) => Math.abs(Math.atan2(S(a - b), K(a - b))), pick = L => L[R() * L.length | 0], mmss = t => `${Math.max(0, t) / 60 | 0}:${String(Math.max(0, Math.ceil(t)) % 60).padStart(2, '0')}`;
 // Tamanho dos modelos no mundo. As medidas dos golpes vêm da oficina do Estúdio, multiplicadas por isto.
@@ -21,6 +21,8 @@ export class Mundial {
     if (v.st === 1 && T > v.t) { v.st = 2; v.t = T + DURA; v.m = this.nasce('vesper', RECEP); }
     for (const c of [g, v]) { if (c.st === 2) { if (!s.mb.has(c.m.i)) { if (c.st === 2) { c.st = 3; c.t = T + 45; } } else if (T > c.t) { this.some(c.m); s.emit('wb', 'foge', c.m.k, r2(c.m.x), r2(c.m.z)); c.st = 3; c.t = T + 4; } } else if (c.st === 3 && T > c.t) { c.st = 0; c.m = null; if (c === v) v.n = 0; } }
   }
+  // O dono do jogo chamou pelo painel: Grum vem ao lugar escolhido, no mesmo segundo em todas as salas. Se já tem um acordado, nada muda
+  chama(i, seg) { const s = this.s, g = this.g, q = LUGARES[i]; if (g.st || !q || !(seg > 0 && seg <= 300)) return false; Object.assign(g, { st: 1, i, t: s.t + seg, m: null }); this.alvo = 0; s.emit('wb', 'vem', 'grum', q.x, q.z, q.n, Math.round(seg)); return true; }
   nasce(k, q) {
     const s = this.s, P = this.gente(q, 60), L = P.length ? P : Object.values(s.pl), lv = Math.max(1, Math.round(L.reduce((a, p) => a + p.v.lv, 0) / L.length)), m = s.spawn({ k, x: q.x, z: q.z, r: .1, lv, cria: 1 }, -1, q.x, q.z);
     Object.assign(m, { wb: 1, keep: 1, a: 0, fz: 0, np: 0, u: 0, atq: '', cds: {}, ac: s.t + 3.2, pd: 0 }); this.mede(m, 1); s.emit('wb', 'chega', k, q.x, q.z, m.i); return m;
@@ -110,7 +112,7 @@ export class Mundial {
   // ---------- fim da luta ----------
   morreu(m) {
     const s = this.s, P = Object.values(s.pl).filter(p => m.by.has(p.i) || hyp(p.x - m.hx, p.z - m.hz) < 30), ves = m.k === 'vesper'; this.solta(m); s.emit('wb', 'vence', m.k, r2(m.x), r2(m.z), P.map(p => p.v.name));
-    for (const p of P) { const v = p.v, L = { g: 600 + m.lv * (ves ? 60 : 40), m: [['lasca', ves ? 14 : 9], ['pedf', ves ? 6 : 4]], i: [], r: [rndRune(m.lv, R, v.cls)], p: 3 }, lv = Math.max(1, Math.min(99, v.lv + 1)); L.i.push(mkItem(lv, R() < (ves ? .4 : .22) ? 4 : 3, v.cls)); for (let i = 0; i < (ves ? 3 : 2); i++) L.i.push(mkItem(lv, R() < .3 ? 3 : 2, v.cls)); for (const o of SODELE[m.k]) if (R() < o.ch) { if (o.m) L.m.push(o.m); if (o.sk) { const q = mkItem(lv, 3, v.cls); q.sk = o.sk; L.i.push(q); } } s.scatter(p, m.x, m.z, L, 2); s.dirty.add(p.i); }
+    for (const p of P) { const v = p.v, L = { g: 600 + m.lv * (ves ? 60 : 40), m: [['lasca', ves ? 14 : 9], ['pedf', ves ? 6 : 4]], i: [], r: R() < RARA ? [rndRune(m.lv, R, v.cls)] : [], p: 3 }, lv = Math.max(1, Math.min(99, v.lv + 1)); L.i.push(mkItem(lv, R() < (ves ? .4 : .22) ? 4 : 3, v.cls)); for (let i = 0; i < (ves ? 3 : 2); i++) L.i.push(mkItem(lv, R() < .3 ? 3 : 2, v.cls)); for (const o of SODELE[m.k]) if (R() < o.ch) { if (o.m) L.m.push(o.m); if (o.sk) { const q = mkItem(lv, 3, v.cls); q.sk = o.sk; L.i.push(q); } } s.scatter(p, m.x, m.z, L, 2); s.dirty.add(p.i); }
   }
   // ---------- o que aparece na tela ----------
   view(me) {
