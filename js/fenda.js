@@ -1,6 +1,6 @@
 // A mecânica do Abismo na simulação: gotas de luz, lâmpadas, broto, descida, horta, mesa da seiva e prêmios com influência.
 import { noPant } from './pantano.js'; import { est } from './missoes.js'; import { brotoDe, semDe, origem, fazB, nivelB, premioB, limpaB, noAbismo, COVAS, PRAGA, GUARDA, SITIO, LUZL, NINHO, NCOR, CANT, MESA, BAUV, VOLTAM, SEM, SEMT, CORS, ADUBO, NADUBO, aduboOk, limpaAd, somaAd, estadoC, faseC, agora } from './abismo.js';
-import { GAL, NPOSTE, pGalao, pPoste, pAgua, pAdubo, nPostes, porqueNaoH, rega, mundoH } from './horta.js'; import { AR, area, areaP } from './areas.js'; import { solve } from './terrain.js'; import { mkItem, QUESTS, LVM, CAMPS } from './data.js'; import { mapaV, mapaF, CAI } from './balanco.js'; import { ARCA_ON } from './mapas.js'; import { raro } from './ia.js'; import { rndRune } from './runas.js'; import { SEIVA, migra, sorteiaIt } from './itens.js'; import { espacos, MOCHILA, cabeMat, temM, gastaM } from './pilha.js';
+import { GAL, NPOSTE, pGalao, pPoste, pAgua, pAdubo, nPostes, porqueNaoH, rega, mundoH } from './horta.js'; import { AR, area, areaP } from './areas.js'; import { solve } from './terrain.js'; import { mkItem, QUESTS, LVM, CAMPS } from './data.js'; import { mapaV, mapaF, CAI } from './balanco.js'; import { ARCA_ON } from './mapas.js'; import { raro } from './ia.js'; import { rndRune } from './runas.js'; import { SEIVA, migra, sorteiaIt, pesaCls } from './itens.js'; import { espacos, MOCHILA, cabeMat, temM, gastaM } from './pilha.js';
 const S = Math.sin, K = Math.cos, hyp = Math.hypot, R = Math.random, r2 = n => Math.round(n * 100) / 100, tem = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k), um = L => L[R() * L.length | 0];
 const mais = (v, k, n) => v.mats[k] = Math.min(9999, (v.mats[k] || 0) + n);
 // seiva por raridade da semente
@@ -67,19 +67,19 @@ export const FENDA = {
     return false;
   },
   // Item de colheita adubada: atributos sorteados de novo com mais sorte
-  hoSorte(i, s) { if (s && i && !i.uq && i.r) sorteiaIt(i, R, { s }); return i; },
+  hoSorte(i, s, cls) { if (s && i && !i.uq && !i.set && i.r) sorteiaIt(i, R, { s, novo: 1, pesa: pesaCls(i.c || cls) }); return i; },
   // ---------- prêmios ----------
   arcaAberta(v) { return ARCA_ON && v.qi >= QUESTS.length; },
   itemAb(lv, r, cls, sl) { return mkItem(Math.max(1, Math.min(99, lv)), r, cls, sl, Math.random, undefined, undefined, 1); },
   fePremio(p, x, z, t, bau, O, D = somaAd([]), nv) {
     const v = p.v, lv = nv || O && (O.t ? LVM(O.t) : O.lv) || v.lv, bo = O ? 1 + (premioB(O) + D.b) / 100 : 1, L = { g: Math.round((50 + lv * 7) * t * (bau ? 2 : .7) * bo), m: [['mini', bau ? 2 : 1]], i: [], r: [] }; if (!bau && !(R() < [0, 0, .06, .16, .5, 1][t])) L.m = [];
     const s = (1 + (p.c.colhe || 0) / 100) * bo; for (let i = 0; i < (bau ? 3 : 1); i++) if (R() < (.28 + t * .13) * s) L.m.push(['pedf', 1]); if (R() < (bau ? .5 : t * .02)) L.m.push(['pedf', 2]);
-    for (let e = bau || R() < (.1 + t * .13) * Math.sqrt(bo) ? 0 : 1; e <= D.item; e++) { const q = R() / bo; L.i.push(this.hoSorte(this.itemAb(lv, bau ? (q < .1 ? 4 : q < .4 ? 3 : 2) : q < .012 * t ? 4 : q < .045 * t ? 3 : q < .4 ? 2 : 1, v.cls), D.sorte)); } if (R() < .05 * t * bo) L.r.push(rndRune(lv, R, v.cls)); this.scatter(p, x, z, L, 1);
+    for (let e = bau || R() < (.1 + t * .13) * Math.sqrt(bo) ? 0 : 1; e <= D.item; e++) { const q = R() / bo; L.i.push(this.hoSorte(this.itemAb(lv, bau ? (q < .1 ? 4 : q < .4 ? 3 : 2) : q < .012 * t ? 4 : q < .045 * t ? 3 : q < .4 ? 2 : 1, v.cls), D.sorte, v.cls)); } if (R() < .05 * t * bo) L.r.push(rndRune(lv, R, v.cls)); this.scatter(p, x, z, L, 1);
   },
   feColheu(p) { if (p.col.nasce || this.t - p.col.t < 1.2) return; const q = p.col, s = semDe(q.k), O = origem(q.k), v = p.v, C = mundoH(v.ho.c[q.i]), D = somaAd(q.ad); p.col = null; const n = Math.round(SEI[s.t] * (1 + premioB(O) / 100) * (1 + D.b / 100) * (1 + D.seiva) * (O.m.includes('seivosa') ? 1.4 : 1) * (1 + (p.c.colhe || 0) / 100) * (.85 + R() * .35)); this.scatter(p, C.x, C.z, { m: [[CORS[s.c].m, n], ...(D.broto && R() < .35 ? [['s_' + q.k, 1]] : []), ...(R() < (D.broto || O.m.includes('fertil') ? .9 : .45) ? [[R() < .8 ? 's_' + q.k : q.k.includes('@') ? 's_' + fazB(um(Object.keys(SEM).filter(k => SEM[k].t <= s.t + 1)), O.t, O.lv, O.m) : 's_' + um(Object.keys(SEM).filter(k => SEM[k].t <= s.t + 1)), 1]] : [])] }, .6); this.fePremio(p, C.x, C.z, s.t, 0, O, D, q.lv); v.nc = Math.min(99, v.nc + 1); this.emit('colheu', C.x, C.z, CORS[s.c].c); this.quest(p, 'colhe'); this.dirty.add(p.i); },
   // Toda planta derrubada: gota de luz na mata, broto em qualquer lugar
   feCai(p, m, L) {
-    if (m.hd) { const D = m.hd; if (D.item && R() < CAI * 1.1) { const q = R(); L.i.push(mkItem(Math.max(1, Math.min(99, m.lv)), q < .006 ? 4 : q < .035 ? 3 : q < .22 ? 2 : 1, p.v.cls)); } for (const i of L.i) this.hoSorte(i, D.sorte); }
+    if (m.hd) { const D = m.hd; if (D.item && R() < CAI * 1.1) { const q = R(); L.i.push(mkItem(Math.max(1, Math.min(99, m.lv)), q < .006 ? 4 : q < .035 ? 3 : q < .22 ? 2 : 1, p.v.cls)); } for (const i of L.i) this.hoSorte(i, D.sorte, p.v.cls); }
     if (!m.d.ab || m.d.still || m.col) return; const s = SEM[m.k], c = 1 + (p.c.colhe || 0) / 100; if (m.pn && R() < (m.rk ? 1 : .55)) L.m.push(['luzv', m.rk ? 2 : 1]); if (s && R() < SEMT[s.t].ch * c * (m.minion ? .3 : 1)) L.m.push([this.broto(m.k, m), 1]);
     if (m.abg) { const v = p.v; L.m.push(['corv', 1], [this.broto(tem(SEM, m.k) ? m.k : 'dion', m), 2], ['mini', 1]); if (R() < .25) L.m.push(['pedf', 2]); L.i.push(this.itemAb(m.lv, R() < .12 ? 4 : R() < .4 ? 3 : 2, v.cls)); }
     for (const i of L.i) if (R() < .4 && !i.uq) Object.assign(i, this.itemAb(i.lv, i.r, p.v.cls, i.sl), { id: i.id });

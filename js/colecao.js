@@ -2,6 +2,7 @@
 // Só nomes e regras de sorteio. O desenho mora em elmos50.js, couracas50.js, forjaveu.js e micotraje.js
 export const NE = ["Carrasco do Abismo","Rei dos Mortos","Crânio de Sangue","Coveiro de Obsidiana","O Último Berrante","Mandíbula de Ferro","Demônio da Geada","Devorador de Sóis","Ossada do Tirano","Arauto da Peste","Máscara do Oni","Fúria da Montanha","O Sorriso Vazio","General das Cinzas","Guardião da Caldeira","Paladino do Alvorecer","Bastião Azul","Sentinela de Prata","Soberano de Ébano","Chama da Guarda","Bico de Aço","Corvo Imperial","Águia de Guerra","Olho do Falcão","Vigia do Poente","Raposa de Marfim","Lobo do Inverno","Gato da Meia-Noite","Caçador das Brumas","Dente de Sabre","Vapor de Cobre","Olho de Ciclope","Piloto do Relâmpago","Engrenagem Real","Forno de Cerco","Coroa da Serpente","Dragão Carmesim","Hidra Ancestral","Leviatã","Ruína do Céu","Andorinha Celeste","Rosa de Cristal","Oráculo da Lua","Cervo de Jade","Dama da Aurora","Samurai do Vento","Guerreiro do Sol","Ronin das Sombras","Comandante de Jade","Shogun do Fim"];
 export const NC = ["Voto do Grifo","Muralha Rubra","Orquídea de Jade","Manto do Eclipse","Vanguarda de Cobre","Casca de Âmbar","Guarda da Vigília","Rosa dos Ventos","Colosso de Ónix","Véu da Garça","Lince Carmesim","Brigantina do Corsário","Coroa de Espinhos","Sol de Porcelana","Escamas de Safira","Trovão Partido","Couraça do Astrônomo","Pacto do Gladiador","Ferro de Cerco","Coração Mecânico","Falcão de Marfim","Cota do Alquimista","Armadura do Abade","Dália de Aço","Mandíbula de Bronze","Gelo Negro","Regente das Marés","Farda da Sentinela","Dorso de Dragão","Ombro do Duelista","Carrilhão de Prata","Guardião de Basalto","Traje da Raposa","Lótus de Quartzo","Juba do Campeão","Sombra do Carrasco","Asas de Mercúrio","Dínamo de Latão","Couro da Patrulha","Carapaça Perolada","Vestígio da Fênix","Bastião do Rei","Flor da Meia-Noite","Lâminas do Silêncio","Forja Ambulante","Escamas do Basilisco","Relicário Solar","Presa do Titã","Capa da Andorinha","Juramento Púrpura"];
+import { nomeN, ehNova, slN } from './novos.js';
 const TMS = ['bosque', 'tempestade', 'ruinas', 'brasas', 'eclipse'];
 const NA={
  espada:['Sabre de Espinho','Florete do Trovão','Gládio do Obelisco','Talho de Caldeira','Gume Bifurcado','Amanhecer, a que Não Se Apaga','auberon'],
@@ -31,6 +32,7 @@ export const NK = ['Junco de Prata', 'Grou da Geada', 'Rosa do Poente', 'Dente d
 // Nome do modelo, ou '' quando ele não serve naquele lugar
 export function skNome(sk, sl, cls, r) {
   if (typeof sk !== 'string') return '';
+  if (ehNova(sk)) return nomeN(sk, sl, cls, r);
   if (sk === 'mico') return tem(MICO, sl) ? MICO[sl] : '';
   if (/^t\d$/.test(sk)) return tem(NTP, sl) ? NTP[sl] + ' ' + NT[sk[1]] : '';
   if (sl === 'arma' && /^k\d$/.test(sk)) return usaKat(cls) && NK[sk[1]] || '';
@@ -44,7 +46,7 @@ export function skNome(sk, sl, cls, r) {
 }
 export const temaEstrela = cls => tem(NA, cls) ? NA[cls][6] : '';
 export const skSorteia = (sl, cls, r, rnd) => { const n = LR.indexOf(sl); if (n > 1 || n >= 0 && rnd() < .3) { const L = livresR(n); return 'a' + n + 'x' + L[rnd() * L.length | 0]; } if (sl === 'arma' && r < 4 && usaKat(cls) && rnd() < .6) return 'k' + (rnd() * NK.length | 0); if (sl === 'arma' && cls === 'weld') return 'b' + (1 + (rnd() * NB.length | 0)); return skS0(sl, cls, r, rnd); };
-const skS0 = (sl, cls, r, rnd) => sl === 'elmo' ? 'e' + (1 + (rnd() * NE.length | 0)) : sl === 'peito' ? 'c' + (1 + (rnd() * NC.length | 0)) : sl === 'arma' && tem(NA, cls) ? r === 4 && rnd() < .5 ? 'estrela' : TMS[rnd() * TMS.length | 0] : '';
+const skS0 = (sl, cls, r, rnd) => sl === 'elmo' ? 'e' + (1 + (rnd() * NE.length | 0)) : sl === 'peito' ? 'c' + (1 + (rnd() * NC.length | 0)) : sl === 'arma' && tem(NA, cls) ? r === 4 && cls !== 'dread' /* a Higanbana é só única: a lendária comum repetia nome e desenho */ && rnd() < .5 ? 'estrela' : TMS[rnd() * TMS.length | 0] : '';
 // Peças que combinam com quem carrega: além do sorteio comum, estes monstros têm as deles
 const e = n => 'e' + (NE.indexOf(n) + 1), c = n => 'c' + (NC.indexOf(n) + 1), G = [
   [['fogo', 'magma', 'obsid', 'golmag', 'cinzal', 'wanyu', 'zenki', 'colosso'], ['brasas', e('Guardião da Caldeira'), e('Chama da Guarda'), e('Forno de Cerco'), e('Devorador de Sóis'), c('Forja Ambulante'), c('Vestígio da Fênix'), c('Guardião de Basalto')]],
@@ -63,4 +65,4 @@ const e = n => 'e' + (NE.indexOf(n) + 1), c = n => 'c' + (NC.indexOf(n) + 1), G 
   [['cervo'], [e('Cervo de Jade')]], [['lobot'], [e('Caçador das Brumas')]], [['ossot', 'espan'], [e('Carrasco do Abismo'), c('Pacto do Gladiador')]], [['micon'], ['mico']],
 ];
 export const DONO = Object.fromEntries(G.flatMap(([m, L]) => m.map(k => [k, L])));
-export const skLugar = sk => sk === 'mico' ? '' : /^e\d/.test(sk) ? 'elmo' : /^c\d/.test(sk) ? 'peito' : 'arma';
+export const skLugar = sk => sk === 'mico' ? '' : ehNova(sk) ? slN(sk) : /^e\d/.test(sk) ? 'elmo' : /^c\d/.test(sk) ? 'peito' : 'arma';

@@ -20,7 +20,7 @@ export const SONS = {
   levantar: [[0,"sombra"],[0.3,"racha"],[0.5,"estacaS"],[0.9,"ergue"],[1.2,"ossos"],[1.79,"slam"],[1.89,"slam"],[1.98,"crit"],[2,"slimeVoa"],[3.6,"osso"]],
   jaula: [[0,"sombra"],[0.4,"racha"],[0.6,"ossos"],[1.07,"carga0"],[1.62,"carga0"],[2.12,"carga1"],[2.54,"carga1"],[2.83,"carga2"],[3,"boom"],[3.02,"slimeVoa"]],
   lirios: [[0.05,"wGolpe"],[0.45,"wGolpe"],[0.9,"wGolpe"],[1.5,"wGolpe3"],[1.53,"crit"]],
-  lirionegro: [[0.22,"moeda"],[0.34,"wInvestida"],[0.36,"bolt"],[0.67,"crit"],[0.69,"wGolpe3"]],
+  lirionegro: [[0.14,"moeda"],[0.21,"wInvestida"],[0.22,"bolt"],[0.41,"crit"],[0.43,"wGolpe3"]],
   pacto: [[0,"sombra"],[0.08,"slam"],[0.5,"veneno"],[0.8,"boom"],[0.82,"rosna"]],
   feridainferno: [[0.16,"bolt"],[0.2,"magia"],[0.66,"wGolpe3"],[0.71,"boom"],[0.84,"crit"]],
   jardim: [[0.4,"magia"],[0.6,"veuS"],[1.1,"halma"]],

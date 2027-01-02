@@ -1,13 +1,32 @@
 // Atributos dos itens: o que cada peça pode ter, faixas de força, bancada e a Mesa da Seiva. Só conta, sem tela.
 // Uma linha de atributo é [atributo, valor, faixa, origem]. Faixa 1 é a melhor, 5 a mais fraca. Origem: 0 comum · 1 do Abismo · 2 mini-semente · 3 bancada
 // it.fr é o atributo fraturado: nada tira nem troca. it.ve são três linhas veladas esperando a escolha
-import { brotaRuna, RUNES } from './runas.js';
+import { brotaRuna, RUNES } from './runas.js'; import { extraN } from './novos.js';
 const R0 = Math.random, tem = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 // Peças da 0.18 em diante levam g: 1. Nelas a raridade diz QUANTAS linhas cabem, não quanto cada linha vale: um raro bem sorteado passa um lendário ruim.
 // As de antes continuam com a conta antiga, para ninguém perder força no que já tinha
 const QM = [1, 1.25, 1.55, 1.95, 2.5], QG = [1.3, 1.5, 1.75, 1.8, 1.85], QL = 1.9, qb = (r, g) => (g ? QG : QM)[r], ql = (r, g) => g ? QL : QM[r], PLANO = ['atk', 'def', 'hp', 'mp', 'een'], rint = v => v < 3 ? Math.round(v * 10) / 10 : Math.round(v);
-// Quantas linhas cada raridade ganha ao nascer e quantas cabem
+// Quantas linhas cabem em cada raridade (o segundo número). O primeiro é o nascer antigo, que hoje só vale para peça do Abismo
 export const LIN = [[0, 0], [1, 2], [3, 6], [4, 6], [5, 6]];
+// Balanceio 1: quantas linhas nascem. Raridade maior sempre nasce com mais; bancada e Mesa da Seiva ainda enchem até o limite de LIN
+export const NASCE = [[0, 0], [1, 2], [3, 3], [4, 4], [5, 5]];
+// Balanceio 1: o que cada classe usa. [principais, secundários]. Dano de tipo que não está na lista ainda sai, mas é raro; o resto fica neutro
+const TIPOS = new Set(['efis', 'efogo', 'egelo', 'eraio', 'evento', 'eluz', 'ealma', 'eveneno']), PUXA = [2.5, 1.5, 1, .25];
+export const GOSTO = Object.fromEntries(Object.entries({
+  espada: ['eluz perto vatk hp def leech', 'evento efis'],
+  arco: ['evento efis proj longe crit vatk', 'critd eva'],
+  mago: ['efogo eraio area cd mp', 'egelo dqueima dfrio mreg'],
+  necro: ['ealma area cd mp', 'efis een mreg'],
+  pist: ['eluz efogo proj crit vatk', 'efis longe dqueima'],
+  eng: ['efogo area cd', 'efis evento dqueima hp'],
+  weld: ['efis proj vatk', 'efogo evento eluz area'],
+  bardo: ['eluz cd area mp', 'ealma evento eveneno cura mreg'],
+  malog: ['efogo perto hp def area', 'efis dqueima red'],
+  reaper: ['ealma eveneno leech crit', 'perto vatk area'],
+  dread: ['efis crit critd vatk leech', 'perto eva'],
+}).map(([c, L]) => [c, L.map(s => s.split(' '))]));
+// Peso do sorteio para uma classe. Sem classe (peça de conjunto) o sorteio é o de sempre
+export const pesaCls = c => { const G = tem(GOSTO, c) && GOSTO[c]; return G ? k => PUXA[G[0].includes(k) ? 0 : G[1].includes(k) ? 1 : TIPOS.has(k) ? 3 : 2] : undefined; };
 // Metade das linhas são prefixos (força bruta e proteção) e metade sufixos (o que tempera). No mágico cabe 1 de cada; do raro para cima, 3 de cada
 const PRE = new Set(['atk', 'def', 'hp', 'mp', 'een', 'efis', 'efogo', 'egelo', 'eraio', 'evento', 'eluz', 'ealma', 'eveneno', 'proj', 'boss', 'exec', 'cheio', 'perto', 'longe', 'dqueima', 'dfrio', 'vel', 'praga', 'casca', 'semea', 'nuvem']);
 // Base sorteada: cada peça nasce com um jeito próprio, então o mesmo elmo pode vir com vida e sem defesa. A soma vale quase o mesmo em todas; o algarismo é a qualidade (0 a 9)
@@ -48,8 +67,11 @@ export function linha(it, rnd = R0, o = {}) {
   const D = o.ab ? ABAFIXO : AFIXO, ja = new Set(it.ax.map(l => l[0])), nl = [0, 0]; for (const l of it.ax) if (l[3] !== 2) nl[lado(l[0])]++; const cabeL = k => nl[lado(k)] < teto(it.r); let L = Object.keys(D).filter(k => D[k].s[it.sl] && !ja.has(k) && (!o.f || D[k].f === o.f)), k = o.es; if (!o.solto) { const M = L.filter(cabeL); if (M.length || !o.f) L = M; } if (!k || ja.has(k)) { if (!L.length) return null; const W = k => D[k].s[it.sl] * (o.pesa ? o.pesa(k, D[k]) : 1); let q = rnd() * L.reduce((s, k) => s + W(k), 0); k = L[0]; for (const j of L) if ((q -= W(j)) < 0) { k = j; break; } }
   const t = sorteiaT(it.lv, rnd, o.s || 0); return [k, valor(k, D, it, t, rnd), t, o.ab ? 1 : 0];
 }
-export const soma = it => { const s = base(it.lv, it.r, it.sl, it.g, it.bt, it.bs); for (const [k, v] of it.ax) s[k] = rint((s[k] || 0) + v); it.st = s; return it; };
-export function sorteiaIt(it, rnd = R0, o = {}) { const [a, b] = LIN[it.r], g = it.ax.filter(l => l[3] === 2); let n = a; for (; n < b && it.r && rnd() < [0, .5, .72, .6, .5][it.r]; n++); n = Math.min(b, n + (o.es && !it.r ? 1 : 0)); const fr = it.fr ? it.ax.filter(l => l[3] !== 2 && l[0] === it.fr) : []; it.ax = [...fr, ...(o.fica || []).filter(l => !fr.includes(l))]; if (o.es) { const l = linha(it, rnd, { es: o.es }); if (l) it.ax.push(l); } if (it.ab && it.ax.length < Math.max(1, n)) { const m = o.ab2 || n > 3 && rnd() < .45 ? 2 : 1; for (let i = 0; i < m; i++) { const l = linha(it, rnd, { ab: 1 }); if (l) it.ax.push(l); } } while (it.ax.length < n) { const l = linha(it, rnd, { s: o.s, pesa: o.pesa }); if (!l) break; it.ax.push(l); } it.ax.push(...g); return soma(it); }
+export const soma = it => { const s = base(it.lv, it.r, it.sl, it.g, it.bt, it.bs); for (const [k, v] of it.ax) s[k] = rint((s[k] || 0) + v); { const e = extraV(it); if (e) s[e[0]] = rint((s[e[0]] || 0) + e[1]); } it.st = s; return it; };
+// Os 23 lendários do Plano dos itens têm um atributo a mais, sempre o mesmo: vale uma linha comum de faixa 3 e não ocupa vaga
+export const extraV = it => { const k = extraN(it); return k ? [k, valor(k, AFIXO, it, 3, () => .5)] : null; };
+// Refazer uma peça nunca tira linha dela: conta quantas tinha, e o gravado na bancada fica. o.novo: a peça acabou de cair, é sorteio de nascer
+export function sorteiaIt(it, rnd = R0, o = {}) { const tinha = o.novo ? 0 : cheias(it), [a, b] = (it.ab && !tinha ? LIN : NASCE)[it.r], g = it.ax.filter(l => l[3] === 2), gr = o.novo ? [] : it.ax.filter(l => l[3] === 3); let n = a; for (; n < b && it.r && rnd() < [0, .5, .72, .6, .5][it.r]; n++); n = Math.max(Math.min(LIN[it.r][1], tinha), n); const fr = it.fr ? it.ax.filter(l => l[3] !== 2 && l[0] === it.fr) : []; it.ax = [...new Set([...fr, ...(o.fica || []), ...gr])]; if (o.es) { const l = linha(it, rnd, { es: o.es }); if (l) it.ax.push(l); } if (it.ab && it.ax.length < Math.max(1, n)) { const m = o.ab2 || n > 3 && rnd() < .45 ? 2 : 1; for (let i = 0; i < m; i++) { const l = linha(it, rnd, { ab: 1 }); if (l) it.ax.push(l); } } while (it.ax.length < n) { const l = linha(it, rnd, { s: o.s, pesa: o.pesa }); if (!l) break; it.ax.push(l); } it.ax.push(...g); return soma(it); }
 // Peças antigas não têm linhas: o que passar da base vira atributo, sem perder nada
 export function migra(it) { if (it.ax) return it; const b = base(it.lv, it.r, it.sl); if (b.atk) b.atk = rint(b.atk * 4 / 4.4); it.ax = []; for (const k in it.st) { const v = rint(it.st[k] - (b[k] || 0)); if (v >= (PLANO.includes(k) ? 1 : .1)) it.ax.push([k, v, 0, 0]); } const s = it.st; soma(it); for (const k in s) if ((it.st[k] || 0) < s[k]) it.st[k] = s[k]; return it; }
 export const cheias = it => it.ax.filter(l => l[3] !== 2).length;
@@ -76,7 +98,7 @@ export const SEIVA = {
     ['po_' + f, { n: 'Poda ' + NF[f], f, d: `Arranca 1 atributo ao acaso e põe um ${F[f]} no lugar.`, c: { [ESF[f]]: 20 }, pode: i => sv(i) && cheias(i) > 0, usa: (i, r) => { tira(i, r); return !!poe(i, r, { f }); } }],
     ['mi_' + f, { n: 'Mini-semente ' + NF[f], f, d: { rub: 'Implanta +9% de dano total. Uma por item, fora do limite.', dou: 'Implanta +10% de vida total. Uma por item, fora do limite.', vio: 'Implanta +10% de dano das habilidades. Uma por item, fora do limite.' }[f], c: { [ESF[f]]: 30, mini: 3 }, pode: i => !i.ax.some(l => l[3] === 2 && l[0] === MINIS[f][0]), usa: i => { i.ax = i.ax.filter(l => l[3] !== 2); i.ax.push([MINIS[f][0], MINIS[f][1], 1, 2]); soma(i); return true; } }],
   ])),
-  raiz: { n: 'Raiz Firme', d: 'Troca todos os atributos, menos o melhor.', c: { seRub: 12, seDou: 12, seVio: 12 }, pode: i => sv(i) && cheias(i) > 1, usa: (i, r) => { const L = i.ax.filter(l => l[3] !== 2).sort((a, b) => (a[2] || 9) - (b[2] || 9)); sorteiaIt(i, r, { fica: [L[0]] }); return true; } },
+  raiz: { n: 'Raiz Firme', d: 'Troca todos os atributos, menos o melhor.', c: { seRub: 12, seDou: 12, seVio: 12 }, pode: i => sv(i) && cheias(i) > 1, usa: (i, r, lv, cls) => { const L = i.ax.filter(l => l[3] !== 2).sort((a, b) => (a[2] || 9) - (b[2] || 9)); sorteiaIt(i, r, { fica: [L[0]], pesa: pesaCls(i.c || cls) }); return true; } },
   adubo: { n: 'Adubo Dourado', d: 'Sobe a faixa do atributo mais fraco em 1.', c: { seDou: 26 }, pode: i => !i.x && !i.set && i.ax.some(l => l[3] !== 2 && l[2] > faixaMin(i.lv)), usa: (i, r) => { const l = i.ax.filter(l => l[3] !== 2 && l[2] > faixaMin(i.lv)).sort((a, b) => b[2] - a[2])[0]; l[2]--; l[1] = Math.max(l[1], valor(l[0], l[3] === 1 ? ABAFIXO : AFIXO, i, l[2], r)); soma(i); return true; } },
   soque: { n: 'Nó na Madeira', d: 'Faz brotar uma runa nativa numa peça que não tem nenhuma.', c: { seVio: 24, seRub: 10 }, pode: i => !i.ru.length, usa: (i, r, lv, cls) => { i.ru = brotaRuna(i.c || cls, i.sl, i.lv, r); return i.ru.length ? `Brotou: ${RUNES[i.ru[0]].n}.` : ''; } },
   idade: { n: 'Anel de Crescimento', d: 'O item cresce até o seu nível. A base e os atributos crescem junto.', c: { seDou: 18, seRub: 18, mini: 1 }, pode: (i, lv) => !i.x && i.lv < lv, usa: (i, r, lv) => { const k = (1 + lv * .16) / (1 + i.lv * .16); i.lv = lv; for (const l of i.ax) if (PLANO.includes(l[0])) l[1] = rint(l[1] * k); soma(i); return true; } },

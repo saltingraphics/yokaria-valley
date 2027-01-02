@@ -13,7 +13,7 @@ export const SANT = {
     const A = AR[k], i = SNK.indexOf(k), G = this.gente(k), np = Math.max(1, G.length), md = G.length ? Math.round(G.reduce((s, p) => s + p.v.lv, 0) / G.length) : 1, lv = Math.min(98, Math.max(PENT.lv[i] + 1, Math.min(PENT.lv[i] + 18, md)));
     const L = this.lug[k] = { on: 1, vz: this.t, n: 0, chefe: 0, feito: 0, sai: null }; L.dg = { d: 0, sn: 1, lv, np, md: [], e: -1, b: 0, f: 0, st: [], T: 0, seg: 0, pg: {}, pb: {}, px: {}, ck: null, t0: this.t, fim: 0 }; A.ab = 0;
     A.E.forEach((E, n) => { for (const [mk, x, z, r, q] of E.cp || []) for (let j = 0; j < q; j++) { const m = this.dgCria(k, mk, x, z, r, n); if (R() < (j ? .06 : .2) + i * .04) raro(this, m, 1); } if (E.t === 'quebra') for (const [x, z] of E.o) { const m = this.dgCria(k, E.k, x, z, .05, n); m.alvo = 1; m.mh = m.hp = Math.round(vidaB(lv) * .035 * (1 + (np - 1) * .45)); } });
-    const m = this.dgCria(k, A.ch[2], A.ch[0], A.ch[1], .1, 99, 1); m.lv = lv + 1; m.mh = m.hp = Math.round(vidaB(lv + 1) * (1.15 + i * .15) * (1 + (np - 1) * .7)); m.at = danoB(lv + 1) * (1 + i * .06); m.chefe = 1; L.chefe = 1; this.dgEtapa(k, 0);
+    const m = this.dgCria(k, A.ch[2], A.ch[0], A.ch[1], .1, 99, 1); m.lv = lv + 1; m.mh = m.hp = Math.round(vidaB(lv + 1) * (1.15 + i * .15) * (1 + (np - 1) * .7)); m.at = danoB(lv + 1) * .75 * (1 + i * .06); m.chefe = 1; L.chefe = 1; this.dgEtapa(k, 0);
   },
   // Armadilhas: dano por fatia da vida, no máximo uma vez a cada 0,9 s. Quem está rolando passa
   snArma() {

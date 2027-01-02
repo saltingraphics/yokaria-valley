@@ -5,7 +5,7 @@ import { area } from './areas.js';
 const S = Math.sin, K = Math.cos, hyp = Math.hypot, r2 = n => Math.round(n * 100) / 100, TAU = 6.2832, adiff = (a, b) => Math.abs(Math.atan2(S(a - b), K(a - b)));
 // Marteladas até sobrecarregar, tempo de vida e alcance de cada máquina
 export const TORRE = { T: 39, R: 9.5, calor: 10, mais: 1.1 }, DRONE = { T: 6, R: 7.5 }, MEKA = { T: 15, R: 10 };
-export const REB = { pj: 'rebite', sv: 27, el: 'fis', kb: .15, t: .55, d: .5 }, MORT = { pj: 'granada', sv: 13, el: 'fogo', kb: .5, t: 1.25, d: .85, sp2: 2.3 };
+export const REB = { pj: 'rebite', sv: 27, el: 'fis', kb: .15, t: .55, d: .5 }, MORT = { pj: 'granada', sv: 13, el: 'fogo', kb: .5, t: 1.25, d: .85, sp2: 2.6 };
 export const ENGENHO = {
   // ---------- chave de cano: três marteladas, e as máquinas perto levam junto ----------
   martela(p, cb, k, M) {
@@ -37,7 +37,7 @@ export const ENGENHO = {
       const n = s.quente ? 7 : s.nv; s.cd = T + s.D.t / (1 + .16 * n); s.dm = s.D.d * s.M0.dm * s.f * (1 + .18 * n); s.st = 2; this.golpeS(p, s, m); this.ecoMq(p, s, .16); return;
     }
     if (s.mq === 'drone') {
-      if (T > s.fim) { if (s.M0.va === 'b') { const m = this.mira(p, p.x, p.z, 10); if (m) { s.x = m.x; s.z = m.z; } this.estouraMq(p, s, 3.4, 3.4); } else this.desmonta(s); return; } if (area(p.x) !== area(s.x) || hyp(p.x - s.x, p.z - s.z) > 16) { s.x = p.x; s.z = p.z; }
+      if (T > s.fim) { if (s.M0.va === 'b') { const m = this.mira(p, p.x, p.z, 10); if (m) { s.x = m.x; s.z = m.z; } this.estouraMq(p, s, 3.4, 4.6); } else this.desmonta(s); return; } if (area(p.x) !== area(s.x) || hyp(p.x - s.x, p.z - s.z) > 16) { s.x = p.x; s.z = p.z; }
       s.ag = (s.ag || s.n * 3.14) + dt * 1.5; const tx = p.x + S(s.ag) * 2.6, tz = p.z + K(s.ag) * 2.6, k = Math.min(1, dt * 5); s.a = Math.atan2(tx - s.x, tz - s.z); s.x += (tx - s.x) * k; s.z += (tz - s.z) * k; if (T < s.cd || p.down) return; s.cd = T + .32;
       const R = DRONE.R * s.M0.ar, L = [...this.mb.values()].filter(m => !m.imune && !(m.d.calm && m.ag < T - 6) && !((m.d.boss || m.d.elite || m.chefe || m.d.still) && m.ag < T - 8 && !m.st) && hyp(m.x - p.x, m.z - p.z) < R + m.d.r), m = L.length && Math.random() < .8 ? L[Math.random() * L.length | 0] : null, b = Math.random() * TAU, d = 2.5 + Math.random() * (R - 3), X = m ? m.x + S(b) * .5 : p.x + S(b) * d, Z = m ? m.z + K(b) * .5 : p.z + K(b) * d;
       this.emit('bombinha', s.i, r2(X), r2(Z), .4, s.el, r2(1.9 * s.M0.ar)); this.at(.4, () => s.A(1.9, .5 * s.f, s.el, { kb: .35, burn: s.el === 'fogo', srv: 1 }, X, Z)); return;
@@ -50,6 +50,6 @@ export const ENGENHO = {
     s.a = Math.atan2(m.x - s.x, m.z - s.z); const d = hyp(m.x - s.x, m.z - s.z) - m.d.r; if (d > 7) vai(4.6); if (d > MEKA.R || T < s.st0 + .45) { s.st = d > MEKA.R ? 0 : 1; return; } s.st = 2;
     if (T > s.cd && this.balas(s.M)) { s.cd = T + .34; s.dm = .54 * (s.M0.va === 'a' ? .75 : 1) * s.f * s.M0.dm * s.kk; s.D = { ...s.D, pj: 'bala', sv: 30, l: .42, pc: 2, el: s.el === 'fogo' ? 'fis' : s.el, kb: .12 }; this.golpeS(p, s, m); this.ecoMq(p, s, .17); }
     if (T > s.cd) { s.cd = T + .17; const L = [...this.mb.values()].filter(b => { const X = b.x - s.x, Z = b.z - s.z, u = X * S(s.a) + Z * K(s.a); return u > -.3 && u < MEKA.R + 1.5 && Math.abs(X * K(s.a) - Z * S(s.a)) < .85 * s.M0.ar + b.d.r * .7; }).sort((a, b) => hyp(a.x - s.x, a.z - s.z) - hyp(b.x - s.x, b.z - s.z)).slice(0, 5); const rajada = f => L.forEach((b, n) => this.mb.has(b.i) && this.hit(p, b, f * .27 * (s.M0.va === 'a' ? .75 : 1) * Math.pow(.8, n) * s.f * s.M0.dm * s.kk, s.el === 'fogo' ? 'fis' : s.el, { kb: .12 * s.M0.kb, srv: 1, M: s.M, fx: s.x, fz: s.z })); rajada(1); if (s.M0.eco) this.at(.08, () => rajada(.5)); }
-    if (s.M0.va === 'a' && T > (s.fog || 0)) { s.fog = T + 3; for (let n = 0; n < 4; n++) { const a = n * 1.571 + .5, X = m.x + S(a) * 1.3, Z = m.z + K(a) * 1.3; this.at(.1 + n * .12, () => { this.emit('bombinha', s.i, r2(X), r2(Z), .55, s.el, r2(2 * s.M0.ar)); this.at(.55, () => s.A(2, .7 * s.f, s.el, { kb: .5, burn: s.el === 'fogo', srv: 1 }, X, Z)); }); } }
+    if (s.M0.va === 'a' && T > (s.fog || 0)) { s.fog = T + 3; for (let n = 0; n < 4; n++) { const a = n * 1.571 + .5, X = m.x + S(a) * 1.3, Z = m.z + K(a) * 1.3; this.at(.1 + n * .12, () => { this.emit('bombinha', s.i, r2(X), r2(Z), 1, s.el, r2(2.6 * s.M0.ar)); this.at(1, () => s.A(2.6, .7 * s.f, s.el, { kb: .5, burn: s.el === 'fogo', srv: 1 }, X, Z)); }); } }
   },
 };

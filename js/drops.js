@@ -7,7 +7,7 @@ import { play } from './audio.js';
 // Cor de cada bioma dos pergaminhos
 export const BIC = { campina: '#7fd05a', cerejal: '#ff9ebc', brejo: '#7fa86a', dunas: '#f0b454', neve: '#8fdcff', cinzas: '#ff7a3a', veu: '#b98cff', ruinas: '#9fd4c0' };
 import { RUNES } from './runas.js';
-import { weaponObj } from './chars.js'; import { broca } from './brocas.js'; import { adaga } from './adagas.js'; import { bastao } from './bastoes.js';
+import { weaponObj } from './chars.js'; import { broca } from './brocas.js'; import { chaoN } from './pecas125.js'; import { ehNova } from './novos.js'; import { UNICOS } from './unicos.js'; import { adaga } from './adagas.js'; import { bastao } from './bastoes.js';
 const mm = new Map(), memo = (k, f) => { if (!mm.has(k)) mm.set(k, f()); return mm.get(k); }, S = Math.sin, K = Math.cos;
 export const dropC = (k, v) => k === 'g' ? '#ffd23f' : k === 'm' ? matI(v[0]).c : k === 'i' ? v[6] === '#' ? CSET : v[6] ? CU : RAR[v[1]].c : k === 'r' ? RUNES[v].c : k === 'q' ? BIC[v[0]] || '#e8d29a' : '#ff7f8f';
 const MD = {
@@ -24,6 +24,7 @@ const MD = {
 };
 function model(k, v) {
   if (k === 'm') { const o = peca(v[0], .62); if (o) { const g = new THREE.Group(); o.position.y = .06; g.add(o); return g; } }
+  if (k === 'i') { const sk = v[6] && UNICOS[v[6]] ? UNICOS[v[6]].sk : v[7]; if (ehNova(sk)) { const g = new THREE.Group(), o = memo('n' + sk, () => chaoN(sk, v[0] === 'arma' ? .95 : .62)).clone(); o.position.y = .42; if (v[0] === 'arma') o.rotation.z = .5; g.add(o); return g; } }
   if (k === 'i' && v[0] === 'arma' && v[3] === 'weld') { const g = new THREE.Group(), o = broca(+(/^b(\d+)$/.exec(v[7] || '') || [])[1] || 2), b = new THREE.Box3().setFromObject(o), t = b.getSize(new THREE.Vector3()), e = .85 / Math.max(t.x, t.y, t.z, .01); b.getCenter(o.position).multiplyScalar(-e); o.scale.setScalar(e); o.position.y += .4; g.add(o); return g; } // a parafusadeira tem modelo próprio, fora da lista das outras armas
   if (k === 'i' && v[0] === 'arma') { const g = new THREE.Group(), o = v[5] === 'adaga' ? adaga(v[1], v[4] || '', -1) : v[5] === 'guerra' ? bastao(v[1]) : v[5] === 'paraf' ? broca([1, 3, 6, 9, 13][Math.min(4, v[1] | 0)]) : weaponObj(v[3] || 'espada', v[1], (v[4] || '') + (v[7] ? '!' + v[7] : '') || undefined, v[5]); o.scale.setScalar(.62); o.position.y = .4; o.rotation.z = .5; g.add(o); return g; }
   const key = k === 'i' ? 'i' + v[0] + v[1] + (v[6] || '') : k + (k === 'm' || k === 'q' ? v[0] : k === 'r' ? v : ''); return mesh(memo(key, () => k === 'i' ? (MD[v[0]] || MD.amuleto)(dropC(k, v)) : MD[k](v)), k === 'g' ? TM.metal : TM.base, OL.s || OL.b);

@@ -14,7 +14,7 @@ export const TECN = {
   estoura(p, q, M) {
     this.emit('bm', r2(q.x), r2(q.z), r2(q.splash), q.el); if (q.back) return;
     if (q.va === 'a') { const r = q.splash * .85, T = 3.5 * M.du; this.ar.push({ o: p.i, x: q.x, z: q.z, r, e: this.t + T, n: this.t + .4, dt: .5, m: q.m * .16, el: q.el, opt: { burn: q.el === 'fogo', x: 1, M: { ...N0, el: M.el } } }); this.emit('area', q.el === 'fogo' ? 'lava' : 'marca', r2(q.x), r2(q.z), r2(r), T, p.i, q.el); }
-    if (q.va === 'b') { const a0 = Math.random() * TAU; for (let j = 0; j < 6; j++) this.proj(p, 'orb', q.x, q.z, a0 + j * 1.0472, { sp: 11, l: .42, m: q.m * .32, r: .5, el: q.el, kb: .2, splash: 1.1, M: { ...N0, x: 1 } }); }
+    if (q.va === 'b') { const a0 = q.a + .5236; for (let j = 0; j < 6; j++) this.proj(p, 'orb', q.x, q.z, a0 + j * 1.0472, { sp: 8, l: .5, voo: 1, m: q.m * .5, r: .5, el: q.el, kb: .2, splash: 2 * M.ar, M: { ...N0, x: 1 } }); }
   },
   // Faíscas do Arco Voltaico
   faisca(p, m, mult, o) { const L = [...this.mb.values()].filter(b => b !== m && hyp(b.x - m.x, b.z - m.z) < 5.5 + b.d.r).sort((a, b) => hyp(a.x - m.x, a.z - m.z) - hyp(b.x - m.x, b.z - m.z)).slice(0, 2); for (const b of L) { this.emit('chain', [[r2(m.x), r2(m.z)], [r2(b.x), r2(b.z)]], 'raio'); this.hit(p, b, mult * .25, 'raio', { M: N0, ad: 1, x: 1, srv: o.srv, fr: .02 }); } },

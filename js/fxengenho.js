@@ -33,7 +33,8 @@ function fazTorre(m, va) { const g = new THREE.Group(), b = new THREE.Group(), c
 function fazDrone(m, va) { const g = new THREE.Group(), b = new THREE.Group(); g.add(b); b.add(obj(dCorpo(), m)); const h = [-1, 1].map(s => { const o = obj(dHel(), m); o.position.set(s * .6, .21, 0); b.add(o); return o; }); b.scale.setScalar(va === 'a' ? 1 : 1.3); return { g, b, h }; }
 // Máquinas de outras vocações entram por aqui: MAQ monta o corpo, CENA mexe nele a cada quadro
 export const MAQ = {}, CENA = {};
-export const maqG = (k, va = '') => { if (MAQ[k]) return MAQ[k](va); const m = metal(), o = { torre: fazTorre, drone: fazDrone, meka: fazMeka }[k](m, va); o.m = m; return o; };
+const marca = o => { o.g.userData.maq = 1; return o; }; // a ponte do Yoka reconhece a máquina do desenho por aqui
+export const maqG = (k, va = '') => { if (MAQ[k]) return marca(MAQ[k](va)); const m = metal(), o = { torre: fazTorre, drone: fazDrone, meka: fazMeka }[k](m, va); o.m = m; return marca(o); };
 // ---------- máquinas em cena, com o estado que veio da simulação ----------
 export class Oficina {
   constructor(sc) { this.sc = sc; this.M = new Map(); }

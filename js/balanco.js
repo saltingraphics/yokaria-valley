@@ -1,16 +1,27 @@
 // O ritmo do jogo inteiro mora aqui: quanto o monstro aguenta, quanto ele bate e quantos abates valem um nível
 const ate = (v, a, b) => Math.max(a, Math.min(b, v));
 // Dano: o começo segue gentil e aperta até o 30; depois sobe devagar, porque a defesa do herói também sobe
-export const forcaM = lv => 1 + ate((lv - 2) * .045, 0, 1.26) + ate((lv - 40) * .012, 0, .72);
+// Linha progressiva (Claude 1, 01/01/2027): cada faixa pede um pouco mais que a anterior. Pontos [nível, vezes], com reta entre eles
+export const linha = (P, lv) => { if (lv <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (lv <= P[i][0]) { const [a, b] = P[i - 1], [c, d] = P[i]; return b + (d - b) * (lv - a) / (c - a); } return P.at(-1)[1]; };
+const LF = [[8, 1], [12, .82], [20, .86], [30, 1.15], [38, 1.35], [45, 1.65], [60, 2], [70, 2.1], [80, 2.35], [100, 2.45]], LV = [[10, 1], [20, .85], [30, .97], [45, 1.15], [60, 1.5], [70, 1.5], [80, 1.4], [90, 1.3]];
+// chefes de dungeon e do Santuário: dano (LB) e vida (LBV)
+export const LB = [[30, 1], [45, 1.5], [60, 1.8], [80, 1.9], [100, 1.9]], LBV = [[38, 1], [50, 1.45], [80, 1.4], [90, 1.15], [100, 1.1]];
+// Chefe a chefe: [vida, dano] por cima da ficha
+export const CHEFE = { duna: [.87, .88], quimam: [.8, .9], geleao: [.85, .9], skarn: [.92, .95], cinzal: [1, .95], colosso: [1.18, 1.35], jorog: [3.3, 2.9], noturna: [1.5, 1.3], auberon: [2, .65], nue: [5, 3.2], rodao: [2.4, 2.4], goki: [3.9, 2.4], mitsu: [2.25, 2.6], mukade: [2.1, 2.1], gasha: [7, 3.9], nuri: [2, 1.04], shuten: [7.3, 3.35], yukih: [7.6, 3.2], orochi: [3.75, 3.4] };
+// Necromante: o mais frágil do 18 ao 50. Os cadáveres ganham dano e vida nessa faixa, e ele, um pouco de dano e proteção, e menos depois dela
+export const ajudaN = lv => linha([[10, 0], [18, 1], [50, 1], [70, .5]], lv);
+// Arqueiro: era quem mais morria nos chefes altos. Recebe menos dano, crescendo do 15 ao 45 (% de redução)
+export const ajudaA = lv => linha([[15, 0], [28, 11], [45, 20]], lv);
+export const forcaM = lv => (1 + ate((lv - 2) * .045, 0, 1.26) + ate((lv - 40) * .012, 0, .72)) * linha(LF, lv);
 // Chefes já têm vida e força escritas na ficha: ganham só um empurrão, maior no fim do jogo, onde os itens pesam mais
 export const forcaC = lv => (1 + ate((lv - 20) * .01, 0, .2) + ate((lv - 50) * .04, 0, .7)) * cedoF(lv);
 export const vidaC = lv => (1 + ate((lv - 50) * .02, 0, .5)) * cedoV(lv);
 // 0.34: os chefes das primeiras missões estavam fáceis. Até o nível 20 levam o empurrão inteiro, e ele acaba no 34
 const inicio = lv => 1 - ate((lv - 20) / 14, 0, 1); export const cedoF = lv => 1 + .2 * inicio(lv), cedoV = lv => 1 + .22 * inicio(lv);
 // Vida do bicho comum
-export const vidaM = lv => 1 + ate((lv - 4) * .02, 0, .5) + ate((lv - 50) * .005, 0, .25);
+export const vidaM = lv => (1 + ate((lv - 4) * .02, 0, .5) + ate((lv - 50) * .005, 0, .25)) * linha(LV, lv);
 // Mapa da Arca é fim de jogo: mais vida e mais dano por tier
-export const mapaV = t => 1.9 + t * .07, mapaF = t => 1.7 + t * .1, mapaX = .75;
+export const mapaV = t => 1.45 + t * .06, mapaF = t => 1 + t * .05, mapaX = .75;
 // Abates de bicho comum por nível, do 11 em diante (era 36 para sempre)
 // 0.29: subir ficou mais devagar e parelho do começo ao fim
 export const abates = lv => 70 + Math.max(0, lv - 10) * 2.2 + Math.max(0, lv - 45) * 5.5;
@@ -29,9 +40,13 @@ const nobre = lv => ate(lv / 40, .12, 1);
 export function sorteR(lk = 1, min = 0, r = Math.random, lv = 99) { const W = PESO.map((w, i) => i < min ? 0 : w * (i > 2 ? nobre(lv) : 1) * Math.pow(Math.max(.1, lk), EMP[i])); let q = r() * W.reduce((a, b) => a + b, 0); for (let i = 0; i < 5; i++) if ((q -= W[i]) < 0) return i; return min; }
 // Chance de um bicho comum largar equipamento, e de cada tipo largar um único
 export const CAI = .1;
+// Balanceio 1: quando um monstro larga equipamento, a chance de vir junto uma arma de outra classe. É peça a mais, nunca no lugar da sua
+export const OUTRA = .08;
 // Único não cai antes do nível 20; dali até o 50 a chance vai de um quarto até inteira
 export const UNICO_LV = 20, cedo = lv => lv < UNICO_LV ? 0 : ate(.25 + (lv - UNICO_LV) * .025, .25, 1);
-export const unicoC = (d, m, top) => (d.chef ? .14 : m.chefe ? .1 : top ? .08 : m.rk > 1 ? .035 : m.rk || d.elite || m.big ? .009 : .0006) * cedo(m.lv);
+// Teto de 8% (decidido em 31/12/2026): cerca de 1 a cada 12 chefes
+export const TETOU = .08;
+export const unicoC = (d, m, top) => Math.min(TETOU, (d.chef ? .14 : m.chefe ? .1 : top ? .08 : m.rk > 1 ? .035 : m.rk || d.elite || m.big ? .009 : .0006) * cedo(m.lv));
 // Pedra da Forja: cai desde o nível 8
 export const pedraC = (top, rk, mapa) => (top ? .55 : rk > 1 ? .28 : rk ? .09 : .009) * (mapa ? 1.35 : 1);
 // ---------- força de cada arma ----------

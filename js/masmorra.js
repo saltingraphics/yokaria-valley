@@ -1,5 +1,5 @@
 // Dungeons: forma, portões, etapas, monstros e prêmios de cada uma. Só dado e conta, sem tela e sem importar nada do jogo.
-import { cedoF, cedoV } from './balanco.js';
+import { cedoF, linha, LB, LBV, cedoV } from './balanco.js';
 // Cada dungeon é um destino: etapas em ordem, cada uma com um tipo de sala, até o chefe e o baú. Três dificuldades.
 import { RACHA } from './pantano.js'; import { SIPORTA } from './santilha.js'; import { SNK, planta, SMOBS } from './santuario.js';
 const S = Math.sin, K = Math.cos, hyp = Math.hypot, PI = Math.PI;
@@ -113,10 +113,13 @@ export const DAREAS = {
 DGK.forEach((k, i) => { const A = DAREAS[k]; A.x = DX + i * DPASSO; A.z = 0; A.dg = 1; A.sem = 101 + i; A.cp = []; A.ab = 0; for (const s of A.sh) if (s[5] === 'r' && Math.min(s[2], s[3]) < 5.5) s[s[2] < s[3] ? 2 + 1 : 2] += 1.7; if (A.fech) A.mur = 1; if (!A.mur) A.ponte = 1; });
 SNK.forEach((k, i) => { const A = DAREAS[k] = planta(k, i); A.x = DX + (DGK.length + i) * DPASSO; A.z = 0; A.dg = 1; A.mur = 1; A.sem = 201 + i; A.cp = []; A.ab = 0; });
 export const DLV = { dfund: [14, 16], dgelo: [23, 26], dbibl: [33, 36], dcate: [44, 47], dcrip: [49, 51], draiz: [15, 18], ddrag: [50, 54], dobse: [50, 54], dcolm: [50, 54], dcirc: [50, 54] };
-export const DIF = [{ n: 'Normal', c: '#8fe07a', hp: 1, at: 1, md: 0, f: 2, d: 'O caminho da história.' }, { n: 'Médio', c: '#ffc85a', hp: 1.55, at: 1.28, md: 1, f: 4, d: 'Acompanha o seu nível. Um perigo.' }, { n: 'Difícil', c: '#ff6a5a', hp: 2.3, at: 1.6, md: 3, f: 7, d: 'Três níveis acima de você. Três perigos.' }];
+// Nível fixo de cada dificuldade: o Médio leva do meio ao fim do jogo, o Difícil é sempre do 90 para cima. O chefe fica 2 acima no Médio e 1 no Difícil
+export const DNV = { dfund: [40, 90], draiz: [43, 91], dgelo: [48, 92], dbibl: [54, 93], dcate: [60, 94], dcrip: [64, 95], ddrag: [68, 96], dobse: [71, 97], dcolm: [74, 98], dcirc: [77, 98] };
+export const dgNivel = (k, d) => d ? [DNV[k][d - 1], DNV[k][d - 1] + (d > 1 ? 1 : 2)] : DLV[k];
+export const DIF = [{ n: 'Normal', c: '#8fe07a', hp: 1, at: 1, md: 0, f: 2, d: 'O caminho da história.' }, { n: 'Médio', c: '#ffc85a', hp: 1.5, at: 1.25, md: 1, f: 4, d: 'Bem acima da história. Um perigo.' }, { n: 'Difícil', c: '#ff6a5a', hp: 2.1, at: 1.38, md: 3, f: 7, d: 'Do nível 90 para cima. Três perigos.' }];
 export const DMODS = ['vida', 'dano', 'veloz', 'duro', 'estouro', 'brasa', 'geada', 'sede'];
 // vida e dano de chefe por nível: a mesma curva dos chefes das masmorras antigas
-export const vidaB = lv => 28500 * Math.pow(lv / 20, 1.85) * cedoV(lv), danoB = lv => 130 * Math.pow(lv / 20, 1.25) * cedoF(lv);
+export const vidaB = lv => 28500 * Math.pow(lv / 20, 1.85) * cedoV(lv) * linha(LBV, lv), danoB = lv => 130 * Math.pow(lv / 20, 1.25) * cedoF(lv) * linha(LB, lv);
 // tm: tema das peças · u: únicos que só saem dali [a partir do Médio, só no Difícil] · ti: título do Difícil · fi: ficha
 export const DPREMIO = {
   dfund: { fi: 'fiFund', fn: 'Rebite da Fundição', c: '#ff9a4a', u: ['visorfund', 'botasancora'], ti: 'Quem Fechou as Válvulas', tx: 'Uma fundição inteira afundou no brejo numa noite só. As máquinas não souberam que era para parar.' },
