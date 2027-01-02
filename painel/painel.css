@@ -127,3 +127,13 @@ th:last-child, td:last-child { padding-right: 18px; }
   .eixo small:nth-child(odd) { visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .vivo.on::before { animation: none; } .pino { transition: none; } }
+
+/* convites do beta */
+#convites .erro { padding: 0 18px; min-height: 0; } #convites .erro:not(:empty) { padding-bottom: 10px; }
+#convites td:first-child { overflow-wrap: anywhere; } #convites code { user-select: all; white-space: nowrap; }
+.cv-b { display: flex; flex-wrap: wrap; gap: 8px; } .cv-b a { color: inherit; text-decoration: none; }
+.bt.forte { background: var(--ouro); border-color: var(--ouro); color: #231803; font-weight: 600; } .bt.forte:hover { background: #f3c862; } .cv-b a.forte { color: #231803; }
+.bt:disabled { opacity: .55; }
+@media (max-width: 760px) { #convites .dir { margin-left: 0; width: 100%; } #convites .busca { flex: 1; } #convites table, #convites tbody, #convites tr, #convites td { display: block; } #convites thead { display: none; } #convites td { border: 0; padding: 4px 18px; } #convites tr { border-bottom: 1px solid var(--linha); padding: 10px 0; } }
+.porta .ou { text-align: center; } #gg { min-height: 44px; display: grid; justify-content: center; }
+#gg button { display: inline-flex; align-items: center; gap: 10px; background: var(--placa2); border: 1px solid var(--linha); border-radius: 8px; padding: 10px 16px; } #gg svg { width: 18px; height: 18px; fill: currentColor; }

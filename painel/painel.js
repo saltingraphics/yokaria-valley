@@ -1,5 +1,7 @@
 // Painel do dono do Lumiar: quem está jogando agora, onde e fazendo o quê. Só abre com a conta escrita em DONO no servidor.
-import { NUVEM, chama, provaDe } from '../js/nuvem.js';
+import { NUVEM, chama, provaDe } from '../js/nuvem.js'; import { botaoG } from '../js/google.js';
+// De onde saem os convites: a conta do Gmail do jogo, aberta no navegador do dono
+const REMETENTE = 'yokariavalley@gmail.com', JOGO = 'https://yokariavalley.online/jogar.html';
 const $ = s => document.querySelector(s), app = $('#app'), SES = 'lumiar.painel', esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const CLS = { espada: 'Warrior', arco: 'Arqueiro', mago: 'Mago', necro: 'Necromante', pist: 'Pistoleiro', eng: 'Engenheiro', bardo: 'Bardo', malog: 'Malog Hul', reaper: 'Reaper Queen' }, ORD = Object.keys(CLS);
 const ATO = { anda: ['ok', 'Andando'], monta: ['ok', 'Viajando montado'], luta: ['luta', 'Lutando'], chefe: ['chefe', 'Enfrentando um chefe'], caido: ['chefe', 'Caiu em combate'], loja: ['calmo', 'Fazendo compras ou itens'], mochila: ['calmo', 'Mexendo no menu'], mapa: ['calmo', 'Olhando o mapa'], conversa: ['calmo', 'Conversando com um morador'], parado: ['calmo', 'Parado'], fora: ['off', 'Ausente'], menu: ['calmo', 'Procurando grupo'] };
@@ -15,11 +17,13 @@ const ato = p => { const q = p.q; if (!q) return ['off', 'Jogando', 'Versão ant
 // ---------- entrada ----------
 function porta(msg = '') {
   fecha(); L = []; document.title = 'Painel do Lumiar';
-  app.innerHTML = `<div class="porta"><form><div><h1>Painel do Lumiar</h1><small>Entre com a sua conta do jogo. Só a conta do dono abre.</small></div><label>Apelido<input name="ap" autocomplete="username" required></label><label>Senha<input name="se" type="password" autocomplete="current-password" required></label><button class="ir">Abrir o painel</button><p class="erro" role="alert">${esc(msg)}</p></form></div>`;
-  const f = $('form'); f.onsubmit = async e => {
+  app.innerHTML = `<div class="porta"><form><div><h1>Painel do Lumiar</h1><small>Entre com a sua conta do jogo. Só a conta do dono abre.</small></div><label>Apelido<input name="ap" autocomplete="username" required></label><label>Senha<input name="se" type="password" autocomplete="current-password" required></label><button class="ir">Abrir o painel</button><p class="sub ou">ou, se você entra no jogo com o Google</p><div id="gg"></div><p class="erro" role="alert">${esc(msg)}</p></form></div>`;
+  const f = $('.porta form'), falhou = x => { f.querySelector('.erro').innerHTML = esc(x.message) + (x.o && x.o.id ? ` O número dela é <code>${esc(x.o.id)}</code>` : ''); }, entra = async o => { try { tot = await chama('painel', { t: o.t }); } catch (x) { chama('sair', { t: o.t }).catch(() => { }); throw x; } ses = o.t; guarda(SES, ses); abre(); };
+  botaoG($('#gg'), async cred => { f.querySelector('.erro').textContent = ''; try { const o = await chama('google', { cred }); if (o.novo) throw Error('Este Google ainda não tem conta no jogo. Use o mesmo Google com que você joga.'); await entra(o); } catch (x) { falhou(x); } }, m => falhou(Error(m)));
+  f.onsubmit = async e => {
     e.preventDefault(); const b = f.querySelector('.ir'), er = f.querySelector('.erro'); b.disabled = true; er.textContent = ''; b.textContent = 'Entrando...';
-    try { const ap = f.ap.value.trim(), o = await chama('entrar', { apelido: ap, d: await provaDe(ap, f.se.value) }); try { tot = await chama('painel', { t: o.t }); } catch (x) { chama('sair', { t: o.t }).catch(() => { }); throw x; } ses = o.t; guarda(SES, ses); abre(); }
-    catch (x) { b.disabled = false; b.textContent = 'Abrir o painel'; er.innerHTML = esc(x.message) + (x.o && x.o.id ? ` O número dela é <code>${esc(x.o.id)}</code>` : ''); }
+    try { const ap = f.ap.value.trim(), o = await chama('entrar', { apelido: ap, d: await provaDe(ap, f.se.value) }); await entra(o); }
+    catch (x) { b.disabled = false; b.textContent = 'Abrir o painel'; falhou(x); }
   };
 }
 function sai() { const t = ses; ses = null; tot = null; guarda(SES, null); if (t) chama('sair', { t }).catch(() => { }); porta(); }
@@ -52,6 +56,7 @@ function abre() {
   primeiro = 1;
   app.innerHTML = `<header class="topo"><span class="marca">Lumiar</span><span class="vivo" role="status">Ligando</span><div class="dir"><button class="bt" id="som" aria-pressed="${som}">Som quando alguém entra</button><button class="bt" id="sair">Sair</button></div></header>
   <div class="corpo"><section class="placa nums" id="nums" aria-label="Resumo"></section>
+  <section class="placa" id="convites"><div class="cab"><h2>Convites do beta</h2><small id="cv-n" role="status"></small><form class="dir" id="cv-novo"><input class="busca" name="email" type="email" maxlength="120" placeholder="E-mail para convidar" aria-label="E-mail para convidar" required><button class="bt">Liberar</button></form></div><p class="erro cv-e" role="alert"></p><div class="rola" id="cv-l" tabindex="0"></div></section>
   <div class="meio"><section class="placa" id="gente"><div class="cab"><h2>Jogando agora</h2><div class="dir"><input class="busca" type="search" placeholder="Buscar nome ou lugar" aria-label="Buscar nome ou lugar"></div></div><div id="lista"></div></section>
   <section class="placa"><div class="cab"><h2>Mapa ao vivo</h2><div class="dir"><button class="bt" data-terra="lumiar">Lumiar</button><button class="bt" data-terra="kazemori">Kazemori</button></div></div><div class="mapa" id="mapa"></div><p class="nota sub" id="fora"></p></section></div>
   <div class="meio"><div class="col"><section class="placa"><div class="cab"><h2>Pessoas ao mesmo tempo</h2><div class="dir"><button class="bt" data-modo="24">24 horas</button><button class="bt" data-modo="14">14 dias</button></div></div><div class="graf" id="graf"></div></section>
@@ -59,7 +64,7 @@ function abre() {
   <div class="col"><section class="placa"><div class="cab"><h2>Acontecendo</h2><small>Desde que o painel abriu</small></div><ul class="fio" id="fio" tabindex="0"></ul></section><section class="placa"><div class="cab"><h2>Heróis por classe</h2></div><div class="classes" id="classes"></div></section></div></div></div>`;
   $('#sair').onclick = sai; $('#som').onclick = e => { som = !som; guarda('lumiar.painel.som', som ? '1' : '0'); e.currentTarget.setAttribute('aria-pressed', som); if (som) sino(); }; $('.busca').oninput = e => { busca = e.target.value.toLowerCase().trim(); lista(); };
   app.querySelectorAll('[data-terra]').forEach(b => b.onclick = () => { terra = b.dataset.terra; mapa(); }); app.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => { modo = b.dataset.modo; graf(); });
-  pinta(); classes(); ultimos(); liga(); if (!tot) totais(); clearInterval(tTot); tTot = setInterval(totais, 6e4); clearInterval(ping); ping = setInterval(() => { if (ws && ws.readyState === 1) ws.send('p'); lista(); nums(); graf(); }, 25000);
+  pinta(); classes(); ultimos(); liga(); ligaConvites(); if (!tot) totais(); clearInterval(tTot); tTot = setInterval(totais, 6e4); clearInterval(ping); ping = setInterval(() => { if (ws && ws.readyState === 1) ws.send('p'); lista(); nums(); graf(); }, 25000);
 }
 function pinta() { nums(); lista(); mapa(); graf(); lefio(); document.title = L.length ? `(${L.length}) Painel do Lumiar` : 'Painel do Lumiar'; }
 const cheio = (s, h) => { const e = $(s); if (e && e._h !== h) { e._h = h; e.innerHTML = h; return e; } return null; }; // só redesenha o que mudou
@@ -100,6 +105,26 @@ function graf() {
 }
 function lefio() { cheio('#fio', fio.length ? fio.map(([t, n, x]) => `<li><small class="num">${hora(t)}</small><span><b>${esc(n)}</b> ${esc(x)}</span></li>`).join('') : '<li class="so1"><small>Nada ainda. Entradas, saídas, níveis e chefes aparecem aqui.</small></li>'); }
 function classes() { if (!tot) return; const mx = Math.max(1, ...tot.classes.map(c => c.n)); cheio('#classes', tot.classes.length ? tot.classes.map(c => `<div data-dica="${esc(`${CLS[c.c] || c.c}: maior nível ${c.l}`)}">${esc(CLS[c.c] || c.c)}<span style="width:${c.n / mx * 100}%"></span><b class="num">${c.n}</b></div>`).join('') : '<small>Nenhum herói salvo ainda.</small>'); }
+// ---------- convites do beta ----------
+let cv = null;
+const carta = c => ({ as: 'Seu convite para o beta de Yokaria Valley', tx: `Olá!\n\nSeu acesso ao beta de Yokaria Valley foi liberado.\n\nSeu código: ${c.cod}\n\n1. Abra ${JOGO}\n2. Crie a sua conta, ou entre na que você já tem\n3. Digite o código quando o jogo pedir\n\nO código vale para uma conta só. Não passe para outra pessoa.\n\nSe algo der errado, é só responder este e-mail.\n\nBoa aventura!\nYokaria Valley` });
+const gmail = c => { const m = carta(c); return 'https://mail.google.com/mail/?' + new URLSearchParams({ authuser: REMETENTE, view: 'cm', fs: '1', to: c.email, su: m.as, body: m.tx }); };
+async function pedeCv(acao, corpo = {}) { const er = $('.cv-e'); if (er) er.textContent = ''; try { cv = await chama(acao, { t: ses, ...corpo }); mostraCv(); return true; } catch (e) { if (e.s === 401) venceu('Sua sessão terminou. Entre de novo.'); else if (er) er.textContent = e.message; return false; } }
+function ligaConvites() {
+  const f = $('#cv-novo'); f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; if (await pedeCv('liberar', { email: f.email.value })) f.reset(); b.disabled = false; };
+  $('#cv-l').onclick = async e => {
+    const b = e.target.closest('button[data-cv]'); if (!b) return; const c = cv.lista.find(x => x.id === b.dataset.id), a = b.dataset.cv; if (!c) return;
+    if (a === 'copiar') { try { await navigator.clipboard.writeText(carta(c).tx); b.textContent = 'Copiado'; } catch { $('.cv-e').textContent = 'O navegador não deixou copiar. O código é ' + c.cod; } return; }
+    if (a === 'recusar' && c.ap && !confirm(`Tirar o acesso de ${c.ap}? A conta e os heróis continuam guardados, mas a pessoa não joga sem outro código.`) || a === 'esquecer' && !confirm(`Apagar o pedido de ${c.email}? O e-mail sai da lista de vez.`)) return;
+    b.disabled = true; if (!await pedeCv(a, { id: c.id })) b.disabled = false;
+  }; cv = null; mostraCv(); pedeCv('convites');
+}
+function mostraCv() {
+  if (!$('#cv-l')) return; if (!cv) return cheio('#cv-l', '<div class="vazio">Carregando os pedidos.</div>'); const esp = cv.lista.filter(c => c.est === 0).length, jog = cv.lista.filter(c => c.ap).length;
+  $('#cv-n').textContent = `${esp} esperando, ${jog} jogando. ${cv.beta ? 'Conta nova precisa de código' : 'O jogo está aberto para todos'}`; const bt = (a, t, c) => `<button class="bt" data-cv="${a}" data-id="${esc(c.id)}">${t}</button>`;
+  cheio('#cv-l', cv.lista.length ? `<table><thead><tr><th>E-mail</th><th>Situação</th><th>Código</th><th>O que fazer</th></tr></thead><tbody>${cv.lista.map(c => { const [cor, t, q] = c.est === 0 ? ['ouro', 'Esperando', c.em] : c.est === 2 ? ['off', 'Recusado', c.em] : c.ap ? ['ok', 'Jogando como ' + c.ap, c.uso] : ['calmo', 'Liberado, ainda não usou', c.lib];
+    return `<tr><td>${esc(c.email)}</td><td><span class="ato" style="--c:var(--${cor})">${esc(t)}</span><small class="sub"> ${ha(agora() - q)}</small></td><td class="num"><code>${esc(c.cod)}</code></td><td><div class="cv-b">${c.est === 1 ? (c.ap ? bt('recusar', 'Tirar acesso', c) : `<a class="bt forte" href="${esc(gmail(c))}" target="_blank" rel="noopener noreferrer">Abrir o e-mail pronto</a>${bt('copiar', 'Copiar mensagem', c)}${bt('recusar', 'Cancelar', c)}`) : `<button class="bt forte" data-cv="liberar" data-id="${esc(c.id)}">Liberar</button>${c.est === 0 ? bt('recusar', 'Recusar', c) : bt('esquecer', 'Apagar pedido', c)}`}</div></td></tr>`; }).join('')}</tbody></table>` : '<div class="vazio"><b>Nenhum pedido ainda</b>Quem pedir convite no site aparece aqui.</div>');
+}
 function ultimos() { if (!tot) return; const on = new Map(L.map(p => [p.ap, p.n])); cheio('#ultimos', tot.ultimos.length ? `<table><thead><tr><th>Jogador</th><th>Nível</th><th class="so">Classe</th><th>Última vez</th></tr></thead><tbody>${tot.ultimos.map(u => `<tr><td><div class="quem">${cara(u.c, u.g)}<div><b>${esc(u.n)}</b><small>${esc(u.ap)}</small></div></div></td><td class="nv num">${u.l | 0}</td><td class="so">${esc(CLS[u.c] || '')}</td><td>${on.get(u.ap) === u.n ? '<span class="ato" style="--c:var(--ok)">Jogando</span>' : ha(agora() - u.em)}</td></tr>`).join('')}</tbody></table>` : '<div class="vazio">Nenhuma conta jogou ainda.</div>'); }
 // explicação ao passar o mouse
 addEventListener('pointerover', e => { const a = e.target.closest?.('[data-dica]'), d = $('#dica'); if (!a) { d.hidden = true; return; } d.textContent = a.dataset.dica; d.hidden = false; const r = a.getBoundingClientRect(), w = d.offsetWidth, cima = (a.closest('.barras') || a).getBoundingClientRect().top; d.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; d.style.top = Math.max(8, cima - d.offsetHeight - 8) + 'px'; });

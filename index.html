@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self' data:; connect-src 'self' https://lumiar.saltingraphics.workers.dev; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e1838">
 <title>Yokaria Valley: Crônicas do Véu</title>
@@ -32,10 +32,16 @@
   <div class="painel">
     <h1 data-t="h1">Escolha seu herói e entre na luta</h1>
     <p data-t="sub">RPG de ação 3D com mundo aberto, chefes gigantes e grupos de até cinco pessoas. Roda direto no navegador.</p>
-    <div class="vai"><a class="jogar" href="jogar.html" data-t="jogar">Jogar grátis</a></div>
-    <p class="nota" data-t="nota">Nada para instalar. No computador e no celular.</p>
+    <form class="convite vai" id="convite" novalidate>
+      <label for="cvMail" data-t="cvL">Peça um convite para o beta</label>
+      <input id="cvMail" name="email" type="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="voce@email.com" aria-describedby="cvDiz" required>
+      <input class="mel" name="site" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="jogar" data-t="cvB">Pedir convite</button>
+      <p class="nota" id="cvDiz" role="status" data-t="cvN">Grátis. Mandamos o código por e-mail quando a sua vaga abrir.</p>
+      <p class="nota"><a href="privacidade/#convite" data-t="cvP">O que fazemos com o seu e-mail</a></p>
+    </form>
     <p class="nota soPt" data-t="soPt" hidden></p>
-    <div class="tem"><p data-t="contaP">Já tem uma conta?</p><a class="vazado" href="jogar.html"><i aria-hidden="true"></i><span data-t="conta">Continuar jogando</span></a><a class="win" href="https://github.com/saltingraphics/lumiar-app/releases/latest" data-t="win">Baixar para Windows</a></div>
+    <div class="tem"><p data-t="contaP">Já tem conta ou código?</p><a class="vazado" href="jogar.html"><i aria-hidden="true"></i><span data-t="conta">Entrar no jogo</span></a><a class="win" href="https://github.com/saltingraphics/lumiar-app/releases/latest" data-t="win">Baixar para Windows</a></div>
   </div>
   <div class="cartas">
     <a class="foto" href="#classes"><img src="site/c-dread.webp" width="960" height="540" alt=""><span><b>Dread Knight</b><small data-t="k1">Classe nova: katana e sangue</small></span></a>
@@ -105,10 +111,10 @@
   <div><h2 data-t="fundT">Pacote Fundador</h2><p data-t="fundP">Para quem quer apoiar o jogo desde o começo.</p>
     <ul><li data-t="fu1">Pipoca, a calopsita a vapor: uma montaria que corre, cisca e avança batendo as asas</li><li data-t="fu2">Nada no pacote deixa o herói mais forte</li></ul>
   </div>
-  <div class="caixa"><video muted loop playsinline preload="none" poster="site/pipoca.webp" data-src="site/pipoca.mp4" aria-hidden="true" tabindex="-1"></video><div><b data-t="breve">Em breve</b><p data-t="fu3">O preço e a lista completa aparecem aqui antes da venda abrir.</p><a class="jogar" href="jogar.html" data-t="fu4">Jogar grátis enquanto isso</a></div></div>
+  <div class="caixa"><video muted loop playsinline preload="none" poster="site/pipoca.webp" data-src="site/pipoca.mp4" aria-hidden="true" tabindex="-1"></video><div><b data-t="breve">Em breve</b><p data-t="fu3">O preço e a lista completa aparecem aqui antes da venda abrir.</p><a class="jogar" href="#convite" data-t="fu4">Pedir convite para o beta</a></div></div>
 </section>
 
-<section class="fim"><img src="lancador/herois.jpg" width="1920" height="1080" loading="lazy" alt=""><div><h2 data-t="fimT">O seu grupo está esperando</h2><a class="jogar" href="jogar.html" data-t="jogar">Jogar grátis</a><a class="discord" hidden rel="noopener" data-t="discord">Entrar no Discord</a></div></section>
+<section class="fim"><img src="lancador/herois.jpg" width="1920" height="1080" loading="lazy" alt=""><div><h2 data-t="fimT">O seu grupo está esperando</h2><a class="jogar" href="#convite" data-t="cvB">Pedir convite</a><a class="discord" hidden rel="noopener" data-t="discord">Entrar no Discord</a></div></section>
 <details class="novas" id="novidades"><summary data-t="novasT">O que mudou nas últimas versões</summary><p class="soPt2" data-t="novasPt" hidden></p><div class="diario"></div></details>
 </main>
 
@@ -118,7 +124,7 @@
     <nav aria-label="Jogo"><h2 data-t="peJogo">Jogo</h2><a href="jogar.html" data-t="peJogar">Jogar</a><a class="win" href="https://github.com/saltingraphics/lumiar-app/releases/latest" data-t="win">Baixar para Windows</a><a href="#novidades" data-t="peNovas">Novidades</a></nav>
     <nav aria-label="Guias"><h2 data-t="peGuias">Guias</h2><a href="wiki/">Wiki</a><a href="itens/" data-t="peItens">Guia de itens</a></nav>
     <nav aria-label="Informações"><h2 data-t="peInfo">Informações</h2><a href="termos/" data-t="peTermos">Termos de compra</a><a href="privacidade/" data-t="pePriv">Política de privacidade</a><a class="discord" hidden rel="noopener">Discord</a></nav>
-    <div><h2 data-t="peContato">Contato</h2><a href="mailto:saltingraphics@gmail.com">saltingraphics@gmail.com</a></div>
+    <div><h2 data-t="peContato">Contato</h2><a href="mailto:yokariavalley@gmail.com">yokariavalley@gmail.com</a></div>
   </div>
   <p class="dir" data-t="direitos">© 2026–2027 Saltin Graphics. Yokaria Valley é um jogo original da Saltin Graphics. Todos os direitos reservados.</p>
 </footer>

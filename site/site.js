@@ -1,7 +1,7 @@
 // Página inicial do site. O jogo em si fica em jogar.html
-import { T, CLASSES } from './linguas.js';
+import { T, CLASSES } from './linguas.js'; import { chama } from '../js/nuvem.js';
 // Convite do servidor do Discord. Enquanto estiver vazio, os botões do Discord não aparecem
-const DISCORD = '';
+const DISCORD = 'https://discord.gg/HkdswyjEA5';
 // Quem instalou o site como aplicativo quer o jogo, não a apresentação
 if (matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone) location.replace('jogar.html');
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], el = (t, x, c) => { const e = document.createElement(t); if (x) e.textContent = x; if (c) e.className = c; return e; };
@@ -34,6 +34,14 @@ function fala(l, guarda) {
 for (const b of $$('.lingua button')) b.onclick = () => fala(b.dataset.l, 1);
 const quer = ler('yokaria.lingua') || (navigator.language || 'pt').slice(0, 2); fala(['pt', 'es'].includes(quer) ? quer : 'en');
 
+// Pedido de convite para o beta: vai para a lista que o dono vê no painel
+{
+  const f = $('#convite'), n = $('#cvDiz'), b = f.querySelector('button'), diz = (k, tom) => { n.dataset.t = k; n.textContent = T[lg][k]; n.className = 'nota ' + (tom || ''); };
+  f.onsubmit = async e => {
+    e.preventDefault(); const m = f.elements.email; if (!m.value.trim() || !m.checkValidity()) { diz('cvRuim', 'ruim'); m.setAttribute('aria-invalid', 'true'); return m.focus(); } m.removeAttribute('aria-invalid'); b.disabled = true; diz('cvIndo');
+    try { await chama('convidar', { email: m.value.trim(), site: f.elements.site.value }); f.classList.add('foi'); diz('cvOk', 'bom'); } catch (x) { b.disabled = false; if (x.s === 400) diz('cvRuim', 'ruim'); else diz('cvErro', 'ruim'); }
+  };
+}
 // O botão pequeno de jogar aparece no topo quando o grande sai da tela
 new IntersectionObserver(([o]) => document.body.classList.toggle('desceu', !o.isIntersecting)).observe($('.abre .vai'));
 if (DISCORD) for (const a of $$('.discord')) { a.href = DISCORD; a.hidden = false; }

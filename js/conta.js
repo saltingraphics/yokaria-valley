@@ -9,7 +9,7 @@ const deLoja = l => { loja = l && Number.isFinite(l.saldo) && Array.isArray(l.te
 const esquecer = () => { conta = null; loja = null; pas = null; Q.clear(); guardar(null); useStore(''); };
 // Junta o que está no servidor com o que ainda não tinha subido deste aparelho
 function enter(o, t) {
-  conta = { id: String(o.conta.id), apelido: String(o.conta.apelido), google: !!o.conta.google, senha: o.conta.senha !== false, dono: !!o.conta.dono }; online = true; guardar({ t: t || tk(), conta }); deLoja(o.loja); useStore(conta.id); const L = new Map(heroes().map(h => [h.id, h]));
+  conta = { id: String(o.conta.id), apelido: String(o.conta.apelido), google: !!o.conta.google, senha: o.conta.senha !== false, dono: !!o.conta.dono, falta: !!o.conta.falta }; online = true; guardar({ t: t || tk(), conta }); deLoja(o.loja); useStore(conta.id); const L = new Map(heroes().map(h => [h.id, h]));
   for (const h of o.herois) { const l = L.get(h.id), p = clean(h.p); L.delete(h.id); if (!p) continue; if (l && l.d && l.rev === h.rev) Q.set(h.id, l.p); else saveHero(h.id, p, h.rev, 0); } for (const h of L.values()) if (h.rev) dropHero(h.id); else Q.set(h.id, h.p); flush(); return conta;
 }
 // Contas antigas valiam só neste computador: os heróis delas viram heróis deste aparelho, prontos para a conta nova
@@ -38,6 +38,8 @@ export const verPasse = async () => deP(await chama('passe', { t: tk() })), pont
 export const tenho = k => !!loja && loja.tem.includes(k), veste = p => { p.cos = limpaCos(p.cos, tenho); return p; };
 export const recuperar = async (apelido, codigo, senha) => { const o = await chama('recuperar', { apelido, codigo, d: await provaDe(apelido, senhaOk(senha)) }); enter(o, o.t); return o.codigo; };
 export const trocar = async (atual, nova) => chama('senha', { t: tk(), atual: await provaDe(conta.apelido, atual), nova: await provaDe(conta.apelido, senhaOk(nova)) });
+// Beta fechado: conta nova só joga depois de usar o código que chegou por e-mail
+export const resgatar = async cod => enter(await chama('resgatar', { t: tk(), cod }));
 export const sair = async () => { await flush(); const t = tk(); if (!Q.size) wipe(); esquecer(); chama('sair', { t }).catch(() => { }); };
 export const apagar = async (senha, cred) => { await chama('apagar', cred ? { t: tk(), cred } : { t: tk(), d: await provaDe(conta.apelido, senha) }); wipe(); esquecer(); };
 const wipe = () => { for (const h of heroes()) dropHero(h.id); };
@@ -45,11 +47,11 @@ const wipe = () => { for (const h of heroes()) dropHero(h.id); };
 const deu = new Map(); // último salvamento de cada herói: true guardado, false recusado
 export function salvar(id, p) { saveHero(id, p, undefined, 1); if (conta) Q.set(id, p); }
 export async function flush(keep) {
-  const t = tk(); if (!conta || !t || busy) return; busy = true; try {
+  const t = tk(); if (!conta || conta.falta || !t || busy) return; busy = true; try {
     for (const [id, p] of [...Q]) {
       const h = heroes().find(h => h.id === id); if (!h) { Q.delete(id); continue; }
       const corpo = { t, id, p: leva(p), rev: h.rev || 0 }; try { const r = await chama('heroi', corpo, { keep: keep && JSON.stringify(corpo).length < 60000 }); online = true; if (tk() !== t) return; deu.set(id, true); if (Q.get(id) === p) Q.delete(id); setRev(id, r.rev); if (Q.has(id)) saveHero(id, Q.get(id), r.rev, 1); }
-      catch (e) { if (tk() !== t) return; if (e.s >= 400 && e.s < 500 && e.s !== 429) deu.set(id, false); if (e.s === 409) { Q.delete(id); const q = e.o.p && clean(e.o.p); if (q) saveHero(id, q, e.o.rev, 0); else dropHero(id); onConf(id, e.message); } else if (e.s === 401) { esquecer(); onConf(id, e.message); return; } else if (e.s === 400 || e.s === 413) Q.delete(id); else { online = e.s > 0; return; } }
+      catch (e) { if (tk() !== t) return; if (e.o?.convite) { conta = { ...conta, falta: true }; guardar({ ...ler(), conta }); deu.set(id, false); onConf(id, e.message); return; } if (e.s >= 400 && e.s < 500 && e.s !== 429) deu.set(id, false); if (e.s === 409) { Q.delete(id); const q = e.o.p && clean(e.o.p); if (q) saveHero(id, q, e.o.rev, 0); else dropHero(id); onConf(id, e.message); } else if (e.s === 401) { esquecer(); onConf(id, e.message); return; } else if (e.s === 400 || e.s === 413) Q.delete(id); else { online = e.s > 0; return; } }
     }
   } finally { busy = false; }
 }
