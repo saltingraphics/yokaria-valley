@@ -2,11 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e1838">
 <title>Yokaria Valley: Crônicas do Véu</title>
-<meta name="description" content="RPG de ação em 3D, em mundo aberto, direto no navegador. Sete classes, chefes mundiais e grupos de até cinco pessoas. Grátis para jogar.">
+<meta name="description" content="RPG de ação em 3D, em mundo aberto, direto no navegador. Oito classes, chefes mundiais e grupos de até cinco pessoas. Grátis para jogar.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Yokaria Valley: Crônicas do Véu">
 <meta property="og:description" content="RPG de ação em 3D, em mundo aberto, direto no navegador. Grátis para jogar.">
@@ -14,62 +14,113 @@
 <meta property="og:image" content="https://yokariavalley.online/tela.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-512.png"><link rel="manifest" href="jogo.webmanifest">
-<link rel="preload" as="image" href="lancador/herois.jpg"><link rel="stylesheet" href="site/site.css">
+<link rel="preload" as="font" type="font/woff" href="site/garamond.woff" crossorigin><link rel="preload" as="font" type="font/woff" href="site/inter-bold.woff" crossorigin><link rel="stylesheet" href="site/site.css">
 <script type="module" src="site/site.js"></script>
 </head>
 <body>
-<a class="pula" href="#classes">Pular para o conteúdo</a>
-<header class="topo"><nav aria-label="Seções"><a href="#classes">Classes</a><a href="#mundo">Mundo</a><a href="#chefes">Chefes</a><a href="#novidades">Novidades</a></nav><a class="mini" href="jogar.html">Jogar</a></header>
+<a class="pula" href="#fazer" data-t="pula">Pular para o conteúdo</a>
+<header class="topo">
+  <a class="marca" href="#inicio"><img src="lancador/logo.webp" width="1011" height="438" alt="Yokaria Valley"></a>
+  <nav aria-label="Seções"><a href="#fazer" data-t="nFazer">O que fazer</a><a href="#classes" data-t="nClasses">Classes</a><a href="#montarias" data-t="nMont">Montarias</a><a href="#chefes" data-t="nChefes">Chefes</a><a href="#mundo" data-t="nMundo">Mundo</a></nav>
+  <div class="lingua" role="group" aria-label="Idioma / Language"><button type="button" data-l="pt" lang="pt">PT</button><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="es" lang="es">ES</button></div>
+  <a class="jogar mini" href="jogar.html" data-t="jogarMini">Jogar</a>
+</header>
 
 <main>
-<section class="abre">
-  <img class="cena" src="lancador/herois.jpg" width="1920" height="1080" alt="Quatro heróis do jogo lado a lado no campo do vale" fetchpriority="high">
-  <img class="logo" src="lancador/logo.webp" width="1011" height="438" alt="Yokaria Valley">
-  <div class="base">
-    <div class="fala"><h1>Um vale inteiro para explorar, direto no navegador</h1><p>RPG de ação em 3D. Escolha a sua classe, junte um grupo de até cinco pessoas e enfrente o que saiu do Véu. É grátis.</p></div>
-    <div class="vai"><a class="jogar" href="jogar.html">Jogar agora</a><p>Já tem conta? Seus heróis estão guardados. <a class="win" href="https://github.com/saltingraphics/lumiar-app/releases/latest">Baixar para Windows</a></p></div>
+<section class="abre" id="inicio">
+  <picture><source media="(max-width:980px)" srcset="site/capa-cel.webp" width="1200" height="1296"><img class="cena" src="site/capa-2560.webp" srcset="site/capa-1600.webp 1600w, site/capa-2560.webp 2560w, site/capa-3840.webp 3840w" sizes="max(100vw,178vh)" width="3840" height="2160" alt="" fetchpriority="high"></picture>
+  <div class="painel">
+    <h1 data-t="h1">Escolha seu herói e entre na luta</h1>
+    <p data-t="sub">RPG de ação 3D com mundo aberto, chefes gigantes e grupos de até cinco pessoas. Roda direto no navegador.</p>
+    <div class="vai"><a class="jogar" href="jogar.html" data-t="jogar">Jogar grátis</a></div>
+    <p class="nota" data-t="nota">Nada para instalar. No computador e no celular.</p>
+    <p class="nota soPt" data-t="soPt" hidden></p>
+    <div class="tem"><p data-t="contaP">Já tem uma conta?</p><a class="vazado" href="jogar.html"><i aria-hidden="true"></i><span data-t="conta">Continuar jogando</span></a><a class="win" href="https://github.com/saltingraphics/lumiar-app/releases/latest" data-t="win">Baixar para Windows</a></div>
   </div>
+  <div class="cartas">
+    <a class="foto" href="#classes"><img src="site/c-dread.webp" width="960" height="540" alt=""><span><b>Dread Knight</b><small data-t="k1">Classe nova: katana e sangue</small></span></a>
+    <a class="discord" hidden rel="noopener"><span><b data-t="discord">Entrar no Discord</b><small data-t="k2">Servidor oficial</small></span></a>
+    <a href="#fundador"><span><b data-t="fundT">Pacote Fundador</b><small data-t="breve">Em breve</small></span></a>
+    <a href="wiki/"><span><b data-t="k3">Wiki e guia de itens</b><small data-t="k3p">Classes, chefes e itens únicos</small></span></a>
+  </div>
+</section>
+
+<section class="fazer" id="fazer">
+  <h2 data-t="fazerT">O que tem para fazer</h2>
+  <div class="mural">
+    <figure><video muted loop playsinline preload="none" poster="site/q-dread.webp" data-src="site/q-dread.mp4" aria-hidden="true" tabindex="-1"></video><figcaption>Dread Knight</figcaption></figure>
+    <figure><video muted loop playsinline preload="none" poster="site/q-chefe.webp" data-src="site/q-chefe.mp4" aria-hidden="true" tabindex="-1"></video><figcaption>Colosso da Forja</figcaption></figure>
+    <figure><video muted loop playsinline preload="none" poster="site/q-pesca.webp" data-src="site/q-pesca.mp4" aria-hidden="true" tabindex="-1"></video><figcaption data-t="q3">Pesca</figcaption></figure>
+    <figure><video muted loop playsinline preload="none" poster="site/q-voo.webp" data-src="site/q-voo.mp4" aria-hidden="true" tabindex="-1"></video><figcaption data-t="q4">Voo de grifo</figcaption></figure>
+    <figure><video muted loop playsinline preload="none" poster="site/q-horda.webp" data-src="site/q-horda.mp4" aria-hidden="true" tabindex="-1"></video><figcaption data-t="q5">Monstros</figcaption></figure>
+    <figure><video muted loop playsinline preload="none" poster="site/q-cidade.webp" data-src="site/q-cidade.mp4" aria-hidden="true" tabindex="-1"></video><figcaption data-t="q6">Cidade</figcaption></figure>
+    <figure><video muted loop playsinline preload="none" poster="site/q-orochi.webp" data-src="site/q-orochi.mp4" aria-hidden="true" tabindex="-1"></video><figcaption>Yamata no Orochi</figcaption></figure>
+    <figure><video muted loop playsinline preload="none" poster="site/q-mago.webp" data-src="site/q-mago.mp4" aria-hidden="true" tabindex="-1"></video><figcaption data-t="q8">Mago</figcaption></figure>
+    <figure><video muted loop playsinline preload="none" poster="site/q-mina.webp" data-src="site/q-mina.mp4" aria-hidden="true" tabindex="-1"></video><figcaption data-t="q9">Mineração</figcaption></figure>
+    <figure><video muted loop playsinline preload="none" poster="site/q-grupo.webp" data-src="site/q-grupo.mp4" aria-hidden="true" tabindex="-1"></video><figcaption data-t="q10">Luta em grupo</figcaption></figure>
+  </div>
+  <p class="mais" data-t="mais">E também: dez dungeons, horta, lenha, casa de leilões e uma ilha só sua para reformar.</p>
 </section>
 
 <section class="classes" id="classes">
-  <div class="titulo"><h2>Escolha quem você vai ser</h2><p>Warrior, Mago e Engenheiro têm dois tipos de arma, cada um com as próprias habilidades.</p></div>
-  <div class="roda">
-    <div class="lista" role="tablist" aria-label="Classes" aria-orientation="vertical"></div>
-    <figure class="palco" id="palco" role="tabpanel"><div class="porta"></div><figcaption><h3></h3><p></p></figcaption></figure>
+  <h2 data-t="classesT">Oito classes. Qual é a sua?</h2>
+  <div class="lista" role="tablist" aria-label="Classes"></div>
+  <div class="palco" id="palco" role="tabpanel">
+    <div class="tela"><video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
+    <div class="ficha"><h3></h3><b class="papel"></b><p></p><a class="jogar" href="jogar.html"></a></div>
   </div>
 </section>
 
-<section class="mundo" id="mundo">
-  <figure class="largo"><img src="site/reino.webp" width="1920" height="1080" loading="lazy" alt="O Reino de Aurélia visto de cima, com castelo, muralhas, casas e praça"><figcaption><h2>Tudo começa no Reino de Aurélia</h2><p>A praça é viva: outros jogadores passam por você, conversam e chamam para o grupo. Do lado de fora ficam campos, neve, deserto, vulcão e pântano.</p></figcaption></figure>
-  <div class="dupla">
-    <figure><img src="site/hana.webp" width="1280" height="800" loading="lazy" alt="Vila de telhados curvos ao pé de uma montanha"><figcaption><h3>Kazemori</h3><p>Uma terra de lanternas, trilhas e yokais, com histórias só dela.</p></figcaption></figure>
-    <figure><img src="site/monta.webp" width="1280" height="800" loading="lazy" alt="Heróis correndo pelo campo montados em um triceratops, um unicórnio e uma raposa"><figcaption><h3>Montarias</h3><p>De cavalo a triceratops. Quanto maior o vale, melhor a companhia.</p></figcaption></figure>
+<section class="montarias" id="montarias">
+  <h2 data-t="montT">Escolha em quem montar</h2>
+  <div class="tira">
+    <figure><video muted loop playsinline preload="none" poster="site/q-kyubi.webp" data-src="site/q-kyubi.mp4" aria-hidden="true" tabindex="-1"></video><figcaption>Byakko</figcaption></figure>
+    <figure><video muted loop playsinline preload="none" poster="site/q-tri.webp" data-src="site/q-tri.mp4" aria-hidden="true" tabindex="-1"></video><figcaption data-t="m2">Tricerátops</figcaption></figure>
+    <figure><video muted loop playsinline preload="none" poster="site/q-uni.webp" data-src="site/q-uni.mp4" aria-hidden="true" tabindex="-1"></video><figcaption data-t="m3">Unicórnio</figcaption></figure>
+    <figure><video muted loop playsinline preload="none" poster="site/q-corcel.webp" data-src="site/q-corcel.mp4" aria-hidden="true" tabindex="-1"></video><figcaption data-t="m4">Corcel da Alvorada</figcaption></figure>
+    <figure><video muted loop playsinline preload="none" poster="site/q-ryu.webp" data-src="site/q-ryu.mp4" aria-hidden="true" tabindex="-1"></video><figcaption>Suiryū</figcaption></figure>
   </div>
 </section>
 
 <section class="chefes" id="chefes">
-  <img src="site/chefe.webp" width="1920" height="1080" loading="lazy" alt="Quatro heróis diante de um chefe gigante">
-  <div><h2>A cada 30 minutos, o vale inteiro para</h2><p>Grum aparece no mapa e todo mundo que estiver por perto luta junto. Ele guarda as engrenagens que acordam a Vésper, e ela é bem pior.</p>
-  <h3>Dez dungeons, três dificuldades</h3><p>Fundição Afundada, Gruta do Gelo Cantante, Biblioteca Queimada, Catedral do Véu, Cripta das Mil Lanternas, Raiz-Mãe, Palácio Submerso do Dragão, Observatório Partido, Colmeia de Âmbar e Carnaval Esquecido.</p></div>
+  <video muted loop playsinline preload="none" poster="site/chefes.webp" data-src="site/chefes.mp4" aria-hidden="true" tabindex="-1"></video>
+  <div><h2 data-t="chefesT">Chefes que pedem o grupo inteiro</h2><p data-t="chefesP">A cada 30 minutos, Grum aparece no mapa e quem estiver por perto luta junto. Ele guarda as engrenagens que acordam Vésper, e Vésper é bem pior.</p></div>
 </section>
 
-<section class="mais">
-  <h2>Entre uma luta e outra</h2>
-  <dl>
-    <div><dt>Profissões</dt><dd>Minere, corte lenha e pesque. Cada uma tem níveis, ferramentas melhores e prestígio.</dd></div>
-    <div><dt>Forja</dt><dd>Leve as suas peças até o +15 na casa do Brom.</dd></div>
-    <div><dt>Leilão</dt><dd>Venda o que sobrou e compre o que falta de outros jogadores.</dd></div>
-    <div><dt>Horta da Vó Benta</dt><dd>Plante, regue e colha para ajudar nas aventuras.</dd></div>
-    <div><dt>Artes e Passivas</dt><dd>Monte o seu jeito de jogar: duas pessoas da mesma classe não ficam iguais.</dd></div>
-    <div><dt>Loja só de aparência</dt><dd>Trajes, elmos e rastros. Nada à venda deixa o herói mais forte.</dd></div>
-  </dl>
+<section class="mundo" id="mundo">
+  <div class="lado">
+    <div class="tela"><video muted loop playsinline preload="none" poster="site/mundo.webp" data-src="site/mundo.mp4" aria-hidden="true" tabindex="-1"></video></div>
+    <div><h2 data-t="mundoT">Um mundo para atravessar a pé, montado ou voando</h2><p data-t="mundoP">Comece na praça de Aurélia, onde os outros jogadores passam por você. Depois siga para Kazemori e para as Terras Vastas, com cinco reinos.</p></div>
+  </div>
+  <ul class="reinos">
+    <li><img src="site/r-valdoria.webp" width="640" height="320" loading="lazy" alt="Valdória, Reino dos Humanos"></li>
+    <li><img src="site/r-vaporalia.webp" width="640" height="320" loading="lazy" alt="Vaporália, Reino das Engrenagens"></li>
+    <li><img src="site/r-garramata.webp" width="640" height="320" loading="lazy" alt="Garramata, Reino dos Selvagens"></li>
+    <li><img src="site/r-brasamorta.webp" width="640" height="320" loading="lazy" alt="Brasamorta, Reino dos Demônios"></li>
+    <li><img src="site/r-lumirela.webp" width="640" height="320" loading="lazy" alt="Lumirela, Reino das Fadas"></li>
+  </ul>
 </section>
 
-<section class="novas" id="novidades"><h2>O que mudou no vale</h2><div class="diario" aria-live="polite"></div></section>
+<section class="fundador" id="fundador">
+  <div><h2 data-t="fundT">Pacote Fundador</h2><p data-t="fundP">Para quem quer apoiar o jogo desde o começo.</p>
+    <ul><li data-t="fu1">Pipoca, a calopsita a vapor: uma montaria que corre, cisca e avança batendo as asas</li><li data-t="fu2">Nada no pacote deixa o herói mais forte</li></ul>
+  </div>
+  <div class="caixa"><video muted loop playsinline preload="none" poster="site/pipoca.webp" data-src="site/pipoca.mp4" aria-hidden="true" tabindex="-1"></video><div><b data-t="breve">Em breve</b><p data-t="fu3">O preço e a lista completa aparecem aqui antes da venda abrir.</p><a class="jogar" href="jogar.html" data-t="fu4">Jogar grátis enquanto isso</a></div></div>
+</section>
 
-<section class="fim"><h2>Seu lugar no vale está esperando</h2><a class="jogar" href="jogar.html">Jogar agora</a><p>Roda no computador e no celular. <a class="win" href="https://github.com/saltingraphics/lumiar-app/releases/latest">Baixar para Windows</a></p></section>
+<section class="fim"><img src="lancador/herois.jpg" width="1920" height="1080" loading="lazy" alt=""><div><h2 data-t="fimT">O seu grupo está esperando</h2><a class="jogar" href="jogar.html" data-t="jogar">Jogar grátis</a><a class="discord" hidden rel="noopener" data-t="discord">Entrar no Discord</a></div></section>
+<details class="novas" id="novidades"><summary data-t="novasT">O que mudou nas últimas versões</summary><p class="soPt2" data-t="novasPt" hidden></p><div class="diario"></div></details>
 </main>
 
-<footer><p>© 2026 Saltin Graphics. Todos os direitos reservados.</p><p><a href="privacidade/">Privacidade</a><a href="mailto:saltingraphics@gmail.com">Contato</a></p></footer>
+<footer>
+  <div class="pes">
+    <img src="lancador/logo.webp" width="1011" height="438" loading="lazy" alt="Yokaria Valley">
+    <nav aria-label="Jogo"><h2 data-t="peJogo">Jogo</h2><a href="jogar.html" data-t="peJogar">Jogar</a><a class="win" href="https://github.com/saltingraphics/lumiar-app/releases/latest" data-t="win">Baixar para Windows</a><a href="#novidades" data-t="peNovas">Novidades</a></nav>
+    <nav aria-label="Guias"><h2 data-t="peGuias">Guias</h2><a href="wiki/">Wiki</a><a href="itens/" data-t="peItens">Guia de itens</a></nav>
+    <nav aria-label="Informações"><h2 data-t="peInfo">Informações</h2><a href="termos/" data-t="peTermos">Termos de compra</a><a href="privacidade/" data-t="pePriv">Política de privacidade</a><a class="discord" hidden rel="noopener">Discord</a></nav>
+    <div><h2 data-t="peContato">Contato</h2><a href="mailto:saltingraphics@gmail.com">saltingraphics@gmail.com</a></div>
+  </div>
+  <p class="dir" data-t="direitos">© 2026–2027 Saltin Graphics. Yokaria Valley é um jogo original da Saltin Graphics. Todos os direitos reservados.</p>
+</footer>
 </body>
 </html>

@@ -1,0 +1,19 @@
+/* EB Garamond (c) The EB Garamond Project Authors; Inter (c) The Inter Project Authors. SIL Open Font License 1.1 */
+@font-face{font-family:"EB Garamond";font-weight:600 900;font-display:swap;src:url(garamond.woff) format("woff")}
+@font-face{font-family:Inter;font-weight:100 500;font-display:swap;src:url(inter-medium.woff) format("woff")}
+@font-face{font-family:Inter;font-weight:600 900;font-display:swap;src:url(inter-bold.woff) format("woff")}
+:root{--noite:#0e1838;--noite2:#0a1128;--linha:#2c3e74;--creme:#fff3d2;--ouro:#ffdf9b;--fraco:#b7c4e4;--ft:"EB Garamond","Palatino Linotype",Palatino,Georgia,serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0;min-width:0}html{scroll-padding-top:24px}
+body{background:var(--noite);color:#e8eeff;font:500 16px/1.6 Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}img{display:block;max-width:100%}a{color:#8fe3ff;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:3px;border-radius:6px}
+header,main,footer{width:min(1240px,100%);margin:auto;padding-inline:clamp(18px,4vw,40px)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-block:16px}.marca img{width:150px;height:auto}header nav{display:flex;align-items:center;gap:6px}header nav a{display:grid;place-items:center;min-height:44px;padding:0 13px;color:#fff;font-weight:800}header nav .joga{border-radius:10px;background:var(--ouro);color:#1a1f3a;text-decoration:none}
+h1,h2,h3,h4{font-family:var(--ft);line-height:1.12;color:var(--creme);text-wrap:balance}h1{margin-top:24px;font-size:clamp(40px,6vw,68px)}h2{font-size:clamp(30px,4vw,44px)}h3{font-size:25px;color:var(--c,var(--ouro))}h4{margin-top:26px;font-size:21px}
+.abre{margin-top:8px;color:var(--fraco)}.busca{display:grid;gap:5px;max-width:420px;margin-top:24px}#q{min-height:48px;padding:0 16px;border:2px solid #5670b5;border-radius:12px;background:var(--noite2);color:#fff;font:inherit}
+.pulos{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:14px}.pulos a{padding:10px 0}
+section{margin-top:54px}section>p{max-width:72ch;margin-top:8px;color:var(--fraco)}.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:30px 40px;margin-top:24px}.grupo{margin-top:36px;font-size:30px;color:var(--creme)}
+.grade .it{padding-top:14px;border-top:2px solid var(--linha)}.sub{color:#fff;font-size:16px}.it p:not(.sub),.it ul{margin-top:7px}.it ul{padding-left:19px}.ruim{color:#ffa3ab}.lenda{color:var(--fraco);font-style:italic}
+.classe{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px 36px;margin-top:30px;padding-top:30px;border-top:2px solid var(--linha)}.classe>img{width:100%;height:auto;border-radius:16px}.classe h3{font-size:36px}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px 32px;margin-top:16px}dt{font-weight:900;color:#fff}dt small{font-size:14px;color:var(--ouro)}dd{color:var(--fraco);font-size:16px}
+.rar{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:18px;padding:0;list-style:none}.rar b{font:800 27px var(--ft);color:var(--c)}
+#nada{margin-top:40px}footer{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:70px;padding-block:24px;border-top:1px solid var(--linha);font-size:15px;color:var(--fraco)}[hidden]{display:none!important}
+@media(max-width:640px){.classe{grid-template-columns:minmax(0,1fr)}.classe>img{width:170px}}

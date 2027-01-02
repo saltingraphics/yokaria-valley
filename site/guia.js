@@ -1,0 +1,3 @@
+// Wiki e guia de itens: a busca
+const q = document.querySelector('#q'), lisa = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), L = [...document.querySelectorAll('.it')].map(e => [e, lisa(e.textContent)]);
+q.oninput = () => { const t = lisa(q.value.trim()); let n = 0; for (const [e, x] of L) { const sim = x.includes(t); e.hidden = !sim; n += sim; } for (const s of document.querySelectorAll('main section')) s.hidden = !s.querySelector('.it:not([hidden])'); for (const g of document.querySelectorAll('.grupo')) g.hidden = !g.nextElementSibling.querySelector('.it:not([hidden])'); document.querySelector('#nada').hidden = n > 0; };
