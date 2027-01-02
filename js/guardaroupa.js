@@ -9,7 +9,7 @@ export const avisoArma = (k, v) => !VITRINE[k].ar ? '' : `<p class="k-va">A arma
 export const espacoRoupa = s => { if (NOME[s]) sl = s; };
 // Espelho vivo: o main.js acha esta tela e desenha o herói nela
 export const espelhoH = (cos, foco = '') => `<canvas class="k-ep" data-c="${encodeURIComponent(JSON.stringify(cos))}" data-f="${foco}" aria-label="Seu herói. Arraste para girar"></canvas>`;
-export const fotoP = (q, s, k) => s === 'ra' ? `<i class="k-rq" style="--c:${VITRINE[k].c}">${'<b></b>'.repeat(7)}</i>` : s === 'tr' ? `<img alt="" src="${q.thumb('heroi', { ...q.net().pv.v, elmo: 1, cos: vesteCos({}, 'tr', k, q.net().pv.v) })}">` : `<img alt="" src="${q.thumb('item', s + '.' + vesteItem(k, s, s === 'arma' && q.net().pv.v.eq.arma?.w))}">`;
+export const fotoP = (q, s, k) => s === 'ra' ? `<i class="k-rq" style="--c:${VITRINE[k].c}">${'<b></b>'.repeat(7)}</i>` : s === 'tr' ? `<img alt="" src="${q.thumb('heroi', { ...q.net().pv.v, lento: 1, elmo: 1, cos: vesteCos({}, 'tr', k, q.net().pv.v) })}">` : `<img alt="" src="${q.thumb('item', s + '.' + vesteItem(k, s, s === 'arma' && q.net().pv.v.eq.arma?.w))}">`;
 export function roupas(q) {
   const v = q.net().pv.v, agora = cosDe(v), usa = s => s === 'tr' ? trajeInteiro(agora, v) : agora[s] || '', veste = c => { q.net().act({ t: 'cos', c }); if (c.elmo && c.elmo !== agora.elmo && v.elmo === 0) q.net().act({ t: 'elmo' }); q.render(); };
   const vai = s => () => { sl = s; q.render(); }, esp = s => { const k = usa(s), i = k && VITRINE[k]; return `<button class="k-gb${s === sl ? ' on' : ''}" aria-pressed="${s === sl}" ${q.A(vai(s))}><span class="k-c${k ? '' : ' vz'}" ${k ? `style="--r:${i.c}"` : ''}>${k ? fotoP(q, s, k) : ic(s)}</span><small>${NOME[s]}</small></button>`; };

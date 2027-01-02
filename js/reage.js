@@ -15,16 +15,17 @@ export function reage(e, a, X) {
   const { fx, MS, HS, me, snd, toast } = X, m = MS.get(a[0]), gy = X.gy, D = (x, z) => hyp(x - me.x, z - me.z), som = (k, x, z, g = 70) => snd.perto(k, D(x, z), g, (x - me.x) / 24), cor = z => (TEMA[BI(z)] || TEMA[AR[z]?.tm] || TEMA.campina).c;
   switch (e) {
     case 'cone': fx.cone(...a); return true; case 'anel': fx.anel(...a); return true; case 'eclipse': fx.eclipse(...a); return true;
-    case 'arco': fx.arco(...a); som(a[5] === 'fogo' ? 'fire' : 'dash', a[0], a[1]); return true;
-    case 'onda': fx.onda(...a); som('rocha', a[0], a[1]); fx.shake = Math.max(fx.shake, D(a[0], a[1]) < 16 ? .5 : 0); return true;
+    case 'arco': if (!X.mob?.arco(a)) fx.arco(...a); som(a[5] === 'fogo' ? 'fire' : 'dash', a[0], a[1]); return true;
+    case 'onda': if (!X.mob?.onda(a)) fx.onda(...a); som('rocha', a[0], a[1]); fx.shake = Math.max(fx.shake, D(a[0], a[1]) < 16 ? .5 : 0); return true;
     case 'voz': if (m && Math.random() < .55) som(snd.VOZ[a[1]] || 'rosna', m.x, m.z, 160); return true;
-    case 'grito': if (m) { som(a[1] === 'lobo' || a[1] === 'lobso' ? 'uivo' : 'roar', m.x, m.z, 300); fx.ring(m.x, m.z, 5, '#fff2c8', .5); fx.ring(m.x, m.z, 7.5, '#ffb04a', .7); if (D(m.x, m.z) < 18) fx.shake = Math.max(fx.shake, .7); } return true;
+    case 'grito': if (m) { som(a[1] === 'lobo' || a[1] === 'lobso' ? 'uivo' : 'roar', m.x, m.z, 300); if (!X.mob?.urro(m)) { fx.ring(m.x, m.z, 5, '#fff2c8', .5); fx.ring(m.x, m.z, 7.5, '#ffb04a', .7); } if (D(m.x, m.z) < 18) fx.shake = Math.max(fx.shake, .7); } return true;
     case 'golpe': if (m) { const M = MV[a[1]] || {}, t = M.t; som({ mira: 'bow', tiro: 'bow', cone: 'sword2' }[t] || (M.el === 'fogo' ? 'fire' : m.s.R > 1 ? 'sword2' : 'sword'), m.x, m.z); if (t === 'cone' || /corte|clava|patada|gira|tres|mordida|rabada/.test(a[1])) { const g = m.s.R * .7 + (M.R || 2.4); fx.corte(m.x, m.z, m.a, a[1] === 'clava' ? 2 : Math.random() < .5 ? 1 : 0, M.el || 'fis', g, { eco: 1, l: .24, h: m.s.R * .35 }); } } return true;
-    case 'sopro': fx.sopro(() => { const q = MS.get(a[0]); return q && { x: q.x, z: q.z, a: q.a, r: q.s.R * 1.1, h: q.s.R * 1.1 + .3 }; }, a[1], a[2], a[3], a[4]); if (m) { if (a[1] === 'bala') { for (let i = 0; i < a[4] / .09; i++) setTimeout(() => som('tiro', m.x, m.z, 60), i * 90); } else som(a[1] === 'gelo' ? 'frio' : a[1] === 'vapor' ? 'vapor' : 'fire', m.x, m.z); } return true;
+    case 'sopro': { const boca = () => { const q = MS.get(a[0]); return q && { x: q.x, z: q.z, a: q.a, r: q.s.R * 1.1, h: q.s.R * 1.1 + .3 }; }; if (!X.mob?.sopro(boca, a[1], a[2], a[3], a[4])) fx.sopro(boca, a[1], a[2], a[3], a[4]); } if (m) { if (a[1] === 'bala') { for (let i = 0; i < a[4] / .09; i++) setTimeout(() => som('tiro', m.x, m.z, 60), i * 90); } else som(a[1] === 'gelo' ? 'frio' : a[1] === 'vapor' ? 'vapor' : 'fire', m.x, m.z); } return true;
     case 'fx': {
       if(a[0]==='seda'){
         fx.decal(a[1],a[2],a[3],1.18,fios,'#d2b9ff');return true;
       }
+      if (X.mob?.fx(a)) { som({ soco: 'slam', pedra: 'slam', anelao: 'slam', raio: 'raio', some: 'sombra', raiz: 'rocha', pilar: a[3] === 'gelo' ? 'ice' : 'fire' }[a[0]] || 'boom', a[1], a[2]); return true; }
       const f = FXM[a[0]]; if (a[0] === 'suga') { const [, x, z, x1, z1] = a; for (let i = 0; i < 14; i++) { const u = i / 14; fx.part(x1 + (x - x1) * u, gy(x, z) + 1, z1 + (z - z1) * u, (x - x1) * 1.4, .4, (z - z1) * 1.4, i % 2 ? '#c59bff' : '#ff6b8f', .3, .5, 0, 0, 1); } return true; } if (!f) return false; const s = f(fx, a[1], a[2], a[3]); if (s) som(s, a[1], a[2]); return true; }
     case 'fase': if (m) { fx.boom(m.x, m.z, 5, [m.s.d.c, '#ffffff', '#ffe08a']); fx.pillar(m.x, m.z, m.s.d.c, 3, 18, 1.6); fx.shake = 1.4; snd.play('roar'); snd.play('boom'); } if (a[2]) cartao('', a[2], '', 3600, 'fase'); return true;
     case 'chefe': cartao('Chefe', MOBS[a[1]].n, MOBS[a[1]].d, 4200, 'chf'); snd.play('lider'); fx.shake = 1; return true;

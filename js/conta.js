@@ -1,7 +1,7 @@
 // Conta do jogador. Sem servidor (ou sem querer entrar), o jogo continua salvando só neste aparelho.
 import { NOSITE } from './versao.js'; import { clean } from './data.js'; import { leva } from './leve.js';
 import { heroes, saveHero, dropHero, useStore, setRev } from './net.js';
-import { NUVEM, chama, provaDe, chaveDe } from './nuvem.js'; import { limpaCos } from './vitrine.js';
+import { NUVEM, chama, provaDe, chaveDe } from './nuvem.js'; import { limpaCos } from './vitrine.js'; import { poeSelos } from './selos.js';
 export const WEB = NOSITE, TEM = !!NUVEM;
 export let loja = null, conta = null, online = false, velho = false; const Q = new Map(); let busy = false, onConf = () => { };
 const SES = 'lumiar.sessao', ler = () => { try { const o = JSON.parse(localStorage.getItem(SES)); return o && typeof o.t === 'string' && o.conta && typeof o.conta.id === 'string' ? o : null; } catch { return null; } }, guardar = o => { try { o ? localStorage.setItem(SES, JSON.stringify(o)) : localStorage.removeItem(SES); } catch { } }, tk = () => ler()?.t;
@@ -35,7 +35,7 @@ export const comprar = async (item, pr) => { deLoja(await chama('comprar', { t: 
 // Passe de batalha: a resposta do servidor já traz a loja junto
 export let pas = null; const deP = o => { pas = o; deLoja(o.loja); return o; };
 export const verPasse = async () => deP(await chama('passe', { t: tk() })), pontosPasse = async (n, m) => deP(await chama('pontos', { t: tk(), n, m })), comprarPasse = async pr => deP(await chama('passar', { t: tk(), pr })), pegarPasse = async q => deP(await chama('pegar', { t: tk(), q }));
-export const tenho = k => !!loja && loja.tem.includes(k), veste = p => { p.cos = limpaCos(p.cos, tenho); return p; };
+export const tenho = k => !!loja && loja.tem.includes(k), veste = p => { p.cos = limpaCos(p.cos, tenho); return poeSelos(p, tenho); };
 export const recuperar = async (apelido, codigo, senha) => { const o = await chama('recuperar', { apelido, codigo, d: await provaDe(apelido, senhaOk(senha)) }); enter(o, o.t); return o.codigo; };
 export const trocar = async (atual, nova) => chama('senha', { t: tk(), atual: await provaDe(conta.apelido, atual), nova: await provaDe(conta.apelido, senhaOk(nova)) });
 // Beta fechado: conta nova só joga depois de usar o código que chegou por e-mail

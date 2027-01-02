@@ -26,7 +26,7 @@ export const AWAY = { ...PWAY, n: 'Fenda do Pântano' };
 // Três clareiras com lâmpadas antigas. Só uma delas racha por vez
 export const SITIO = PSITIO.map(([x, z]) => ({ x, z, l: [0, 1, 2].map(i => { const a = i * 2.094 + .5; return { x: x + Math.sin(a) * 9, z: z + Math.cos(a) * 9 }; }) }));
 export const LUZL = 3, NINHO = PNINHO, NCOR = 3;
-export const CANT = [[-9, 3], [-3, 3], [3, 3], [9, 3], [-9, -4], [-3, -4], [3, -4], [9, -4], [0, -11]].map(([u, v]) => Q(u, v)), MESA = Q(-19, -10), BAUV = Q(19, -10);
+export const CANT = [[-9, 3], [-3, 3], [3, 3], [9, 3], [-9, -4], [-3, -4], [3, -4], [9, -4], [0, -11]].map(([u, v]) => Q(u, v)), MESA = Q(-19, -10), BAUV = Q(19, -10), BAUH = Q(-9, 14.5); // BAUH: o baú de guardar, ao lado da Vó Benta
 export const ANPC = {
   jaci: { n: 'Jaci', r: 'Acendedora de lâmpadas', x: -206, z: 8.6, a: 1.9, q: 12 }, jacim: { n: 'Jaci', r: 'Acendedora de lâmpadas', x: RACHA.x + 8.4, z: RACHA.z + 5.6, a: -2.2, q: 12 },
   benta: { n: 'Vó Benta', r: 'Planta o que tentou comer você', ...Q(-6, 13), a: .5, q: 12 },

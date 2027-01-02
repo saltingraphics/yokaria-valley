@@ -336,7 +336,7 @@ export function atelier(h,o){
   campo(J,pe,{botas:o.botas})
  }
  if(o.cabelo){
-  cabelo(h,pe,mola,(!o.chapeu||h.cls==='eng')&&(!elmo||!FECHADOS.includes(elmo)),!!o.chapeu&&h.cls==='necro')
+  if(!L.cx)cabelo(h,pe,mola,(!o.chapeu||h.cls==='eng')&&(!elmo||!FECHADOS.includes(elmo)),!!o.chapeu&&h.cls==='necro')
   acessorio(J,pe,mola,L.ac,L.dy)
  }
  return dt=>{

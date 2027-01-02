@@ -1,6 +1,6 @@
 // Rosto novo: dez formatos de olho e 22 reações. Desenho do ChatGPT (Estúdio, estudio/expressoes.js); aqui entrou sem o menu dele.
 // ol é o formato escolhido na criação (look.ol): 0 é o rosto original do jogo, 1 a 10 seguem OLHOS.
-import { LITE } from './device.js'; import { tex, toon } from './mats.js'; import { EYES } from './chars.js'; import { marcaDe, formaDe, EXPR, faceM } from './corpo.js';
+import { faces } from './tracos.js'; import { LITE } from './device.js'; import { tex, toon } from './mats.js'; import { EYES } from './chars.js'; import { marcaDe, formaDe, EXPR, faceM } from './corpo.js';
 
 const poses={
  open:['Neutra',1,0,0,0,0,.3,1],
@@ -40,7 +40,7 @@ const modelos={
 }
 const sin=Math.sin,cos=Math.cos,ink='#301e30'
 function desenha(x,h,id,t,u,blink,m){
- const {g,ey,mk}=h.look,c=EYES[ey],fo=formaDe(mk)
+ const {g,ey,mk,fe:f}=h.look,c=EYES[ey],fo=f?0:formaDe(mk)
  const [,ab,si,sy,sm,op,cor,ir]=poses[id]
  const onda=sin(t*4),pico=sin(t*9)
  const oval=(a,b,w,r,color)=>{x.beginPath();x.ellipse(a,b,w,r,0,0,7);x.fillStyle=color;x.fill()}
@@ -60,7 +60,7 @@ function desenha(x,h,id,t,u,blink,m){
  if(mark===4)estrela(372,366,24,5,'#ffbd38')
  if(mark===5)path('#4fd8e8',0,256,128,280,168,256,182,232,168,256,128)
  for(const s of [-1,1]){
-  x.save();x.translate(256+s*114,272);x.scale(s,1)
+  x.save();x.translate(256+s*(f===2?99:f===3?106:114),f===3?275:272);x.scale(s,1)
   const forte=u>.48
   const quente=.25+(cor-.25)*u
   const rubor=x.createRadialGradient(18,85,4,18,85,62)
@@ -76,6 +76,10 @@ function desenha(x,h,id,t,u,blink,m){
   const altura=m?.h??(g?1:.86)
   const alturaReal=altura*[1,1.03,.86,.82,.96][fo]
   path(ink,m?.sob??(g?7:10),-52,y-tilt*52,-7,y-(m?m.arco*17:17),47,y+tilt*52)
+  if(f>1){
+   path('#73374578',3,-38,y+25,-5,y+5,44,y+21)
+   if(f===3)path('#50233185',2,-42,y+10,4,y+2,43,y-7)
+  }
   const shut=(id==='wink'&&s===1)?u:blink
   const apertura=Math.max(0,(1+(ab-1)*u)*(1-shut))
   x.save();x.rotate([0,0,-.05,-.1,.06][fo]+(m?.rot??0)*(1-u*.6))
@@ -142,9 +146,18 @@ function desenha(x,h,id,t,u,blink,m){
   }
   x.restore()
  }
- x.save();x.translate(256,382+(id==='riso'?pico*4:0))
- const w=19+u*(id==='sono'||id==='surpresa'?-5:id==='birra'?0:17)
- const curve=sm*u*24,depth=op*u*(1+.09*onda+(id==='riso'?.15*pico:0))*38
+ if(f){
+  const escuro=h.tp&2, sombra=escuro?'#38181bad':'#a44b438f'
+  if(f>1){
+   path(sombra,3,251,313,250,324,245,331,249,336,256,336)
+   path(sombra,2,262,337,266,337,268,334)
+   path('#fff4dca8',4,256,321,256,323,257,326)
+   path('#9b43405a',4,241,404,256,408,272,404)
+  }else oval(256,330,4,3,sombra)
+ }
+ x.save();x.translate(256,(f===3?387:f===2?384:382)+(id==='riso'?pico*4:0))
+ const w=(f===3?36:f===2?30:19)+u*(id==='sono'||id==='surpresa'?-5:id==='birra'?0:17)
+ const curve=sm*u*24+(f===2?7:f===1?5:0)*(1-u),depth=op*u*(1+.09*onda+(id==='riso'?.15*pico:0))*38
  if(id==='tonta'&&u>.5)path(ink,5,-34,0,-17,-18,0,0,17,18,34,0)
  else if(id==='birra'&&u>.5)path(ink,5,-21,-2,-9,12,0,-2,10,12,21,-2)
  else if(depth<4)path(ink,5,-w,0,0,curve,w,0)
@@ -158,22 +171,22 @@ function desenha(x,h,id,t,u,blink,m){
 
 export const OLHOS = ['', ...Object.keys(modelos)], NOMEOL = ['Original', ...Object.values(modelos).map(m => m.nome.slice(4))], REACOES = Object.fromEntries(Object.entries(poses).map(([k, p]) => [k, p[0]]));
 const doJogo = { shut: 'open', mira: 'decidida', esforco: 'brava', ofegante: 'surpresa' }, poseDe = s => doJogo[s] || (poses[s] ? s : 'open'), PX = LITE ? 384 : 768;
-const pinta = (x, px, q, id, t, u, blink) => { x.setTransform(px / 512, 0, 0, px / 512, 0, 0); desenha(x, { look: q, tp: q.tp | 0 }, id, t, u, blink, modelos[OLHOS[q.ol | 0]]); };
+const pinta = (x, px, q, id, t, u, blink) => { x.setTransform(px / 512, 0, 0, px / 512, 0, 0); desenha(x, { look: q, tp: q.tp | 0 }, id, t, u, blink, modelos[OLHOS[q.ol | 0]] || faces[q.fe - 1]); };
 // Amostra para os botões da criação
 export const amostraOlho = (c, look, id = 'open', t = 0, u = 1) => pinta(c.getContext('2d'), c.width, { ...look, tp: look.sk > 3 && look.sk < 6 ? 2 : 0 }, id, t, u, 0);
 const pele = map => { const m = toon({ map, transparent: true, rim: 0 }); m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; return m; };
 // Rosto parado de cada reação, guardado: serve para todo mundo que não é o seu herói
 const guarda = new Map();
 export function rostoM(look, est, tp) {
-  const ol = look.ol | 0; if (!ol && EXPR[est]) return faceM(look.ey, est, look.g, look.mk, tp);
-  const k = [ol, look.ey, look.g, look.mk, tp & 2, est].join(); let m = guarda.get(k); if (!m) { m = pele(tex(PX, PX, x => pinta(x, PX, { ...look, tp }, poseDe(est), .8, 1, est === 'shut' ? 1 : 0))); guarda.set(k, m); } return m;
+  const ol = look.ol | 0; if (!ol && !look.fe && EXPR[est]) return faceM(look.ey, est, look.g, look.mk, tp);
+  const k = [ol, look.fe | 0, look.ey, look.g, look.mk, tp & 2, est].join(); let m = guarda.get(k); if (!m) { m = pele(tex(PX, PX, x => pinta(x, PX, { ...look, tp }, poseDe(est), .8, 1, est === 'shut' ? 1 : 0))); guarda.set(k, m); } return m;
 }
 const vai = (a, b, k) => a + Math.sign(b - a) * Math.min(Math.abs(b - a), k), macio = v => v * v * (3 - 2 * v);
 // Rosto vivo: a mesma cara, com a passagem entre as reações, a piscada e o movimento. Uma textura só, do seu herói e do menu
 export class RostoVivo {
   constructor(h) { this.h = h; this.u = 0; this.b = 0; this.t = 0; this.id = 'open'; this.ult = ''; }
   tick(dt) {
-    const h = this.h, est = h.fk || 'open', L = h.look, velho = !(L.ol | 0) && EXPR[est]; if (velho) { if (this.usa) { this.usa = 0; h.face.material = faceM(L.ey, est, L.g, L.mk, h.tp); } this.u = 0; this.id = 'open'; return; }
+    const h = this.h, est = h.fk || 'open', L = h.look, velho = !(L.ol | 0) && !L.fe && EXPR[est]; if (velho) { if (this.usa) { this.usa = 0; h.face.material = faceM(L.ey, est, L.g, L.mk, h.tp); } this.u = 0; this.id = 'open'; return; }
     if (!this.m) this.m = pele(this.map = tex(PX, PX, () => { })); if (h.face.material !== this.m) h.face.material = this.m; this.usa = 1;
     const quer = est === 'shut' ? this.id : poseDe(est); this.t += dt; this.b = vai(this.b, est === 'shut' ? 1 : 0, dt * 14);
     if (quer !== this.id) { this.u = vai(this.u, 0, dt * 13); if (this.u <= 0) { this.id = quer; this.t = 0; } } else this.u = vai(this.u, quer === 'open' ? 0 : 1, dt * 7);

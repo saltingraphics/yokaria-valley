@@ -1,4 +1,5 @@
 // Corpo da Dread Knight: a Kaia • Guarda da Camélia, copiada do Yoka Studio (30/12/2026). O original de lá não muda.
+import {viraArma} from './anima-estilos.js'
 import {uniforme} from './kaiaroupa.js'
 import {HAIR,DYE,PELE} from './chars.js'
 import {marchaKaia} from './kaiamarcha.js'
@@ -223,7 +224,8 @@ export function kaia(h){
    const atrasoL=cotoveloL(amplitude*S(fase-.09),dt)
    const carga=punho(amplitude*arco*(1-.29*impulso),dt)
    const lamina=ponta(carga-.34*arranque,dt)
-   const w=e.down||e.ride?0:peso
+   // com o estilo da katana ligado, tronco, braços e lâmina vêm de anima-estilos.js; aqui ficam a cintura e as pernas
+   const ew=h.es?h.es.w:0,w=(e.down||e.ride?0:peso)*(1-ew)
    lombar.quaternion.identity()
    if(w>.001){
     // Cadeia quadril → lombar → tórax. A passada e o IK das pernas ficam intactos.
@@ -257,6 +259,11 @@ export function kaia(h){
      J['a'+n].position.z+=w*.028*sinal*frente
     }
    }
+   if(ew>.001){
+    lombar.quaternion.slerp(q.identity().slerp(J.chest.quaternion,.45),ew)
+    apoio.set(0,dobra,0).applyQuaternion(lombar.quaternion)
+    J.chest.position.lerp(dir.set(0,-dobra,0).applyQuaternion(J.chest.quaternion).add(apoio),ew)
+   }
    // A compensação do pescoço no combo já desloca o tórax.
    // Evitar somar o balanço lateral duas vezes em velocidade de corrida.
    if((e.down||e.ride||h.em)&&esg.ativo)esg.para(1)
@@ -273,6 +280,7 @@ export function kaia(h){
    dir.lerp(fioLocal.set(-.33-.085*carga,-.086+.06*lamina,-1).normalize(),andando).normalize()
    alvo.setFromUnitVectors(up,dir)
    espada.quaternion.copy(h.wp.quaternion).slerp(inversa.multiply(alvo),peso)
+   viraArma(h,espada)
    esg.lamina(dt)
    // Forro e dobras. Mantém a barra aberta e atrás do quadril, durante a corrida.
    if(h.cape.visible){

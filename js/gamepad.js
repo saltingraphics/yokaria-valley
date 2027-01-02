@@ -7,7 +7,7 @@ export const ehPS = id => /054c|playstation|dualshock|dualsense|ps[345]\b|^wirel
 export const nomeB = i => NOME[pad.k][i];
 // O que cada botão faz no jogo: [botão, tecla, o que é]. O gatilho direito e os analógicos ficam à parte
 export const MAPA = [[0, 'KeyF', 'Interagir, falar, trabalhar'], [1, 'Space', 'Esquiva, ou investida montado'], [2, 'Digit1', 'Habilidade 1'], [3, 'Digit2', 'Habilidade 2'], [5, 'Digit3', 'Habilidade 3'], [4, 'Digit4', 'Habilidade 4'], [6, 'KeyR', 'Suprema'], [12, 'KeyQ', 'Poção'], [15, 'KeyG', 'Montar e descer'], [14, 'KeyX', 'Trocar de arma, ou saltar montado'], [13, '#heroi', 'Herói e mochila'], [8, '#mapa', 'Mapa'], [9, 'Escape', 'Menu'], [11, 'KeyC', 'Trocar a câmera']];
-export const guia = () => [['Andar', 'Analógico esquerdo'], ['Girar a câmera', 'Analógico direito'], ['Atacar', nomeB(7) + ' (segure)'], ...MAPA.map(([b, , t]) => [t, nomeB(b)]), ['Correr na montaria', nomeB(10) + ', aperte o analógico esquerdo'], ['Nos menus', `Setas andam, ${nomeB(0)} escolhe, ${nomeB(1)} volta, ${nomeB(4)} e ${nomeB(5)} trocam de aba`]];
+export const guia = () => [['Andar', 'Analógico esquerdo'], ['Girar a câmera', 'Analógico direito'], ['Atacar', nomeB(7) + ' (segure)'], ...MAPA.map(([b, , t]) => [t, nomeB(b)]), ['Correr', nomeB(10) + ', aperte o analógico esquerdo'], ['Nos menus', `Setas andam, ${nomeB(0)} escolhe, ${nomeB(1)} volta, ${nomeB(4)} e ${nomeB(5)} trocam de aba`]];
 const ROT = { Q: 12, 'Espaço': 1, 1: 2, 2: 3, 3: 5, 4: 4, R: 6, F: 0 };
 let X, ant = [], rep = 0, rot = 0, ur = null, pega = null; const SEL = 'button:not(:disabled),input:not(:disabled):not([type=hidden]),select,a[href],summary,[role=button]';
 export function iniciaPad(x) {

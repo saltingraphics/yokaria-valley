@@ -1,7 +1,7 @@
 // Pele e física do corpo: membros que dobram sem emenda, pés que ficam presos ao chão e capa de tecido de verdade.
 import * as THREE from 'three';
 import { mergeGeometries } from './vendor-bgu.js';
-import { toon, OUT, U } from './mats.js';
+import { toon, OUT, U } from './mats.js'; import { ANIMA } from './anima.js'; import { tres, esqueletoDobra } from './anima-ossos.js';
 const ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 export const cl = (x, a, b) => x < a ? a : x > b ? b : x;
 // ---------- pele ----------
@@ -15,13 +15,13 @@ function pesa(g, f) { // f(x, y, z) devolve [[osso, peso], ...]
 }
 export const junta = L => { L = L.filter(Boolean); return L.length > 1 ? mergeGeometries(L) : L[0]; };
 // O índice do osso é relativo (0, 1, 2): a mesma malha serve ao lado direito e ao esquerdo
-export const membroG = (g, cortes) => pesa(g, (x, y) => { const a = ss(cortes[0][0] + cortes[0][1], cortes[0][0] - cortes[0][1], y); if (!cortes[1]) return [[0, 1 - a], [1, a]]; const b = ss(cortes[1][0] + cortes[1][1], cortes[1][0] - cortes[1][1], y); return [[0, 1 - a], [1, a * (1 - b)], [2, a * b]]; });
+export const membroG = (g, cortes) => pesa(g, (x, y) => { const a = ss(cortes[0][0] + cortes[0][1], cortes[0][0] - cortes[0][1], y); const [u, m, d] = tres(a); if (!cortes[1]) return [[0, u], [1, d], [2, m]]; const b = ss(cortes[1][0] + cortes[1][1], cortes[1][0] - cortes[1][1], y); return b > .001 ? [[0, u], [1, Math.max(0, d - b)], [2, Math.min(b, d)], [3, m]] : [[0, u], [1, d], [3, m]]; });
 // Tronco: a barra segue o quadril, o peito segue o peito, e a cintura torce entre os dois
-export const troncoG = g => pesa(g, (x, y, z) => { const c = ss(-.05, .21, y), r = c * .8 * Math.exp(-(((y - .28) / .1) ** 2)) * (z > -.02 ? 1 : .45); return [[0, 1 - c], [1, c - r], [2, r]]; });
+export const troncoG = g => pesa(g, (x, y, z) => { const c = ss(-.05, .21, y), r = c * .8 * Math.exp(-(((y - .28) / .1) ** 2)) * (z > -.02 ? 1 : .45); const [u, m, d] = tres(c), R = Math.min(r, d); return [[0, u], [1, d - R], [2, R], [3, m]]; });
 export function esqueleto(J, l1, l2, a1) {
   const T = y => new THREE.Matrix4().makeTranslation(0, y, 0), n = Object.keys(OSSO);
   const inv = { hip: 0, chest: 0, resp: -J.resp.position.y, aR: 0, fR: a1, aL: 0, fL: a1, lR: 0, sR: l1, tR: l1 + l2, lL: 0, sL: l1, tL: l1 + l2 };
-  return { todo: new THREE.Skeleton(n.map(k => J[k]), n.map(k => T(inv[k]))), parte: (...q) => new THREE.Skeleton(q.map(k => J[k]), q.map(k => T(inv[k]))) };
+  return { todo: new THREE.Skeleton(n.map(k => J[k]), n.map(k => T(inv[k]))), parte: (...q) => esqueletoDobra(J, q, q.map(k => T(inv[k]))) };
 }
 const I4 = new THREE.Matrix4();
 export function malhaS(g, sk, m = SK.base, ol = OLS) {
@@ -57,10 +57,10 @@ export class Capa {
     this.pai.updateWorldMatrix(true, false); const W = this.pai.matrixWorld, e = W.elements, S = Math.hypot(e[4], e[5], e[6]) || 1, { p, o, rep, L } = this, n = NX * NY;
     if (!this.novo) { V.set(rep[9], rep[10], rep[11]).applyMatrix4(W); if (Math.hypot(V.x - p[9], V.y - p[10], V.z - p[11]) > 1.1 * S || dt > .2) this.novo = 1; }
     if (this.novo || Math.abs(S - this.S) > .25) { for (let i = 0; i < n; i++) { V.set(rep[i * 3], rep[i * 3 + 1], rep[i * 3 + 2]).applyMatrix4(W); p[i * 3] = o[i * 3] = V.x; p[i * 3 + 1] = o[i * 3 + 1] = V.y; p[i * 3 + 2] = o[i * 3 + 2] = V.z; } this.novo = 0; } this.S = S;
-    M.copy(W).invert(); this.ac = Math.min(this.ac + dt, .05); const h = 1 / 60, t = U.time.value; let vez = Math.floor(this.ac / h + .001); if (!vez) vez = 0; this.ac -= vez * h; const x0 = p[9], y0 = p[10], z0 = p[11];
+    M.copy(W).invert(); const liso = ANIMA.tecido, t = U.time.value; let vez, h = 1 / 60; if (liso) { vez = Math.min(6, Math.ceil(dt * 60 - .01)) || 1; h = Math.max(1e-4, dt / vez); this.ac = 0; } else { this.ac = Math.min(this.ac + dt, .05); vez = Math.floor(this.ac / h + .001); this.ac -= vez * h; } const rk = h * 60, ritmo = liso ? Math.min(3, h / (this.hA || h)) : 1, fr1 = ritmo * Math.pow(.977, rk), fr2 = ritmo * Math.pow(.97, rk), vt = rk * rk; this.hA = h; const x0 = p[9], y0 = p[10], z0 = p[11];
     for (let s = 0; s < Math.max(1, vez); s++) {
       const q = (s + 1) / Math.max(1, vez); for (let i = 0; i < NX; i++) { V.set(rep[i * 3], rep[i * 3 + 1], rep[i * 3 + 2]).applyMatrix4(W); const k = i * 3; p[k] += (V.x - p[k]) * q; p[k + 1] += (V.y - p[k + 1]) * q; p[k + 2] += (V.z - p[k + 2]) * q; }
-      if (vez) for (let i = NX; i < n; i++) { const k = i * 3, j = i / NX | 0, wv = Math.sin(t * 2.3 + j * .55 + p[k] * .8) * .9 + Math.sin(t * 3.7 + p[k + 2]) * .5, vx = (p[k] - o[k]) * .977, vy = (p[k + 1] - o[k + 1]) * .97, vz = (p[k + 2] - o[k + 2]) * .977; o[k] = p[k]; o[k + 1] = p[k + 1]; o[k + 2] = p[k + 2]; p[k] += vx + wv * .00023 * j; p[k + 1] += vy - 9.2 * h * h; p[k + 2] += vz + wv * .00016 * j; }
+      if (vez) for (let i = NX; i < n; i++) { const k = i * 3, j = i / NX | 0, wv = Math.sin(t * 2.3 + j * .55 + p[k] * .8) * .9 + Math.sin(t * 3.7 + p[k + 2]) * .5, s1 = s ? 1 / ritmo : 1, vx = (p[k] - o[k]) * fr1 * s1, vy = (p[k + 1] - o[k + 1]) * fr2 * s1, vz = (p[k + 2] - o[k + 2]) * fr1 * s1; o[k] = p[k]; o[k + 1] = p[k + 1]; o[k + 2] = p[k + 2]; p[k] += vx + wv * .00023 * j * vt; p[k + 1] += vy - 9.2 * h * h; p[k + 2] += vz + wv * .00016 * j * vt; }
       for (let r = 0; r < 4; r++) {
         for (const [a, b, l, f] of L) { const dx = p[b] - p[a], dy = p[b + 1] - p[a + 1], dz = p[b + 2] - p[a + 2], d = Math.hypot(dx, dy, dz) || 1e-5; let k = (d - l * S) / d * .5 * f; if (a < NX * 3 && b < NX * 3) continue; const fa = a < NX * 3 ? 0 : b < NX * 3 ? 2 : 1, fb = b < NX * 3 ? 0 : a < NX * 3 ? 2 : 1; p[a] += dx * k * fa; p[a + 1] += dy * k * fa; p[a + 2] += dz * k * fa; p[b] -= dx * k * fb; p[b + 1] -= dy * k * fb; p[b + 2] -= dz * k * fb; }
       }

@@ -23,7 +23,7 @@ export const gesto = (h, g, d) => { const F = h.ferr; if (F) { F.g = g; F.u = 0;
 // Chamado no fim do quadro do herói, por cima da pose da classe: assim as dez classes trabalham igual
 export function posa(h, dt, o) {
   const F = h.ferr; if (o.down || o.ride) return larga(h, 1); F.m += ((F.sai ? 0 : 1) - F.m) * (1 - Math.exp(-dt * 13)); if (F.sai && F.m < .06) return larga(h, 1);
-  for (const w of [h.wp, h.w2]) if (w) w.visible = !!F.sai && F.m < .4; F.o.visible = !(F.sai && F.m < .4); h.idl = 0; F.u += dt; const J = h.J, m = F.m, u = F.g ? Math.min(1, F.u / F.d) : 1, L = G[F.g] || G[F.k === 'pes' ? 'lanca' : F.k], q = quadro(L, F.g || F.k === 'pes' ? u : 0, P), t = h.t, br = S(t * 2) * .02, pux = F.tr ? S(t * 34) * .06 * F.tr : 0;
+  for (const w of [h.wp, h.w2]) if (w) w.visible = !!F.sai && F.m < .4; F.o.visible = !(F.sai && F.m < .4); h.idl = 0; F.u += dt; if (h.es) { F.o.scale.setScalar(Math.max(.01, Math.min(1, F.m * 1.15) * .98)); return; } /* com os estilos ligados, a pose vem de anima-estilos.js */ const J = h.J, m = F.m, u = F.g ? Math.min(1, F.u / F.d) : 1, L = G[F.g] || G[F.k === 'pes' ? 'lanca' : F.k], q = quadro(L, F.g || F.k === 'pes' ? u : 0, P), t = h.t, br = S(t * 2) * .02, pux = F.tr ? S(t * 34) * .06 * F.tr : 0;
   gira(J.aR, q[1] + br + pux, 0, q[2], m); gira(J.fR, q[3], 0, 0, m); gira(J.aL, q[4] + br + pux, 0, q[5], m); gira(J.fL, q[6], 0, 0, m); gira(J.chest, q[7], q[8], 0, m); J.head.rotation.y -= q[8] * .6 * m; J.hip.position.y -= .025 * m;
   F.o.scale.setScalar(Math.max(.01, Math.min(1, m * 1.15) * .98)); F.o.rotation.set(q[9] + pux * 1.5, F.k === 'mad' ? .15 : -1.5708, 0);
 }

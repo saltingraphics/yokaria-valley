@@ -1,4 +1,4 @@
-// Passe de batalha (tecla E): conta os pontos enquanto a pessoa joga e mostra a trilha. Quem guarda nível e entrega prêmio é o servidor.
+// Passe de batalha (tecla F2): conta os pontos enquanto a pessoa joga e mostra a trilha. Quem guarda nível e entrega prêmio é o servidor.
 import { ic } from './icons.js'; import { jan } from './telas.js'; import { mil } from './lanterna.js'; import { VITRINE, cosDe, vesteCos } from './vitrine.js'; import { espelhoH, fotoP, avisoArma } from './guardaroupa.js'; import { abreLoja } from './lojaui.js'; import * as C from './conta.js'; import * as snd from './audio.js'; import { palco, desliza, zeraDeslize, rola, paraRola, cenario, SETA } from './ornato.js';
 import { TEMP, NIVEIS, POR_NIVEL, TETO_DIA, MISSAO, nivelDe, restoDe, premio, diaDe, aberta, VALE, contas, missoes, DESTAQUES } from './passe.js';
 // ---------- contagem ----------

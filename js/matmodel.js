@@ -1,5 +1,5 @@
 // Modelos 3D de cada material: minérios, madeiras, peixes e tudo o que já caía. Os mesmos servem para o ícone da mochila (foto do modelo), para o chão e para o mundo.
-import * as THREE from 'three'; import { Kit, TM, mesh } from './mats.js'; import { REC } from './recursos.js';
+import * as THREE from 'three'; import { Kit, TM, mesh } from './mats.js'; import { REC } from './recursos.js'; import { MCOM } from './comidamodel.js';
 const S = Math.sin, C = Math.cos, W = '#ffffff';
 // ---------- peças de montar ----------
 const plano = g => { g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals(); return g; };
@@ -119,7 +119,7 @@ const OUT = {
   tSab: (B, G, T) => talisma(B, G, T, '#b79bff', B => { for (const s of [-1, 1]) B.box(.16, .22, .03, ['#d8c8ff', W], [s * .085, .46, .085], [0, -s * .35, 0], .01); for (let i = 0; i < 3; i++) for (const s of [-1, 1]) B.box(.1, .014, .01, '#6a4ab0', [s * .085, .51 - i * .05, .108], [0, -s * .35, 0]); }),
   alma: (B, G, T) => { cristal(G, .2, .62, ['#0fb894', '#e8fff8'], [0, .5, 0], undefined, 6); cristal(G, .2, .5, ['#0fb894', '#7af0d0'], [0, .52, 0], [3.1416, 0, 0], 6); for (let i = 0; i < 4; i++) { const a = i * 1.571 + .4; T.ext([[0, 0], [.1, .16], [.07, .44], [-.02, .3]], .04, ['#a8762c', '#fff0b0'], [C(a) * .24, .3, S(a) * .24], [0, -a, 0], undefined, .012); } T.tor(.3, .028, ['#a8762c', '#fff0b0'], [0, .52, 0], [1.571, 0, 0], 32); T.lathe([[.001, 0], [.2, .01], [.24, .05], [.1, .1], [.06, .2]], ['#a8762c', '#ffe9a0'], undefined, undefined, 16); tubo(G, [[-.36, .3, .1], [-.42, .62, .16], [-.26, .86, .1], [-.32, 1.1, 0]], .02, '#b0ffe8', 18, 5); tubo(G, [[.36, .42, .1], [.4, .7, .1], [.24, .96, .12], [.3, 1.2, 0]], .016, '#b0ffe8', 18, 5); },
 };
-const FEITOS = { ...OUT, ...ORE, ...LOG, ...VF }, memo = {};
+const FEITOS = { ...MCOM, ...OUT, ...ORE, ...LOG, ...VF }, memo = {};
 export const temModelo = k => Object.prototype.hasOwnProperty.call(FEITOS, k), ehPeixe = k => Object.prototype.hasOwnProperty.call(VF, k);
 let vidro; const VI = () => vidro ||= new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .42, depthWrite: false });
 // Um grupo novo com as malhas do material (as geometrias são guardadas e nunca descartadas)

@@ -2,7 +2,7 @@
 // v.ho = { g: tem galão, b: lugar do galão, a: litros de água, p: postes no chão, e: postes guardados, c: lugar dos canteiros, t: até quando a rega foi contada }
 // r: reputação com a Vó Benta · w: lugar do moinho · j: javalis na esteira · o: robô { b: carga, s: 4 compartimentos [adubo, quantos], l: ligado, t: até quando foi contado, a: [canteiro, adubo, hora em que termina] }
 // Canteiro é [u, v] ou [u, v, tamanho]. Lugar é sempre [u, v]: metros a partir do meio da horta.
-import { AAREAS, ANPC, CANT, MESA, BAUV, SEMT, NADT, semDe, agora, plantas, tempoP, estadoC, aduboOk } from './abismo.js';
+import { AAREAS, ANPC, CANT, MESA, BAUV, BAUH, SEMT, NADT, semDe, agora, plantas, tempoP, estadoC, aduboOk } from './abismo.js';
 const A = AAREAS.horta, hyp = Math.hypot, meio = n => Math.round(n * 2) / 2;
 // GAL: litros que cabem · ALC: mangueira mais longa · JATO: até onde o poste molha · NPOSTE: limite
 export const GAL = 300, ALC = 8, JATO = 5, NPOSTE = 18, AGUA = [0, 5, 7, 10, 16, 22];
@@ -16,6 +16,7 @@ export const REP = [[0, 'Cara nova'], [40, 'Vizinho'], [120, 'Ajudante'], [260, 
 export const repDe = ho => { let n = 0; while (n < REP.length - 1 && (ho.r || 0) >= REP[n + 1][0]) n++; return n + 1; }, repColhe = k => 1 + semDe(k).t * 2;
 export const ABRE = { galao: 1, adOsso: 1, adMuda: 1, adMel: 2, adHumus: 2, adFerm: 3, adOuro: 4, adCinza: 4, adOrva: 5, robo: 5, moinho: 6, javali: 6 };
 export const maxPoste = n => [0, 4, 6, 8, 10, 12, 15, NPOSTE][Math.min(7, n)], maxCant = (s, n) => s === 1 ? [0, 0, 1, 2, 2, 3, 4, 5, 5][n] : [0, 0, 0, 0, 1, 1, 2, 3, 4][n], maxJav = n => n < 6 ? 0 : n === 6 ? 2 : NJAV;
+export const MAXC = [0, 5, 4]; // quantos canteiros médios e grandes cabem na conta de cada um
 export const nCant = (ho, s) => ho.c.filter(q => (q[2] | 0) === s).length, desc = (g, ho) => repDe(ho) > 7 ? Math.ceil(g * .9) : g; // no último nível, 10% a menos em tudo
 // ---------- robô, moinho e javalis ----------
 export const CARGA = 4000, GASTA = 160, GERA = 2, PASSO = 3, NFENDA = 4, CABE = 30, NJAV = 4; // carga cheia, quanto gasta cada adubo, carga por segundo de cada javali, segundos por adubo
@@ -27,7 +28,7 @@ const par = (q, d) => Array.isArray(q) && Number.isFinite(q[0]) && Number.isFini
 export const nPostes = ho => ho.p.length + ho.e;
 // ---------- onde cada peça cabe ----------
 export const LCS = [2.05, 2.9, 4.1], lcDe = q => LCS[q && q[2] | 0]; const RAIO = { g: 1.05, p: .35, w: 4.3 };
-const FIXO = [[MESA, 2.3, 'a Mesa da Seiva'], [BAUV, 1.5, 'o Baú da Colheita'], [ANPC.benta, 1.3, 'a Vó Benta']].map(([o, r, n]) => [o.x - A.x, o.z - A.z, r, n]);
+const FIXO = [[MESA, 2.3, 'a Mesa da Seiva'], [BAUV, 1.5, 'o Baú da Colheita'], [BAUH, 1.2, 'o baú da fazenda'], [ANPC.benta, 1.3, 'a Vó Benta']].map(([o, r, n]) => [o.x - A.x, o.z - A.z, r, n]);
 const dentro = (u, v, m) => A.sh.some(s => s.length === 3 && hyp(u - s[0], v - s[1]) < s[2] - m);
 // Distância de um ponto até a borda da peça: canteiro é quadrado, o resto é redondo
 const ate = (k, u, v, x, z, L) => k === 'c' ? hyp(Math.max(0, Math.abs(x - u) - L), Math.max(0, Math.abs(z - v) - L)) : hyp(x - u, z - v) - RAIO[k];
@@ -81,7 +82,7 @@ export function rega(v, t = agora()) {
 }
 // ---------- salvamento ----------
 // Os 9 canteiros de sempre vêm primeiro; os comprados vêm depois, com o tamanho junto
-const extras = c => { const t = [0, 0, 0]; return (Array.isArray(c) ? c : []).slice(C0.length, C0.length + 9).map(q => { const p = par(q), s = p && q[2] | 0; return p && (s === 1 || s === 2) && ++t[s] <= [0, 5, 4][s] ? [...p, s] : null; }).filter(Boolean); };
+const extras = c => { const t = [0, 0, 0]; return (Array.isArray(c) ? c : []).slice(C0.length, C0.length + MAXC[1] + MAXC[2]).map(q => { const p = par(q), s = p && q[2] | 0; return p && (s === 1 || s === 2) && ++t[s] <= MAXC[s] ? [...p, s] : null; }).filter(Boolean); };
 const limpaRobo = (o, n) => !o || typeof o !== 'object' ? 0 : { b: n(o.b, CARGA), s: Array.from({ length: NFENDA }, (_, i) => { const q = Array.isArray(o.s) && o.s[i]; return Array.isArray(q) && aduboOk(q[0]) && n(q[1], CABE) > 0 && !o.s.slice(0, i).some(x => x && x[0] === q[0]) ? [q[0], n(q[1], CABE)] : 0; }), l: o.l ? 1 : 0, t: Math.min(agora(), n(o.t, 1e11)), a: 0 };
 export function limpaHo(h, nc = 0) {
   const o = h && typeof h === 'object' ? h : {}, P = (Array.isArray(o.p) ? o.p : []).slice(0, NPOSTE).map(q => par(q)).filter(Boolean), n = (a, b) => Math.max(0, Math.min(b, Math.floor(+a) || 0));

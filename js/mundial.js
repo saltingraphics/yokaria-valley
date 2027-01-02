@@ -78,7 +78,7 @@ export class Mundial {
     if (!m.imune) return; m.burnT = m.vT = m.sgT = 0; const s = this.s, E = m.esc, n = [...s.mb.values()].filter(b => b.dono === m.i && b.d.trava).length;
     if (!n) { m.imune = 0; m.esc = null; this.solta(m); m.tonto = s.t + 6.5; s.emit('wbg', m.i, '', 0); s.emit('wb', 'quebra', m.k, r2(m.x), r2(m.z), m.i); return; }
     // Vésper volta o tempo: os quatro relógios precisam cair quase juntos
-    if (m.k === 'vesper') { if (n === E.n) E.t = 0; else if (!E.t) { E.t = s.t + 16; s.emit('wb', 'corre', m.k, r2(m.x), r2(m.z), 16); } else if (s.t > E.t) { E.t = 0; this.trava(m); for (const b of s.mb.values()) if (b.dono === m.i && b.d.trava) b.hp = b.mh; m.hp = Math.min(m.mh, m.hp + m.mh * .03); s.emit('wb', 'volta', m.k, r2(m.x), r2(m.z)); } }
+    if (m.k === 'vesper') { if (n === E.n) E.t = 0; else if (!E.t) { E.t = s.t + 16; s.emit('wb', 'corre', m.k, r2(m.x), r2(m.z), 16); } else if (s.t > E.t) { E.t = 0; this.trava(m); for (const b of s.mb.values()) if (b.dono === m.i && b.d.trava) b.hp = b.mh; s.curaM(m, m.mh * .03); s.emit('wb', 'volta', m.k, r2(m.x), r2(m.z)); } }
   }
   // ---------- golpes do Grum ----------
   g_pa(m) { const s = this.s, L = 8.2, bate = () => { for (const p of Object.values(s.pl)) if (!p.down) { const D = hyp(p.x - m.x, p.z - m.z); if (D < L + .3 && (D < 2.6 || dif(Math.atan2(p.x - m.x, p.z - m.z), m.a) < 1.25)) this.fere(m, p, .34, m.x, m.z, 1.2); } }, avisa = w => s.emit('cone', r2(m.x), r2(m.z), r2(m.a), L, 1.25, r2(w / m.vel), m.i); avisa(.64); this.at(m, .64, () => { bate(); const p = s.pl[m.alv]; if (p && !p.down) { const q = Math.atan2(p.x - m.x, p.z - m.z) - m.a; m.a += Math.max(-.8, Math.min(.8, Math.atan2(S(q), K(q)))); } avisa(.68); }); this.at(m, 1.32, bate); }
