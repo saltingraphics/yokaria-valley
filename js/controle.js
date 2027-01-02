@@ -1,6 +1,6 @@
 // Controle: congelar, chocar e atordoar. Gelo e raio só prendem quando a barra enche, em qualquer monstro (Claude 1, 02/01/2027: antes o comum travava em 3 acertos ou na hora). Chefe, raro e elite enchem uma barra até 100%;
 // quando ela estoura o efeito é inteiro, e depois vem um tempo de proteção em que nada enche. Cada estouro deixa o próximo mais difícil.
-export const CTN = { g: ['Congelado', 4, '#8fdcff'], r: ['Em choque', 2, '#c59bff'], a: ['Atordoado', 2, '#ffe27a'] }, PROT = 8, RITMO = 14, RGR = 7, COMUM = { teto: 45, ritmo: 20, toque: 12, preso: 20 }, CHOQUE = 15;
+export const CTN = { g: ['Congelado', 4, '#8fdcff'], r: ['Em choque', 2, '#c59bff'], a: ['Atordoado', 2, '#ffe27a'] }, PROT = 8, RITMO = 14, RGR = 10, COMUM = { teto: 45, ritmo: 20, toque: 12, preso: 20 }, CHOQUE = 15;
 export const forte = m => !!(m.d.boss || m.d.elite || m.d.anel || m.chefe || m.big || m.rk || m.abg);
 const C0 = { g: 2, r: .8 }, novo = () => ({ g: 0, r: 0, a: 0, bg: RITMO, br: RITMO, ba: RITMO, u: 0, v: 0, n: 0, k: '', e: 0, p: 0 });
 export const CONTROLE = {
